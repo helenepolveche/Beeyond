@@ -1,0 +1,6 @@
+data/
+results/
+*.RData
+*.Rproj
+.Rproj.user/
+*.Rhistory
