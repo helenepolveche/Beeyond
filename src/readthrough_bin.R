@@ -117,33 +117,6 @@ normalize.stranded <- function(bedVar, suf = "suf", pathOUT = "./"){
 }
 
 
-vars <- normalize.stranded(bedVar = bed, suf = "titi", pathOUT = "./results/")
-tab <- vars$table
-bedT <- vars$bed
-vars.small <- list("bed" = bedT[1:200,], "table" = tab[1:200,])
-
-# bin <- 50
-
-bintab <- function(vars, bin = 50, n.worked = 6){
-  tab <- vars$table
-  bedT <- vars$bed
-
-  tabo <- foreach(i = 1:nrow(tab) ) %dopar% {
-    OneGeneBin(bedT[i, ], tab[i, ], bin = 50)
-  }  
-
-  
-  system.time(df <- Reduce("rbind",tabo))
- # return(tabo)
-
-}
-
-bintabi <- bintab(vars = vars, bin = 50)
-
-
-
-
-
 
 OneGeneBin <- function(bedT, tab, bin = 50){
   if (  ((abs(bedT[1, "start"] - bedT[1, "end"])) %% bin) %in% 0){
@@ -173,6 +146,53 @@ OneGeneBin <- function(bedT, tab, bin = 50){
   }
   #tabi
 }
+
+
+
+vars <- normalize.stranded(bedVar = bed, suf = "titi", pathOUT = "./results/")
+
+# bin <- 50
+
+bintab <- function(vars, bin = 50, n.worked = 6, suf = "suf", pathOUT = "./"){
+  tab <- vars$table
+  bedT <- vars$bed
+
+  # tabo <- foreach(i = 1:nrow(tab) ) %dopar% {
+  #   OneGeneBin(bedT[i, ], tab[i, ], bin = 50)
+  # }  
+
+    # pb <- progress_bar$new(
+  #   format = "(:spin) [:bar] :percent [Elapsed time: :elapsedfull || Estimated time remaining: :eta]",
+  #   total = nrow(tab),    # 100 
+  #   width = 60)
+  # 
+  # #progress_letter <- rep(LETTERS[1:10], 10) 
+  # 
+  # progress <- function(){
+  #   pb$tick() #tokens = list(letter = progress_letter[n]))
+  # } 
+  # 
+  # opts <- list(progress = progress)
+  
+  tabo <- foreach(i = 1:nrow(tab)) %dopar% { #, .combine = rbind, .options.snow = progress) %dopar% {
+    OneGeneBin(bedT[i, ], tab[i, ], bin = 50)
+  } 
+
+  tabo <- compact(tabo)
+  df <- dplyr::bind_rows(tabo)
+  
+  write_tsv(df, paste0(pathOUT,"Regions_", bin, "bins_", 
+                         suf, ".bed"), col_names = F )
+  write_excel_csv(df, paste0(pathOUT,"Regions_", bin, "bins_", suf, ".csv"), delim = ";" )
+
+ return(df)
+
+}
+
+df.bin <- bintab(vars = vars, bin = 50, suf = "tata", pathOUT = "./results/")
+
+
+
 
 
 
