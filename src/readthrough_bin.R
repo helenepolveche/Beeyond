@@ -13,8 +13,9 @@
 #################
 
 fileIN <- "./data/readthrough_range.bed"
-pathOUT <- "./results/"
+#pathOUT <- "./results/"
 n.worked <- 6
+#suffix <- "toto"
 
 #library("optparse")
 
@@ -50,6 +51,7 @@ library(tidyverse)
 library(progress) # progress bar
 library(doFuture) # parallelism
 
+
 ##############
 ### Config ###
 ##############
@@ -58,7 +60,8 @@ library(doFuture) # parallelism
 set.seed(123) # Random reproducible
 
 registerDoFuture()
-plan(multisession, workers = n.worked)
+plan(cluster, workers = n.worked)
+#plan(multisession, workers = n.worked)
 
 #################
 ### Functions ###
@@ -66,12 +69,122 @@ plan(multisession, workers = n.worked)
 
 bed <- read.csv2(fileIN, sep ="\t", header = F)
 
-normalize.stranded <- function(bedVar){
+
+# bedVar <- bed
+# suf <- suffix
+normalize.stranded <- function(bedVar, suf = "suf", pathOUT = "./"){
   ### bedVar : tableau de sortie du programme python ReadThrough X. Gand
+  ### suf : suffix to output bed
   ### https://gitbio.ens-lyon.fr/xgrand/readthrough/-/tree/master/
-  dt <- data.frame(bedVar, start.exon=NA, end.exon=NA, region500=NA, end.rt = NA)
+  vec.chr <- c(1:23, "X", "Y", "MT")
   
+  dt <- data.frame(bedVar, start.exon=NA, end.exon=NA, region500=NA, 
+                   end.rt = NA, V14=NA, V15=NA)
+  dt <- dt %>% 
+    mutate(start.exon = case_when(V6 == "+" ~ V9,
+                                  V6 == "-" ~ V10
+                                  )) %>% 
+    mutate(end.exon = case_when(V6 == "+" ~ V10,
+                                V6 == "-" ~ V9
+                                )) %>% 
+    mutate(region500 = case_when(V6 == "+" ~ V2,
+                                V6 == "-" ~ V3
+                                )) %>%
+    mutate(end.rt = case_when(V6 == "+" ~ V3,
+                              V6 == "-" ~ V2
+                                )) %>% 
+    mutate(V14 = case_when(V6 == "+" ~ V2,
+                          V6 == "-" ~ V3
+                                )) %>%
+    mutate(V15 = case_when(V6 == "+" ~ V3,
+                          V6 == "-" ~ V2
+                                )) %>% 
+    select(V1, V4, V6, V7, start.exon, end.exon, region500, end.rt, V14, V15) %>% 
+    rename("chr" = "V1",
+           "strand" = "V6",
+           "gene_symbol" = "V7",
+           "ENSG" = "V4") %>% 
+    filter(chr %in% vec.chr)
+  
+  bedT <- dt[,c("chr", "V14", "V15", "gene_symbol")]
+  colnames(bedT) <- c("chr","start","end",  "gene_symbol")
+  dt <- dt %>% 
+    select(chr, strand, gene_symbol, ENSG, start.exon, end.exon, region500, end.rt)
+  write_tsv(bedT, paste0(pathOUT,"Regions10500bases_toBedtools_", suf, ".bed"), col_names = F )
+  write_excel_csv(dt, paste0(pathOUT,"Regions10500bases_Coordinates_infos_", suf, ".csv"), delim = ";" )
+ 
+  return(list("table" = dt, "bed" = bedT))
 }
+
+
+vars <- normalize.stranded(bedVar = bed, suf = "titi", pathOUT = "./results/")
+tab <- vars$table
+bedT <- vars$bed
+vars.small <- list("bed" = bedT[1:200,], "table" = tab[1:200,])
+
+# bin <- 50
+
+bintab <- function(vars, bin = 50, n.worked = 6){
+  tab <- vars$table
+  bedT <- vars$bed
+
+  tabo <- foreach(i = 1:nrow(tab) ) %dopar% {
+    OneGeneBin(bedT[i, ], tab[i, ], bin = 50)
+  }  
+
+  
+  system.time(df <- Reduce("rbind",tabo))
+ # return(tabo)
+
+}
+
+bintabi <- bintab(vars = vars, bin = 50)
+
+
+
+
+
+
+OneGeneBin <- function(bedT, tab, bin = 50){
+  if (  ((abs(bedT[1, "start"] - bedT[1, "end"])) %% bin) %in% 0){
+    stra <- tab[1, "strand"] 
+    end.ex <- tab[1, "end.exon"]
+    repet <- abs(bedT[1, "start"] - bedT[1, "end"]) / bin + 1
+    tabi <- as.data.frame(matrix(nc=8, nr = repet -1))
+    colnames(tabi) <- c("chr", "start", "end", "bin", "strand", "gene_symbol", "ENSG", "category")
+    tabi[, "gene_symbol"] <- rep(tab[1, "gene_symbol"], repet -1)
+    tabi[, "chr"] <- rep(tab[1, "chr"], repet -1)
+    tabi[, "ENSG"] <- rep(tab[1, "ENSG"], repet -1)
+    tabi[, "strand"] <- rep(stra, repet -1)
+    
+    if(stra == "+"){
+      bin2 <- bin
+    } else {
+      bin2 <- (-1) * bin
+    }
+    vec <- seq(bedT[1, "start"], bedT[1, "end"], by = bin2)
+    tabi[, "start"] <- vec[1:(repet-1)]
+    tabi[, "end"] <- vec[2:repet] - 1
+    tabi[, "bin"] <- seq(1:(repet-1))
+    tabi <- tabi %>% 
+      mutate(category = case_when(stra == "+" ~ ifelse(end.ex >= start, "EXON", "RT"),
+                                  stra == "-" ~ ifelse(end.ex >= start, "RT", "EXON")))
+    
+  }
+  #tabi
+}
+
+
+
+
+### Filtrer le fichier BAM a partir du bed créé
+## bedtools intersect -a BAM/DDX_6_aligned_sorted.bam -b toBedtools_toto.bed 
+##    > results/DDX6_filter.bam
+
+### index
+## samtools index DDX6_filter.bam
+
+
 
 
 
@@ -94,14 +207,14 @@ normalize.stranded <- function(bedVar){
 ### Progress Bar ###
 ####################
 
-n_iter <- 100
+n_iter <- 200
 pb <- progress_bar$new(format = "(:spin) [:bar] :percent [Elapsed time: :elapsedfull || Estimated time remaining: :eta]",
                        total = n_iter,
                        complete = "=",   # Completion bar character
                        incomplete = "-", # Incomplete bar character
                        current = ">",    # Current bar character
                        clear = FALSE,    # If TRUE, clears the bar when finish
-                       width = 100)      # Width of the progress bar
+                       width = 200)      # Width of the progress bar
 
 for(i in 1:n_iter) {
   
