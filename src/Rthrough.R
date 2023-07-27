@@ -41,7 +41,7 @@
 
 fileIN <- "./data/readthrough_range.bed"
 #pathOUT <- "./results/"
-n.worked <- 6
+#n.worked <- 6
 #suffix <- "toto"
 
 
@@ -53,6 +53,10 @@ n.worked <- 6
 library(tidyverse)
 library(progress) # progress bar
 library(doFuture) # parallelism
+library(GenomicRanges)
+library(Rsamtools)
+library(bamsignals)
+library(rtracklayer)
 
 
 ##############
@@ -62,8 +66,8 @@ library(doFuture) # parallelism
 
 set.seed(123) # Random reproducible
 
-registerDoFuture()
-plan(cluster, workers = n.worked)
+## registerDoFuture()
+## plan(cluster, workers = n.worked)
 #plan(multisession, workers = n.worked)
 
 source(file = "./src/readthrough_bin.R")
@@ -72,27 +76,13 @@ source(file = "./src/readthrough_bin.R")
 
 bed <- read.csv2(fileIN, sep ="\t", header = F)
 
-vars <- normalize.stranded(bedVar = bed, suf = "toto", pathOUT = "./results/")
-df.bin <- bintab(vars = vars, bin = 50, suf = "toto", pathOUT = "./results/")
+vars <- normalize.stranded(bedVar = bed, suf = "tutu", pathOUT = "./results/")
+df.bin <- bintab(vars = vars, bin = 50, n.worked = 6, suf = "tutu", pathOUT = "./results/")
 
+counts <- countBAMwtBED(bedfile = "./results/Regions_50bins_tutu.bed",
+                        bamPath = "./data/BAM/DDX_6_aligned_sorted.bam")
 
-
-
-
-
-### Sort nouveau bed avec les 50 Bins
-## bedtools sort -i Regions_50bins_tata.bed > Regions_50bins_tata.sort.bed
-
-### Filtrer le fichier BAM a partir du bed créé
-## bedtools intersect -a ../data/BAM/DDX_6_aligned_sorted.bam -b Regions_50bins_toto.sort.bed 
-## > DDX_6_aligned_sorted.filter.bin50.bam
-##    
-
-### index
-## samtools index DDX_6_aligned_sorted.filter.bin50.bam
-
-
-
+counts.3 <- counts[which(counts$moy >= 3),]
 
 
 

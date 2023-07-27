@@ -42,7 +42,7 @@ normalize.stranded <- function(bedVar, suf = "suf", pathOUT = "./"){
                           V6 == "-" ~ V2
                                 )) %>% 
     select(V1, V4, V6, V7, start.exon, end.exon, region500, end.rt, V14, V15) %>% 
-    rename("chr" = "V1",
+    dplyr::rename("chr" = "V1",
            "strand" = "V6",
            "gene_symbol" = "V7",
            "ENSG" = "V4") %>% 
@@ -118,8 +118,18 @@ OneGeneBin <- function(bedT, tab, bin = 50){
 
 
 bintab <- function(vars, bin = 50, n.worked = 6, suf = "suf", pathOUT = "./"){
+  ### binage de tous les genes , parralelisation et optimisation de temps de calcul
+  ### vars : result fonction normalize.stranded()
+  ### suf : suffix to output bed
+  ### pathOUT : chemin pour les resultats 
+  
   tab <- vars$table
   bedT <- vars$bed
+  
+  set.seed(123) # Random reproducible
+  
+  registerDoFuture()
+  plan(cluster, workers = n.worked)
 
   tabo <- foreach(i = 1:nrow(tab)) %dopar% { 
     OneGeneBin(bedT[i, ], tab[i, ], bin = 50)
@@ -136,6 +146,31 @@ bintab <- function(vars, bin = 50, n.worked = 6, suf = "suf", pathOUT = "./"){
 
 }
 
+
+countBAMwtBED <- function(bedfile, bamPath){
+  ### bedfile : result de bintab()
+  ### "./results/Regions_50bins_tutu.bed"
+  ### bamPath : chemin du fichier bam
+  ### "./results/DDX_6_aligned_sorted.filter.bin50.bam"
+  
+  gr_obj <-  rtracklayer::import(bedfile)
+  bamFile <- Rsamtools::BamFile(bamPath)
+  
+  
+  #sigs.p <- bamProfile(bamPath, gr_obj, mapq = 10, ss=FALSE, verbose=FALSE)
+  sigs.c <- bamCount(bamPath, gr_obj, mapq = 10, verbose=FALSE)
+  
+  df.bin.c <- data.frame(df.bin, count=NA, moy=NA)
+  df.bin.c[, "count"] <- sigs.c 
+  df.bin.c[, "moy"] <- round(sigs.c / 50 )
+  
+  #df.bin.c.10 <- df.bin.c[which(df.bin.c$moy >= 10),]
+
+  return(df.bin.c)
+}
+
+
+#stats.RT <- read.csv2("./results/DDX6_bedcov.csv", header = F, sep="\t", dec = ".")
 
 
 
