@@ -72,16 +72,17 @@ set.seed(123) # Random reproducible
 
 source(file = "./src/readthrough_bin.R")
 
-
+# message("Number of parallel workers: ", nbrOfWorkers())
 
 bed <- read.csv2(fileIN, sep ="\t", header = F)
 
 vars <- normalize.stranded(bedVar = bed, suf = "tutu", pathOUT = "./results/")
 df.bin <- bintab(vars = vars, bin = 50, n.worked = 6, suf = "tutu", pathOUT = "./results/")
 
-counts <- countBAMwtBED(bedfile = "./results/Regions_50bins_tutu.bed",
-                        bamPath = "./data/BAM/DDX_6_aligned_sorted.bam")
-
+cp <- countBAMwtBED(bedfile = "./results/Regions_50bins_tutu.bed",
+                        bamPath = "./data/BAM/5Y_siDDX5-17_B1/5Y_siDDX5-17_B1.bam")
+counts <- cp$counts
+coverage <- cp$profile
 counts.3 <- counts[which(counts$moy >= 3),]
 
 

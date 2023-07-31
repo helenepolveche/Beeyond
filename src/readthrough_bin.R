@@ -156,21 +156,18 @@ countBAMwtBED <- function(bedfile, bamPath){
   gr_obj <-  rtracklayer::import(bedfile)
   bamFile <- Rsamtools::BamFile(bamPath)
   
-  
-  #sigs.p <- bamProfile(bamPath, gr_obj, mapq = 10, ss=FALSE, verbose=FALSE)
   sigs.c <- bamCount(bamPath, gr_obj, mapq = 10, verbose=FALSE)
+  sigs.p <- bamCoverage(bamPath, gr_obj, mapq = 10, verbose=FALSE)
   
   df.bin.c <- data.frame(df.bin, count=NA, moy=NA)
   df.bin.c[, "count"] <- sigs.c 
   df.bin.c[, "moy"] <- round(sigs.c / 50 )
   
-  #df.bin.c.10 <- df.bin.c[which(df.bin.c$moy >= 10),]
 
-  return(df.bin.c)
+  return(list("counts" = df.bin.c, "profile" = sigs.p))
 }
 
 
-#stats.RT <- read.csv2("./results/DDX6_bedcov.csv", header = F, sep="\t", dec = ".")
 
 
 
