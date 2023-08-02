@@ -54,6 +54,7 @@ library(tidyverse)
 library(progress) # progress bar
 library(doFuture) # parallelism
 library(GenomicRanges)
+library(valr)
 library(Rsamtools)
 library(bamsignals)
 library(rtracklayer)
@@ -75,7 +76,7 @@ source(file = "./src/readthrough_bin.R")
 # message("Number of parallel workers: ", nbrOfWorkers())
 
 bed <- read.csv2(fileIN, sep ="\t", header = F)
-
+### LAAAA
 vars <- normalize.stranded(bedVar = bed, suf = "tutu", pathOUT = "./results/")
 df.bin <- bintab(vars = vars, bin = 50, n.worked = 6, suf = "tutu", pathOUT = "./results/")
 
