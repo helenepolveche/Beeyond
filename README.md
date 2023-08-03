@@ -11,7 +11,41 @@ grep -P "\tgene\t" Homo_sapiens.GRCh37.75.gtf > Homo_sapiens.GRCh37.75.genes.gtf
 ## Step 2 : bed pour avoir le gene puis le gene + 10kb 
 
 ```
-gtfConvert()
+script --vanilla ./src/refToKallisto.R --help 
+Usage: ./src/refToKallisto.R [options]
+
+
+Options:
+        -f CHARACTER, --file=CHARACTER
+                GTF File
+
+        -o CHARACTER, --out=CHARACTER
+                output repertory [default= ./]
+
+        -s CHARACTER, --suffix=CHARACTER
+                A suffix to specify your results [default= readtrhough]
+
+        -r NUMBER, --RT=NUMBER
+                Size of Readthrough search zone after last gene exon (#bases) [default= 10000]
+
+        -c CHR, --chr=CHR
+                List of chromosomes you want to keep (default: humain chr) [default= 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,X,Y,MT]
+
+        -h, --help
+                Show this help message and exit
+
+
+Rscript --vanilla ./src/refToKallisto.R -f "./data/Homo_sapiens.GRCh37.75.genes.gtf" -o "./results/" 
+
+Loading GTF file ( 1 / 6 )
+Export classical Bed file ( 2 / 6 )
+Create 10000kb extension ( 3 / 6 )
+Overlap on genes : coordinate correction ( 4 / 6 )
+ [==================================] 100% [Elapsed time: 00:00:18 || Estimated time remaining:  0s]
+Overlap on genes : Stranded correction ( 5 / 6 )
+ [==================================] 100% [Elapsed time: 00:01:15 || Estimated time remaining:  0s]
+Export Extension Bed file ( 6 / 6 )
+
 ```
 
 

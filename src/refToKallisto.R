@@ -6,30 +6,57 @@
 ########################
 
 
+################
+### Params #####
+################
+
+library(optparse)
+
+option_list = list(
+   make_option(c("-f", "--file"), type="character", default=NULL,
+               help="GTF File", metavar="character"),
+   make_option(c("-o", "--out"), type="character", default="./",
+               help="output repertory [default= %default]", metavar="character"),
+   make_option(c("-s", "--suffix"), type="character", default="readtrhough",
+               help="A suffix to specify your results [default= %default]", metavar="character"),
+   make_option(c("-r", "--RT"), type="integer", default=10000,
+               help="Size of Readthrough search zone after last gene exon (#bases) [default= %default]", metavar="number"),
+   make_option(c("-c", "--chr"), type="character", default="1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,X,Y,MT",
+               help="List of chromosomes you want to keep (default: humain chr) [default= %default]")
+);
+
+opt_parser = OptionParser(option_list=option_list);
+opt = parse_args(opt_parser);
+
+
+if (is.null(opt$file)){
+   print_help(opt_parser)
+   stop("At least one argument must be supplied (input GTF file).n", call.=FALSE)
+}
+
 
 ################
 ### Packages ###
 ################
 
-library(tidyverse)
-library(GenomicRanges)
-library(valr)
-#library(Rsamtools)
-library(rtracklayer)
-library(progress) 
-
+suppressPackageStartupMessages(library(tidyverse, quietly = T, warn.conflicts = F))
+suppressPackageStartupMessages(library(GenomicRanges, quietly = T, warn.conflicts = F))
+suppressPackageStartupMessages(library(valr, quietly = T, warn.conflicts = F))
+suppressPackageStartupMessages(library(rtracklayer, quietly = T, warn.conflicts = F))
+suppressPackageStartupMessages(library(progress, quietly = T, warn.conflicts = F) )
 
 #################
 ### Functions ###
-#################
+################# 
 
-
-
-
-gtfConvert <- function(file, out = "./", suf = "suffix", RT=10000, vec.chr = c(1:23, "X", "Y", "MT")){
+gtfConvert <- function(file, out , suf, RT, chr){
   ### file gtf with grep function
   ### e.g : 
   ### grep -P "\tgene\t" Homo_sapiens.GRCh37.75.gtf > Homo_sapiens.GRCh37.75.genes.gtf
+  
+  vec.chr <- str_split(chr, ",")
+  vec.chr <- vec.chr[[1]]
+  
   message("Loading GTF file ( 1 / 6 )")
   gtf <- rtracklayer::import(file)
   gtf <- gtf[which(gtf$gene_biotype %in% "protein_coding"),]
@@ -52,6 +79,7 @@ gtfConvert <- function(file, out = "./", suf = "suffix", RT=10000, vec.chr = c(1
   gtf10kb.r <- read_bed(paste0(out, "GenesAndRT_", RT ,"bases_", suf ,".bed")) %>% 
     filter(chrom %in% vec.chr) %>% 
     mutate(start = if_else(start < 0 , 0, start)) 
+  file.remove(paste0(out, "GenesAndRT_", RT ,"bases_", suf ,".bed")) 
   
   gtf10kb.r.val <- as.data.frame(gtf10kb.r) %>% 
     rename(X4 = "symbol" ,
@@ -115,35 +143,15 @@ gtfConvert <- function(file, out = "./", suf = "suffix", RT=10000, vec.chr = c(1
   }
   
   message("Export Extension Bed file ( 6 / 6 )")
-  
+
   gtf10kb.r.val2 <- rbind(gtf10kb.r.val2, gtf.r.val)
   write_excel_csv(gtf10kb.r.val2, paste0(out, "GenesAndRT_", RT ,"bases_", suf ,".bed"), 
                   delim = "\t", col_names = F, quote="none")  
   
-  return(list("Genes" = gtf.r.val, "RT" = gtf10kb.r.val2))
+  #return(list("Genes" = gtf.r.val, "RT" = gtf10kb.r.val2))
 }
 
 
-### script --vanilla ./src/readthrough_bin.R
-
-
-#library("optparse")
-
-# option_list = list(
-#   make_option(c("-f", "--file"), type="character", default=NULL, 
-#               help="dataset file name", metavar="character"),
-#   make_option(c("-o", "--out"), type="character", default="out.txt", 
-#               help="output file name [default= %default]", metavar="character")
-# ); 
-# 
-# opt_parser = OptionParser(option_list=option_list);
-# opt = parse_args(opt_parser);
-# 
-
-# if (is.null(opt$file)){
-#   print_help(opt_parser)
-#   stop("At least one argument must be supplied (input file).n", call.=FALSE)
-# }
 
 # ## program...
 # df = read.table(opt$file, header=TRUE)
@@ -151,35 +159,19 @@ gtfConvert <- function(file, out = "./", suf = "suffix", RT=10000, vec.chr = c(1
 # df_out = df[ ,num_vars]
 # write.table(df_out, file=opt$out, row.names=FALSE)
 
-#Rscript --vanilla yasrs.R -f iris.txt -o out.txt
+
+### script --vanilla ./src/readthrough_bin.R
+
+#Rscript --vanilla refToKallisto.R --help 
+
+#Rscript --vanilla refToKallisto.R -f "./data/Homo_sapiens.GRCh37.75.genes.gtf" -o "./results/" -s "titi" -r 10000 -c "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,X,Y,MT"
 
 
+gtfC <- gtfConvert(file =  opt$file ,
+                   out  =  opt$out ,
+                   suf  =  opt$suffix ,
+                   RT   =  opt$RT , 
+                   chr  =  opt$chr
+)
 
 
-
-
-
-
-### Step 1
-#### GTF select gene line
-##grep -P "\tgene\t" Homo_sapiens.GRCh37.75.gtf > Homo_sapiens.GRCh37.75.genes.gtf
-
-
-RT <- 10000
-suf <- "titi"
-out <- "./results/"
-file <- "./data/Homo_sapiens.GRCh37.75.genes.gtf"
-
-### Step 2 : bed pour avoir le gene puis le gene + 10kb
-gtfC <- gtfConvert(file <- "./data/Homo_sapiens.GRCh37.75.genes.gtf",
-                   out <- "./results/",
-                   suf <- "tztz",
-                   RT <- 10000,
-                   vec.chr = c(1:23, "X", "Y", "MT"))
-
-### Step 3 : création d'un fasta file pour kallisto
-## bedtools getfasta -name -fi ~/XPS13-localENS/genomes/Homo_sapiens.GRCh37.dna.primary_assembly.fa -bed GenesAndRT_10000bases_tete.bed -fo Homo_sapiens.GRCh37.GenesAndRT.fasta
-
-
-### Step 4 : index kallisto (PSMN) v46.2
-##  
