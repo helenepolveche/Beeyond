@@ -10,6 +10,15 @@ grep -P "\tgene\t" Homo_sapiens.GRCh37.75.gtf > Homo_sapiens.GRCh37.75.genes.gtf
 
 ## Step 2 : bed pour avoir le gene puis le gene + 10kb 
 
+Packages : 
+- tidyverse 
+- progress 
+- GenomicRanges 
+- valr 
+- rtracklayer 
+- optparse 
+
+
 ```
 script --vanilla ./src/refToKallisto.R --help 
 Usage: ./src/refToKallisto.R [options]
@@ -29,7 +38,7 @@ Options:
                 Size of Readthrough search zone after last gene exon (#bases) [default= 10000]
 
         -c CHR, --chr=CHR
-                List of chromosomes you want to keep (default: humain chr) 
+                List of chromosomes you want to keep (default: human chr) 
                 [default= 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,X,Y,MT]
 
         -h, --help
@@ -56,10 +65,24 @@ Export Extension Bed file ( 6 / 6 )
 bedtools getfasta -name -fi ~/[PATH]/genomes/Homo_sapiens.GRCh37.dna.primary_assembly.fa -bed GenesAndRT_10000bases_tete.bed -fo Homo_sapiens.GRCh37.GenesAndRT.fasta
 ```
 
-## Step 4 : index kallisto (PSMN) v46.2 
+## Step 4 : index & quant kallisto (PSMN) v46.2 
 
 ```
 kallisto index -i GRCh37_GenesAndRT  ../genome/Homo_sapiens.GRCh37.GenesAndRT.fasta
+
+kallisto quant -i kallisto_idx/GRCh37_GenesAndRT -t 32 -o kallisto/5Y_siDDX5-17_B1 fastq/5Y_siDDX5-17_B1_R1_cutadapt_match.fastq.gz fastq/5Y_siDDX5-17_B1_R2_cutadapt_match.fastq.gz
+
+kallisto quant -i kallisto_idx/GRCh37_GenesAndRT -t 32 -o kallisto/5Y_siDDX5-17_B2 fastq/5Y_siDDX5-17_B2_R1_cutadapt_match.fastq.gz fastq/5Y_siDDX5-17_B2_R2_cutadapt_match.fastq.gz
+
+kallisto quant -i kallisto_idx/GRCh37_GenesAndRT -t 32 -o kallisto/5Y_siDDX5-17_B3 fastq/5Y_siDDX5-17_B3_R1_cutadapt_match.fastq.gz fastq/5Y_siDDX5-17_B3_R2_cutadapt_match.fastq.gz
+
+
+kallisto quant -i kallisto_idx/GRCh37_GenesAndRT -t 32 -o kallisto/5Y_siGL2_B1 fastq/5Y_siGL2_B1_R1_cutadapt_match.fastq.gz fastq/5Y_siGL2_B1_R2_cutadapt_match.fastq.gz
+
+kallisto quant -i kallisto_idx/GRCh37_GenesAndRT -t 32 -o kallisto/5Y_siGL2_B2 fastq/5Y_siGL2_B2_R1_cutadapt_match.fastq.gz fastq/5Y_siGL2_B2_R2_cutadapt_match.fastq.gz
+
+kallisto quant -i kallisto_idx/GRCh37_GenesAndRT -t 32 -o kallisto/5Y_siGL2_B3 fastq/5Y_siGL2_B3_R1_cutadapt_match.fastq.gz fastq/5Y_siGL2_B3_R2_cutadapt_match.fastq.gz
+
 ```
 
 ## Step 5 : Formattage table de comptage 

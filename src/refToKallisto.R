@@ -152,20 +152,9 @@ gtfConvert <- function(file, out , suf, RT, chr){
 }
 
 
-
-# ## program...
-# df = read.table(opt$file, header=TRUE)
-# num_vars = which(sapply(df, class)=="numeric")
-# df_out = df[ ,num_vars]
-# write.table(df_out, file=opt$out, row.names=FALSE)
-
-
-### script --vanilla ./src/readthrough_bin.R
-
-#Rscript --vanilla refToKallisto.R --help 
-
-#Rscript --vanilla refToKallisto.R -f "./data/Homo_sapiens.GRCh37.75.genes.gtf" -o "./results/" -s "titi" -r 10000 -c "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,X,Y,MT"
-
+#################
+### __main__ ####
+################# 
 
 gtfC <- gtfConvert(file =  opt$file ,
                    out  =  opt$out ,
