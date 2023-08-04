@@ -255,7 +255,11 @@ DEG_RT <- function(input = "./data/kallisto/", output = "./results/", LFCh = 4 )
 c("NCKAP5L_ENSG00000167566", "SH3TC1_ENSG00000125089", "NCS1_ENSG00000107130",
   "RAB36_ENSG00000100228", "PPARD_ENSG00000112033", "FBLN1_ENSG00000077942")
 
+## LAA  
+
 DEG_RT(input = opt$dir, output = opt$out, LFCh = opt$lfch)
+
+DEG_RT(input = "./data/kallisto/siGL2/", output = "./results/", LFCh = 4)
 
 ### formatter pour fonction perenne
 ### DESeq2 a partir des resultats de format_tables_toDESeq2()

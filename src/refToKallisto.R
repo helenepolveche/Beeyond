@@ -128,6 +128,10 @@ gtfConvert <- function(file, out , suf, RT, chr){
                          clear = FALSE,    # If TRUE, clears the bar when finish
                          width = 100)      # Width of the progress bar
   
+  # On garde les coordonnees des RT uniquement
+  write_excel_csv(gtf10kb.r.val2, paste0(out, "RT-Only_", RT ,"bases_", suf ,".bed"), 
+                  delim = "\t", col_names = F, quote="none")
+  
   # On met le debut du RT au meme niveau que le gene associe
   for (i in 1:nrow(gtf10kb.r.val2)){
     pb$tick()

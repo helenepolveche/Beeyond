@@ -92,10 +92,10 @@ kallisto quant -i kallisto_idx/GRCh37_GenesAndRT -t 32 -o kallisto/5Y_siGL2_B3 f
 ## Step 5 : Formattage table de comptage et Detection des Readthrough par DESeq2
 
 ```
-Rscript --vanilla ./src/refToKallisto.R --help 
+Rscript --vanilla ./src/DEG_RT.R --help 
 (...)
 
-Rscript --vanilla ./src/refToKallisto.R -d "./data/kallisto/" -o "./results/" -t 4 -lfch 4
+Rscript --vanilla ./src/DEG_RT.R -d "./data/kallisto/" -o "./results/" -t 4 -lfch 4
  - Formatting input files
  - DEG analysis
 converting counts to integer mode
@@ -114,15 +114,44 @@ Number of genes with Readthrough : 3396
  
 ```
 
+## Step 5b : Differetiel entre les RT d'une condition (eg siDDX) vs Ctrl (eg siGL2) 
 
 
-## Step 7 : Selection des genes diff sig & comptage des reads / bases 
+```
+Rscript --vanilla ./src/DEG_RT.R --help 
+(...)
+
+Rscript --vanilla ./src/DEG_RT.R -d "./data/kallisto/" -o "./results/" -t 4 -lfch 4
+ - Formatting input files
+ - DEG analysis
+converting counts to integer mode
+estimating size factors
+estimating dispersions
+gene-wise dispersion estimates
+mean-dispersion relationship
+final dispersion estimates
+fitting model and testing
+   
+
+|Log2FoldChange| Threshold > 4
+Number of genes with Readthrough : 3396
+ - Plots
+ 
+ 
+```
+
+## Step 6 : Selection des genes diff sig & comptage des reads / bases 
+
+1 - selection des genes DE sig, 
+2 - BamCoverage sur les RT pour un vecteur de couverture sur les RT
 
 
-## Step 8 : Bi-segmentation (fin du RT) 
 
 
-## Step 9 : Ratio & formattage final 
+## Step 7 : Bi-segmentation (fin du RT) 
+
+
+## Step 8 : Ratio & formattage final 
 
 
 
