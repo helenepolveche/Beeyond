@@ -17,6 +17,10 @@ Packages :
 - valr 
 - rtracklayer 
 - optparse 
+- foFuture
+- DESeq2
+- viridis
+- gplots
 
 
 ```
@@ -85,11 +89,30 @@ kallisto quant -i kallisto_idx/GRCh37_GenesAndRT -t 32 -o kallisto/5Y_siGL2_B3 f
 
 ```
 
-## Step 5 : Formattage table de comptage 
+## Step 5 : Formattage table de comptage et Detection des Readthrough par DESeq2
 
+```
+Rscript --vanilla ./src/refToKallisto.R --help 
+(...)
 
+Rscript --vanilla ./src/refToKallisto.R -d "./data/kallisto/" -o "./results/" -t 4 -lfch 4
+ - Formatting input files
+ - DEG analysis
+converting counts to integer mode
+estimating size factors
+estimating dispersions
+gene-wise dispersion estimates
+mean-dispersion relationship
+final dispersion estimates
+fitting model and testing
+   
 
-## Step 6 : Detection des Readthrough par DESeq2 
+|Log2FoldChange| Threshold > 4
+Number of genes with Readthrough : 3396
+ - Plots
+ 
+ 
+```
 
 
 
