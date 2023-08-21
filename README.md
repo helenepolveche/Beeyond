@@ -151,9 +151,42 @@ Number of genes with Readthrough : 3353
 
 
 ```
-Rscript --vanilla ./src/DEG_RT.R --help 
-(...)
+Rscript --vanilla ./src/DEG_2cond.R --help 
+Usage: ./src/DEG_2cond.R [options]
 
+
+Options:
+        -a CHARACTER, --cond1=CHARACTER
+                csv file with raw counts for the condition 1
+
+        -b CHARACTER, --cond2=CHARACTER
+                csv file with raw counts for the condition 2 (control condition)
+
+        -o CHARACTER, --out=CHARACTER
+                output repertory [default= ./]
+
+        -f NUMBER, --lfch=NUMBER
+                log2FoldChange Threshold [default= 4]
+
+        -h, --help
+                Show this help message and exit
+                
+
+Rscript --vanilla ./src/DEG_2cond.R -a "./results/siDDX/rawcounts.csv" -b "./results/siGL2/rawcounts.csv" -o "./results/siDDX-vs-siGL2/" -f 0.4
+ - Formatting input files
+ - DEG analysis
+estimating size factors
+estimating dispersions
+gene-wise dispersion estimates
+mean-dispersion relationship
+final dispersion estimates
+fitting model and testing
+   
+
+|Log2FoldChange| Threshold > 0.4
+Number of genes with Readthrough : 1345
+ - Plots
+ - Done
 
  
  

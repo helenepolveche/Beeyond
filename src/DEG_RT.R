@@ -22,7 +22,7 @@ option_list = list(
               help="Directory with kallisto folders", metavar="character"),
   make_option(c("-o", "--out"), type="character", default="./",
               help="output repertory [default= %default]", metavar="character"),
-  make_option(c("-f", "--lfch"), type="integer", default=4,
+  make_option(c("-f", "--lfch"), type="double", default=4,
               help="log2FoldChange Threshold [default= %default]", metavar="number"),
   make_option(c("-t", "--threads"), type="integer", default=1,
               help="Number of process parallelization [default= %default]")
