@@ -39,8 +39,7 @@ if (is.null(opt$dir)){
 
 n.worked <- opt$threads
 
-registerDoFuture()
-plan(cluster, workers = n.worked)
+
 
 ################
 ### Packages ###
@@ -57,6 +56,9 @@ suppressPackageStartupMessages(library(gplots, quietly = T, warn.conflicts = F))
 #################
 ### Functions ###
 ################# 
+
+registerDoFuture()
+plan(cluster, workers = n.worked)
 
 format_table_RT_1file <- function(file = "./abundance.tsv", name = "toto" ){
   ### file abundance kallisto output
@@ -82,18 +84,7 @@ format_table_RT_1file <- function(file = "./abundance.tsv", name = "toto" ){
   return(res)
 }
 
-# commun_expression <- function(words){
-#   ### words : string vector 
-#   ### find common expression
-#   
-#   words.split <- strsplit(words, '')
-#   words.split <- lapply(words.split, `length<-`, max(nchar(words)))
-#   words.mat <- do.call(rbind, words.split)
-#   common.substr.length <- which.max(apply(words.mat, 2, function(col) !length(unique(col)) == 1)) - 1
-#   reg.ex <- substr(words[1], 1, common.substr.length)
-#   
-#   return(reg.ex) 
-# }
+
 
 format_tables_toDESeq2 <- function(dir = "./"){
   ### dir : directory with kallisto folders
@@ -243,7 +234,7 @@ DEG_RT <- function(input = "./data/kallisto/", output = "./results/", LFCh = 4 )
                   paste0(output, "RT-vs-Canonical_sig_log2FC", LFCh,"_padj005_BM20.csv"),
                   sep = ";", dec = ",")
     
-  
+  message(" - Done")
 }
 
 
@@ -252,16 +243,9 @@ DEG_RT <- function(input = "./data/kallisto/", output = "./results/", LFCh = 4 )
 ### __main__ ####
 ################# 
 
-c("NCKAP5L_ENSG00000167566", "SH3TC1_ENSG00000125089", "NCS1_ENSG00000107130",
-  "RAB36_ENSG00000100228", "PPARD_ENSG00000112033", "FBLN1_ENSG00000077942")
-
-## LAA  
-
 DEG_RT(input = opt$dir, output = opt$out, LFCh = opt$lfch)
+#DEG_RT(input = "./data/kallisto/siGL2/", output = "./results/", LFCh = 4)
 
-DEG_RT(input = "./data/kallisto/siGL2/", output = "./results/", LFCh = 4)
 
-### formatter pour fonction perenne
-### DESeq2 a partir des resultats de format_tables_toDESeq2()
 
 
