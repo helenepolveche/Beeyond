@@ -191,7 +191,15 @@ Number of genes with Readthrough : 1345
 
  
  
-```
+``` 
+
+N.B : On retrouve significatifs les marqueurs vaidés dans [Terrone et al, 2022](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9458439/), Figure 1B : 
+- NCS1 
+- PPARD 
+- RAB36 
+- NCKAP5L 
+
+Le gène SH3TC1 n'a pas de RT significativement variable entre siDDX vs siGL2
 
 ## Step 6 : Selection des genes diff sig & comptage des reads / bases 
 
