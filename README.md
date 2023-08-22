@@ -17,10 +17,11 @@ Packages :
 - valr 
 - rtracklayer 
 - optparse 
-- foFuture
-- DESeq2
-- viridis
-- gplots
+- foFuture 
+- DESeq2 
+- viridis 
+- gplots 
+- openxlsx
 
 
 ```
@@ -166,7 +167,7 @@ Options:
                 output repertory [default= ./]
 
         -f NUMBER, --lfch=NUMBER
-                log2FoldChange Threshold [default= 4]
+                log2FoldChange Threshold [default= 0.4]
 
         -h, --help
                 Show this help message and exit
