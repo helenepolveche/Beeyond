@@ -203,6 +203,10 @@ N.B : On retrouve significatifs les marqueurs vaidés dans [Terrone et al, 2022]
 
 Le gène SH3TC1 n'a pas de RT significativement variable entre siDDX vs siGL2
 
+/!\ créer un argument pour ajouter un coldata (meme si valeur pa defaut)
+
+
+
 ## Step 6 : Selection des genes diff sig & comptage des reads / bases 
 
 1 - selection des genes DE sig, 
