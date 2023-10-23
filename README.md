@@ -62,6 +62,8 @@ Overlap on genes : Stranded correction ( 5 / 6 )
 Export Extension Bed file ( 6 / 6 )
 
 ```
+/!\ faire sur le dernier exon et non tout le gène, reprendre data Xavier 
+Version - last exon ( All bases ) 
 
 
 ## Step 3 : création d'un fasta file pour kallisto 
