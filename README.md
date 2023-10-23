@@ -204,6 +204,8 @@ N.B : On retrouve significatifs les marqueurs vaidés dans [Terrone et al, 2022]
 Le gène SH3TC1 n'a pas de RT significativement variable entre siDDX vs siGL2
 
 /!\ créer un argument pour ajouter un coldata (meme si valeur pa defaut)
+/!\ sortie finale avec colonnes moyenne d'expression du last exon sans RT ( basemean pour chaque condition, dc 2 colonnes )
+/!\ sortie finale avec colonnes moyenne d'expression ( basemean pour chaque condition, dc 2 colonnes ) du gene total sans RT (mais pas dans l'analyse stat) 
 
 
 
