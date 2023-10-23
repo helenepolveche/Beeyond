@@ -213,6 +213,7 @@ Le gène SH3TC1 n'a pas de RT significativement variable entre siDDX vs siGL2
 
 1 - selection des genes DE sig, 
 2 - BamCoverage sur les RT pour un vecteur de couverture sur les RT
+3 - Add Xavier Grand as dev
 
 
 
