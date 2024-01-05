@@ -94,6 +94,12 @@ log.info "Size of Readthrough search zone after last gene exon (#bases): ${param
 */
 
 Channel
+  .fromPath( params.gtf )
+  .ifEmpty { exit 1, "please specify --gtf option (--gtf [Path to gtf file])" }
+  .set { gtf_file }
+
+/*
+Channel
   .fromFilePairs( params.fastq, size: -1 )
   .ifEmpty { error "Cannot find any fastq files matching: ${params.fastq}" }
   .set { fastq_files }
@@ -105,14 +111,10 @@ Channel
   .set { bam_files }
 
 Channel
-  .fromPath( params.gtf )
-  .ifEmpty { error "Cannot find any gtf file matching: ${params.gtf}" }
-  .set { gtf_file }
-
-Channel
   .fromPath( params.fasta )
   .ifEmpty { error "Cannot find any fasta files matching: ${params.fasta}" }
   .set { fasta_file }
+*/
 
 /*
  ****************************************************************
@@ -120,8 +122,8 @@ Channel
  ****************************************************************
 */
 
-include { grep_that_shit } from "./nf_modules/readthroughcounts/main.nf" addParams(grep_that_shit_out: "01_ReferenceFiles/")
-include { refToKallisto } from "./nf_modules/readthroughcounts/main.nf" addParams(grep_that_shit_out: "01_ReferenceFiles/")
+include { grep_that_shit } from "./nf_modules/readthroughbincounts/main.nf" addParams(grep_that_shit_out: "01_ReferenceFiles/")
+include { refToKallisto } from "./nf_modules/readthroughbincounts/main.nf" addParams(grep_that_shit_out: "01_ReferenceFiles/")
 include { fasta_from_bed } from "./nf_modules/bedtools/main.nf" addParams(fasta_from_bed_out: "01_ReferenceFiles/")
 include { index_fasta } from "./nf_modules/kallisto/main.nf" addParams(index_fasta_out: "01_ReferenceFiles/")
 include { mapping_fastq } from "./nf_modules/kallisto/main.nf" addParams(mapping_fastq_out: "02_Kallisto/")

@@ -1,6 +1,6 @@
 version = "0.1"
-// container_url = "lbmc/readthroughcounts:${version}"
-container_url = "xgrand/readthroughcounts:${version}"
+// container_url = "lbmc/readthroughbincounts:${version}"
+container_url = "xgrand/readthroughbincounts:${version}"
 
 
 params.grep_that_shit_out = ""
