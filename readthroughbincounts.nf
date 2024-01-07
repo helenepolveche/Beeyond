@@ -96,12 +96,14 @@ log.info "Size of Readthrough search zone after last gene exon (#bases): ${param
 Channel
   .fromPath( params.gtf )
   .ifEmpty { exit 1, "please specify --gtf option (--gtf [Path to gtf file])" }
+  .map( it -> [it.baseName, it])
   .set { gtf_file }
 
 /*
 Channel
   .fromFilePairs( params.fastq, size: -1 )
   .ifEmpty { error "Cannot find any fastq files matching: ${params.fastq}" }
+  .map( it -> [it.baseName, it])
   .set { fastq_files }
 
 Channel
@@ -113,6 +115,7 @@ Channel
 Channel
   .fromPath( params.fasta )
   .ifEmpty { error "Cannot find any fasta files matching: ${params.fasta}" }
+  .map( it -> [it.baseName, it])
   .set { fasta_file }
 */
 

@@ -8,3 +8,4 @@ results/
 *.bed
 .nextflow*
 work/
+bin/
