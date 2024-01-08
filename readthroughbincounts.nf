@@ -99,7 +99,6 @@ Channel
   .map( it -> [it.baseName, it])
   .set { gtf_file }
 
-/*
 Channel
   .fromFilePairs( params.fastq, size: -1 )
   .ifEmpty { error "Cannot find any fastq files matching: ${params.fastq}" }
@@ -117,7 +116,6 @@ Channel
   .ifEmpty { error "Cannot find any fasta files matching: ${params.fasta}" }
   .map( it -> [it.baseName, it])
   .set { fasta_file }
-*/
 
 /*
  ****************************************************************
@@ -146,8 +144,11 @@ grep_that_shit(gtf_file)
 refToKallisto(grep_that_shit.out.genes_gtf)
 
 // Step 3 : création d'un fasta file pour kallisto
+fasta_from_bed(fasta_file, refToKallisto_out.bed_file)
 
 // Step 4 : index & quant kallisto (PSMN) v46.2
+index_fasta(fasta_file)
+mapping_fastq(index_fasta_out.index.collect(), fastq_files)
 
 // Step 5 : Formattage table de comptage et Detection des Readthrough par DESeq2
 
