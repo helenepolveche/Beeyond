@@ -44,6 +44,6 @@ process refToKallisto {
 
   script:
 """
-Rscript --vanilla /src/refToKallisto.R -f ${gtf} -o "." -s ${params.suffix} -r ${params.RT} -c ${params.chr}
+Rscript --vanilla /src/refToKallisto.R -f ${gtf} -o . -s ${params.suffix} -r ${params.RT} -c ${params.chr}
 """
 }
