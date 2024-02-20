@@ -28,6 +28,12 @@ option_list = list(
 opt_parser = OptionParser(option_list=option_list);
 opt = parse_args(opt_parser);
 
+opt <- list()
+opt$file <- "./data/Homo_sapiens.GRCh37.75.genes.gtf"
+opt$out <- "./results/"
+opt$suffix <- "20240220_tests"
+opt$RT <- 10000
+opt$chr <- "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,X,Y,MT"
 
 if (is.null(opt$file)){
    print_help(opt_parser)
@@ -45,62 +51,88 @@ suppressPackageStartupMessages(library(valr, quietly = T, warn.conflicts = F))
 suppressPackageStartupMessages(library(rtracklayer, quietly = T, warn.conflicts = F))
 suppressPackageStartupMessages(library(progress, quietly = T, warn.conflicts = F) )
 
+library(GenomicFeatures)
+#library(ensembldb)
+
 #################
 ### Functions ###
 ################# 
 
 gtfConvert <- function(file, out , suf, RT, chr){
-  ### file gtf with grep function
-  ### e.g : 
-  ### grep -P "\tgene\t" Homo_sapiens.GRCh37.75.gtf > Homo_sapiens.GRCh37.75.genes.gtf
+  ### file RAW gtf
   
   vec.chr <- str_split(chr, ",")
   vec.chr <- vec.chr[[1]]
   
   message("Loading GTF file ( 1 / 6 )")
-  gtf <- rtracklayer::import(file)
-  gtf <- gtf[which(gtf$gene_biotype %in% "protein_coding"),]
+  gtf.raw <- rtracklayer::import(file)
+  #gtf <- gtf.raw[which(gtf.raw$source %in% "ensembl"),]
+  gtf <- gtf.raw[which(gtf.raw$gene_biotype %in% "protein_coding" & gtf.raw$type %in% "exon"),]
   gtf$score <- 0
   gtf$name <- paste0(gtf$gene_name,"_", gtf$gene_id)
   
+  # gtf10resize <- resize(gtf, fix = "start", width = RT)
+  # gtfred <- reduce(gtf)
   
+  TxDB <- makeTxDbFromGRanges(gtf.raw)
+  exonsRank <- exonsBy(TxDB, by = "gene")
+  exonsRank.prot <- exonsRank[c(unique(gtf$gene_id))]
+  
+  # Selection des genes qui ont au moins 3 exons
+  sizeE <- elementNROWS(exonsRank.prot)
+  exonsRank.prot <- exonsRank.prot[c(names(sizeE[which(sizeE >= 3)]))]
+  
+  lastExons <- list()
+  for (i in 1:length(exonsRank.prot)){
+    if(as.character(exonsRank.prot[[i]][1]@strand) %in% "-"){
+      lastExons[i] <- as.character(exonsRank.prot[[i]][1]$exon_name)
+    } else {
+      l <- length(exonsRank.prot[[i]])
+      lastExons[i] <- as.character(exonsRank.prot[[i]][l]$exon_name)
+    }
+    lastExons <- unlist(lastExons)
+    
+  }
+  
+  gtf <- gtf[which(gtf$exon_id %in% c(lastExons))]
+  gtf <- unique(gtf)
+  
+  # Il n'y a que les coordonnées des 10k bases RT
   gtf10kb <- flank(gtf, start = FALSE, width = RT)
   gtf10kb$name <- paste0(gtf10kb$name, "_RT")
   
   message("Export classical Bed file ( 2 / 6 )")
   
   rtracklayer::export(gtf, paste0(out, "Genes_", RT ,"bases_", suf ,".bed"), format="bed") #,object = gtf, genome = "hg19", format = "bed15", name = "GRCh37.75_genes")
-  rtracklayer::export(gtf10kb, paste0(out, "GenesAndRT_", RT ,"bases_", suf ,".bed"), format="bed")
+  rtracklayer::export(gtf10kb, paste0(out, "RT_", RT ,"bases_", suf ,".bed"), format="bed")
   
   gtf.r <- read_bed(paste0(out, "Genes_", RT ,"bases_", suf ,".bed")) %>% 
-    filter(chrom %in% vec.chr)
+    dplyr::filter(chrom %in% vec.chr)
   
   # On ne conserve que les chr canoniques et on place à 0 si strand (-) au lieu de valeur neg
-  gtf10kb.r <- read_bed(paste0(out, "GenesAndRT_", RT ,"bases_", suf ,".bed")) %>% 
-    filter(chrom %in% vec.chr) %>% 
-    mutate(start = if_else(start < 0 , 0, start)) 
-  file.remove(paste0(out, "GenesAndRT_", RT ,"bases_", suf ,".bed")) 
+  gtf10kb.r <- read_bed(paste0(out, "RT_", RT ,"bases_", suf ,".bed")) %>% 
+    dplyr::filter(chrom %in% vec.chr) %>% 
+    dplyr::mutate(start = if_else(start < 0 , 0, start)) 
+  #file.remove(paste0(out, "GenesAndRT_", RT ,"bases_", suf ,".bed")) 
   
   gtf10kb.r.val <- as.data.frame(gtf10kb.r) %>% 
-    rename(X4 = "symbol" ,
-           X6 = "strand")
+    rename("name" = "symbol")
   gtf.r.val <- as.data.frame(gtf.r) %>% 
-    rename(X4 = "symbol" ,
-           X6 = "strand")
+    rename("name" = "symbol")
   
   message(paste0("Create ", RT,"kb extension ( 3 / 6 )"))
   
-  # intersection pour avoir les zones RT chevauchant avec des genes
+  # intersection pour avoir les zones RT chevauchant avec des exons
   overl <- valr::bed_intersect(gtf10kb.r.val, gtf.r.val, suffix = c("_10kb", "")) %>% 
-    filter(.overlap > 0) %>% 
-    filter((strand_10kb == strand)) %>% 
-    mutate(end_10kb = if_else(strand_10kb == "+", start, end_10kb)) %>% 
-    mutate(start_10kb = if_else(strand_10kb == "-", end, start_10kb)) %>% 
-    select(chrom, start_10kb, end_10kb, symbol_10kb, X5_10kb, strand_10kb) %>% 
-    filter(start_10kb - end_10kb < 0)
+    dplyr::filter(.overlap > 0) %>% 
+    dplyr::filter((strand_10kb == strand)) %>% 
+    dplyr::mutate(end_10kb = if_else(strand_10kb == "+", start, end_10kb)) %>% 
+    dplyr::mutate(start_10kb = if_else(strand_10kb == "-", end, start_10kb)) %>% 
+    dplyr::select(chrom, start_10kb, end_10kb, symbol_10kb, score_10kb, strand_10kb) %>% 
+    dplyr::filter(start_10kb - end_10kb < 0)
   
   message("Overlap on genes : coordinate correction ( 4 / 6 )")
-  
+  ## LAAAA prendre en compte début du gène!!
   # on corrige pour que la fin du RT ne soit pas de 10kb mais avant le debut du gene n+1
   gtf10kb.r.val2 <- gtf10kb.r.val 
   pb <- progress_bar$new(format = " [:bar] :percent [Elapsed time: :elapsedfull || Estimated time remaining: :eta]", #(:spin)
