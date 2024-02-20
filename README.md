@@ -62,6 +62,8 @@ Overlap on genes : Stranded correction ( 5 / 6 )
 Export Extension Bed file ( 6 / 6 )
 
 ```
+/!\ faire sur le dernier exon et non tout le gène, reprendre data Xavier 
+Version - last exon ( All bases ) 
 
 
 ## Step 3 : création d'un fasta file pour kallisto 
@@ -201,10 +203,17 @@ N.B : On retrouve significatifs les marqueurs vaidés dans [Terrone et al, 2022]
 
 Le gène SH3TC1 n'a pas de RT significativement variable entre siDDX vs siGL2
 
+/!\ créer un argument pour ajouter un coldata (meme si valeur pa defaut)
+/!\ sortie finale avec colonnes moyenne d'expression du last exon sans RT ( basemean pour chaque condition, dc 2 colonnes )
+/!\ sortie finale avec colonnes moyenne d'expression ( basemean pour chaque condition, dc 2 colonnes ) du gene total sans RT (mais pas dans l'analyse stat) 
+
+
+
 ## Step 6 : Selection des genes diff sig & comptage des reads / bases 
 
 1 - selection des genes DE sig, 
 2 - BamCoverage sur les RT pour un vecteur de couverture sur les RT
+3 - Add Xavier Grand as dev
 
 
 
