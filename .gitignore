@@ -6,3 +6,6 @@ results/
 *.Rhistory
 *.csv
 *.bed
+.nextflow*
+work/
+bin/
