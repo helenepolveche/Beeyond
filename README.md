@@ -2,7 +2,7 @@
 
 Comptage des readthrough dans des fichiers BAM, à partir de coordonnées BED
 
-## Step 1 : bed pour avoir le gene puis l'exon + 10kb 
+## Step 1 : bed pour avoir le dernier exon puis l'exon + 10kb 
 
 Packages : 
 - tidyverse 
@@ -51,13 +51,13 @@ Rscript --vanilla ./src/refToKallisto.R -f "./data/Homo_sapiens.GRCh37.75.gtf" -
 
 Loading & convert GTF file - Protein coding genes with >= 4 exons ( 1 / 6 )
 Finding last exons
- [==================================] 100% [Elapsed time: 00:07:01 || Estimated time remaining:  0s]
+ [==================================] 100% [Elapsed time: 00:07:01 || ETA :  0s]
 Export classical Bed file ( 2 / 6 )
 Create 10000kb extension ( 3 / 6 )
 Overlap on genes : coordinate correction ( 4 / 6 )
- [==================================] 100% [Elapsed time: 00:00:08 || Estimated time remaining:  0s]
+ [==================================] 100% [Elapsed time: 00:00:08 || ETA :  0s]
 Overlap on genes : Stranded correction ( 5 / 6 )
- [==================================] 100% [Elapsed time: 00:00:41 || Estimated time remaining:  0s]
+ [==================================] 100% [Elapsed time: 00:00:41 || ETA :  0s]
 Export Extension Bed file ( 6 / 6 )
 
 ```

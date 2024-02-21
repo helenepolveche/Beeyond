@@ -77,7 +77,7 @@ gtfConvert <- function(file, out , suf, RT, chr, nbr_exons){
   exonsRank.prot <- exonsRank.prot[c(names(sizeE[which(sizeE >= nbr_exons)]))]
   
   message("Finding last exons")
-  pb <- progress_bar$new(format = " [:bar] :percent [Elapsed time: :elapsedfull || Estimated time remaining: :eta]", #(:spin)
+  pb <- progress_bar$new(format = " [:bar] :percent [Elapsed time: :elapsedfull || ETA : :eta]", #(:spin)
                          total = length(exonsRank.prot),
                          complete = "=",   # Completion bar character
                          incomplete = "-", # Incomplete bar character
@@ -160,7 +160,7 @@ gtfConvert <- function(file, out , suf, RT, chr, nbr_exons){
   
   # on corrige pour que la fin du RT ne soit pas de 10kb mais avant le debut du gene n+1
   gtf10kb.r.val2 <- gtf10kb.r.val 
-  pb <- progress_bar$new(format = " [:bar] :percent [Elapsed time: :elapsedfull || Estimated time remaining: :eta]", #(:spin)
+  pb <- progress_bar$new(format = " [:bar] :percent [Elapsed time: :elapsedfull || ETA : :eta]", #(:spin)
                          total = nrow(overl),
                          complete = "=",   # Completion bar character
                          incomplete = "-", # Incomplete bar character
@@ -177,7 +177,7 @@ gtfConvert <- function(file, out , suf, RT, chr, nbr_exons){
   }
   
   message("Overlap on genes : Stranded correction ( 5 / 6 )")
-  pb <- progress_bar$new(format = " [:bar] :percent [Elapsed time: :elapsedfull || Estimated time remaining: :eta]", # (:spin) 
+  pb <- progress_bar$new(format = " [:bar] :percent [Elapsed time: :elapsedfull || ETA : :eta]", # (:spin) 
                          total = nrow(gtf10kb.r.val2),
                          complete = "=",   # Completion bar character
                          incomplete = "-", # Incomplete bar character
