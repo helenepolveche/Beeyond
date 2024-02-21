@@ -37,45 +37,58 @@ Options:
         -r NUMBER, --RT=NUMBER
                 Size of Readthrough search zone after last gene exon (#bases) [default= 10000]
 
+        -e NUMBER, --nbr_exons=NUMBER
+                Minimum number of exons for each gene [default= 4]
+
         -c CHR, --chr=CHR
-                List of chromosomes you want to keep (default: human chr) 
-                [default= 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,X,Y,MT]
+                List of chromosomes you want to keep (default: humain chr) [default= 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,X,Y,MT]
 
         -h, --help
                 Show this help message and exit
 
 
-Rscript --vanilla ./src/refToKallisto.R -f "./data/Homo_sapiens.GRCh37.75.genes.gtf" -o "./results/" 
+Rscript --vanilla ./src/refToKallisto.R -f "./data/Homo_sapiens.GRCh37.75.gtf" -o "./results/" -s "20240221"
 
-Loading GTF file ( 1 / 6 )
+Loading & convert GTF file - Protein coding genes with >= 4 exons ( 1 / 6 )
+Finding last exons
+ [==================================] 100% [Elapsed time: 00:07:01 || Estimated time remaining:  0s]
 Export classical Bed file ( 2 / 6 )
 Create 10000kb extension ( 3 / 6 )
 Overlap on genes : coordinate correction ( 4 / 6 )
- [==================================] 100% [Elapsed time: 00:00:18 || Estimated time remaining:  0s]
+ [==================================] 100% [Elapsed time: 00:00:08 || Estimated time remaining:  0s]
 Overlap on genes : Stranded correction ( 5 / 6 )
- [==================================] 100% [Elapsed time: 00:01:15 || Estimated time remaining:  0s]
+ [==================================] 100% [Elapsed time: 00:00:41 || Estimated time remaining:  0s]
 Export Extension Bed file ( 6 / 6 )
 
 ```
-/!\ faire sur le dernier exon et non tout le gène, reprendre data Xavier 
-Version - last exon ( All bases ) 
+2023-07 : 
+ - /!\ faire sur le dernier exon et non tout le gène, reprendre data Xavier 
+ - Version - last exon ( All bases )  
+ 
 2024-02-18 : 
- - On commence à partir d'un GTF entier ( suppression de la 1ère étape `grep`)
+ - On commence à partir d'un GTF entier ( suppression de la 1ère étape `grep`) 
  - Changement gène to last Exon 
- - Selection des gènes qui ont au moins X exons ( defaut : 4)
- - Taille du dernier exons ? Mettons une limite?
+ - Temps relativement long ~7 minutes pour recherche du last Exon
+ - Selection des gènes qui ont au moins X exons ( defaut : 4) 
+ - Taille du dernier exons ? Mettons une limite ? 
+ - Taille minimal du RT ? Mettons une limite ? 
+ - Pour GRCh37.75 --> 17593 gènes codant des proteines et avec au moins 4 exons
 
 
 ## Step 2 : création d'un fasta file pour kallisto 
 
 ```
-bedtools getfasta -name -fi ~/[PATH]/genomes/Homo_sapiens.GRCh37.dna.primary_assembly.fa -bed GenesAndRT_10000bases_tete.bed -fo Homo_sapiens.GRCh37.GenesAndRT.fasta
-```
-
-## Step 3 : index & quant kallisto (PSMN) v46.2 
+bedtools getfasta -name -fi ~/[PATH]/genomes/Homo_sapiens.GRCh37.dna.primary_assembly.fa -bed ./results/GenesAndRT_10000bases_20240221.bed -fo ./results/Homo_sapiens.GRCh37.GenesAndRT.fasta
 
 ```
-kallisto index -i GRCh37_GenesAndRT  ../genome/Homo_sapiens.GRCh37.GenesAndRT.fasta
+
+## Step 3 : index & quant kallisto (PSMN) v48.0
+
+```
+module use /applis/PSMN/debian11/Lake/modules/all
+module load kallisto/0.48.0-gompi-2021b
+
+kallisto index -i ./kallisto_idx/GRCh37_GenesAndRT  ./genome/Homo_sapiens.GRCh37.GenesAndRT.fasta
 
 kallisto quant -i kallisto_idx/GRCh37_GenesAndRT -t 32 -o kallisto/5Y_siDDX5-17_B1 fastq/5Y_siDDX5-17_B1_R1_cutadapt_match.fastq.gz fastq/5Y_siDDX5-17_B1_R2_cutadapt_match.fastq.gz
 

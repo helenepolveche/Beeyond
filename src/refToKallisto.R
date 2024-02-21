@@ -21,19 +21,14 @@ option_list = list(
                help="A suffix to specify your results [default= %default]", metavar="character"),
    make_option(c("-r", "--RT"), type="integer", default=10000,
                help="Size of Readthrough search zone after last gene exon (#bases) [default= %default]", metavar="number"),
+   make_option(c("-e", "--nbr_exons"), type="integer", default=4,
+               help="Minimum number of exons for each gene [default= %default]", metavar="number"),
    make_option(c("-c", "--chr"), type="character", default="1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,X,Y,MT",
                help="List of chromosomes you want to keep (default: humain chr) [default= %default]")
 );
 
 opt_parser = OptionParser(option_list=option_list);
 opt = parse_args(opt_parser);
-
-opt <- list()
-opt$file <- "./data/Homo_sapiens.GRCh37.75.gtf"
-opt$out <- "./results/"
-opt$suffix <- "20240220_tests"
-opt$RT <- 10000
-opt$chr <- "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,X,Y,MT"
 
 if (is.null(opt$file)){
    print_help(opt_parser)
@@ -57,7 +52,7 @@ suppressPackageStartupMessages(library(GenomicFeatures, quietly = T, warn.confli
 ### Functions ###
 ################# 
 
-gtfConvert <- function(file, out , suf, RT, chr, nbr_exons = 4){
+gtfConvert <- function(file, out , suf, RT, chr, nbr_exons){
   ### file RAW gtf
   
   vec.chr <- str_split(chr, ",")
@@ -115,7 +110,7 @@ gtfConvert <- function(file, out , suf, RT, chr, nbr_exons = 4){
 #   }
 # lastExons <- lapply(exonsRank.prot, exon_name_fun )
   
-  
+  names(lastExons ) <- names(exonsRank.prot)
   lastExons <- unlist(lastExons)
   gtf <- gtf[which(gtf$exon_id %in% c(lastExons) & gtf$gene_id %in% c(names(lastExons))),]
   gtf <- unique(gtf)
@@ -162,7 +157,7 @@ gtfConvert <- function(file, out , suf, RT, chr, nbr_exons = 4){
     dplyr::filter(start_10kb - end_10kb < 0)
   
   message("Overlap on genes : coordinate correction ( 4 / 6 )")
-  ## LAAAA prendre en compte début du gène!!
+  
   # on corrige pour que la fin du RT ne soit pas de 10kb mais avant le debut du gene n+1
   gtf10kb.r.val2 <- gtf10kb.r.val 
   pb <- progress_bar$new(format = " [:bar] :percent [Elapsed time: :elapsedfull || Estimated time remaining: :eta]", #(:spin)
@@ -191,21 +186,17 @@ gtfConvert <- function(file, out , suf, RT, chr, nbr_exons = 4){
                          width = 100)      # Width of the progress bar
   
   # On garde les coordonnees des RT uniquement
-  write_excel_csv(gtf10kb.r.val2, paste0(out, "RT-Only_", RT ,"bases_", suf ,".bed"), 
+  write_excel_csv(gtf10kb.r.val2, paste0(out, "RT-Only_correctedStartGenes_", RT ,"bases_", suf ,".bed"), 
                   delim = "\t", col_names = F, quote="none")
   
   # On met le debut du RT au meme niveau que le gene associe
   for (i in 1:nrow(gtf10kb.r.val2)){
     pb$tick()
     if(gtf10kb.r.val2[i, "strand"] == "+"){
-      gtf10kb.r.val2[i, "start"] <- gtf.r.val[which(gtf.r.val$symbol %in% str_replace(gtf10kb.r.val2[i, "symbol"], "_RT", "")), "start"] #which(gtf.r.val$symbol %in% str_replace(gtf10kb.r.val2[i, "symbol"], "_RT", ""))
-      
+      gtf10kb.r.val2[i, "start"] <- gtf.r.val[which(gtf.r.val$symbol %in% str_replace(gtf10kb.r.val2[i, "symbol"], "_RT", "")), "start"] 
     } else {
-      gtf10kb.r.val2[i, "end"] <- gtf.r.val[which(gtf.r.val$symbol %in% str_replace(gtf10kb.r.val2[i, "symbol"], "_RT", "")), "end"] #which(gtf.r.val$symbol %in% str_replace(gtf10kb.r.val2[i, "symbol"], "_RT", ""))
-      
+      gtf10kb.r.val2[i, "end"] <- gtf.r.val[which(gtf.r.val$symbol %in% str_replace(gtf10kb.r.val2[i, "symbol"], "_RT", "")), "end"] 
     }
-    
-    
   }
   
   message("Export Extension Bed file ( 6 / 6 )")
@@ -214,7 +205,7 @@ gtfConvert <- function(file, out , suf, RT, chr, nbr_exons = 4){
   write_excel_csv(gtf10kb.r.val2, paste0(out, "GenesAndRT_", RT ,"bases_", suf ,".bed"), 
                   delim = "\t", col_names = F, quote="none")  
   
-  #return(list("Genes" = gtf.r.val, "RT" = gtf10kb.r.val2))
+  #return(list("Genes" = gtf.g.val, "Exons" = gtf.r.val,"RT" = gtf10kb.r.val2))
 }
 
 
@@ -222,11 +213,20 @@ gtfConvert <- function(file, out , suf, RT, chr, nbr_exons = 4){
 ### __main__ ####
 ################# 
 
+# opt <- list()
+# opt$file <- "./data/Homo_sapiens.GRCh37.75.gtf"
+# opt$out <- "./results/"
+# opt$suffix <- "20240220_tests"
+# opt$RT <- 10000
+# opt$chr <- "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,X,Y,MT"
+# opt$nbr_exons <- 4
+
 gtfC <- gtfConvert(file =  opt$file ,
                    out  =  opt$out ,
                    suf  =  opt$suffix ,
                    RT   =  opt$RT , 
-                   chr  =  opt$chr
+                   chr  =  opt$chr,
+                   nbr_exons = opt$nbr_exons
 )
 
 
