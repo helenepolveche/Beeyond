@@ -2,13 +2,7 @@
 
 Comptage des readthrough dans des fichiers BAM, à partir de coordonnées BED
 
-## Step 1 : GTF select 'gene' lines 
-
-```
-grep -P "\tgene\t" Homo_sapiens.GRCh37.75.gtf > Homo_sapiens.GRCh37.75.genes.gtf
-```
-
-## Step 2 : bed pour avoir le gene puis le gene + 10kb 
+## Step 1 : bed pour avoir le gene puis l'exon + 10kb 
 
 Packages : 
 - tidyverse 
@@ -16,6 +10,7 @@ Packages :
 - GenomicRanges 
 - valr 
 - rtracklayer 
+- GenomicFeatures
 - optparse 
 - foFuture 
 - DESeq2 
@@ -64,15 +59,20 @@ Export Extension Bed file ( 6 / 6 )
 ```
 /!\ faire sur le dernier exon et non tout le gène, reprendre data Xavier 
 Version - last exon ( All bases ) 
+2024-02-18 : 
+ - On commence à partir d'un GTF entier ( suppression de la 1ère étape `grep`)
+ - Changement gène to last Exon 
+ - Selection des gènes qui ont au moins X exons ( defaut : 4)
+ - Taille du dernier exons ? Mettons une limite?
 
 
-## Step 3 : création d'un fasta file pour kallisto 
+## Step 2 : création d'un fasta file pour kallisto 
 
 ```
 bedtools getfasta -name -fi ~/[PATH]/genomes/Homo_sapiens.GRCh37.dna.primary_assembly.fa -bed GenesAndRT_10000bases_tete.bed -fo Homo_sapiens.GRCh37.GenesAndRT.fasta
 ```
 
-## Step 4 : index & quant kallisto (PSMN) v46.2 
+## Step 3 : index & quant kallisto (PSMN) v46.2 
 
 ```
 kallisto index -i GRCh37_GenesAndRT  ../genome/Homo_sapiens.GRCh37.GenesAndRT.fasta
@@ -92,7 +92,7 @@ kallisto quant -i kallisto_idx/GRCh37_GenesAndRT -t 32 -o kallisto/5Y_siGL2_B3 f
 
 ```
 
-## Step 5 : Formattage table de comptage et Detection des Readthrough par DESeq2
+## Step 4 : Formattage table de comptage et Detection des Readthrough par DESeq2
 
 ```
 Rscript --vanilla ./src/DEG_RT.R --help 
@@ -150,7 +150,7 @@ Number of genes with Readthrough : 3353
  
 ```
 
-## Step 5b : Differentiel entre les RT d'une condition (eg siDDX) vs Ctrl (eg siGL2) 
+## Step 4b : Differentiel entre les RT d'une condition (eg siDDX) vs Ctrl (eg siGL2) 
 
 
 ```
@@ -209,11 +209,11 @@ Le gène SH3TC1 n'a pas de RT significativement variable entre siDDX vs siGL2
 
 
 
-## Step 6 : Selection des genes diff sig & comptage des reads / bases 
+## Step 5 : Selection des genes diff sig & comptage des reads / bases 
 
 1 - selection des genes DE sig, 
 2 - BamCoverage sur les RT pour un vecteur de couverture sur les RT
-3 - Add Xavier Grand as dev
+3 - Add Xavier Grand as dev ( Done )
 
 
 

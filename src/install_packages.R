@@ -12,7 +12,7 @@ new.packages <- list.of.packages[!(list.of.packages %in%
                                      installed.packages()[, "Package"])]
 if(length(new.packages)) install.packages(new.packages, dependencies = T)
 
-list.of.BiocPackages <- c("rtracklayer", "GenomicRanges", "DESeq2", "Rsamtools", "bamsignals")
+list.of.BiocPackages <- c("rtracklayer", "GenomicRanges", "DESeq2", "Rsamtools", "bamsignals", "GenomicFeatures")
 new.BiocPackages <- list.of.BiocPackages[!(list.of.BiocPackages %in% installed.packages()[,"Package"])]
 
 if (length(new.BiocPackages) > 0) {
