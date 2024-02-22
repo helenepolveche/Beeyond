@@ -78,7 +78,7 @@ Export Extension Bed file ( 6 / 6 )
 ## Step 2 : création d'un fasta file pour kallisto 
 
 ```
-bedtools getfasta -name -fi ~/[PATH]/genomes/Homo_sapiens.GRCh37.dna.primary_assembly.fa -bed ./results/GenesAndRT_10000bases_20240221.bed -fo ./results/Homo_sapiens.GRCh37.GenesAndRT.fasta
+bedtools getfasta -nameOnly -fi ~/[PATH]/genomes/Homo_sapiens.GRCh37.dna.primary_assembly.fa -bed ./results/GenesAndRT_10000bases_20240221.bed -fo ./results/Homo_sapiens.GRCh37.GenesAndRT.fasta
 
 ```
 
@@ -128,7 +128,7 @@ Options:
                 Show this help message and exit
 
 
-Rscript --vanilla ./src/DEG_RT.R -d "./data/kallisto/siDDX/" -o "./results/siDDX/" -t 4 -f 4
+Rscript --vanilla ./src/DEG_RT.R -d "./data/kallisto202402/siDDX/" -o "./results/siDDX/" -t 4 -f 4
  - Formatting input files
  - DEG analysis
 converting counts to integer mode
@@ -141,8 +141,9 @@ fitting model and testing
    
 
 |Log2FoldChange| Threshold > 4
-Number of genes with Readthrough : 3396
+Number of genes with Readthrough : 4064
  - Plots
+ - Done
  
  Rscript --vanilla ./src/DEG_RT.R -d "./data/kallisto/siGL2/" -o "./results/siGL2/" -t 4 -f 4
  - Formatting input files
@@ -157,8 +158,9 @@ fitting model and testing
    
 
 |Log2FoldChange| Threshold > 4
-Number of genes with Readthrough : 3353
+Number of genes with Readthrough : 4347
  - Plots
+ - Done
  
  
 ```
@@ -200,21 +202,24 @@ fitting model and testing
    
 
 |Log2FoldChange| Threshold > 0.4
-Number of genes with Readthrough : 1345
+Number of genes with Readthrough : 852
  - Plots
+ - Final Excel File
  - Done
-
- 
  
 ``` 
 
-N.B : On retrouve significatifs les marqueurs vaidés dans [Terrone et al, 2022](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9458439/), Figure 1B : 
+N.B : On retrouve significatifs les marqueurs validés dans [Terrone et al, 2022](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9458439/), Figure 1B : 
 - NCS1 
 - PPARD 
 - RAB36 
 - NCKAP5L 
 
-Le gène SH3TC1 n'a pas de RT significativement variable entre siDDX vs siGL2
+Le gène SH3TC1 n'a pas de RT significativement variable entre siDDX vs siGL2 : 
+ - p-adj = 0,1601 et p-val = 0,0124, 
+ - log2FC = 1.43, 
+ - BM = 70.86 
+ 
 
 /!\ créer un argument pour ajouter un coldata (meme si valeur pa defaut)
 /!\ sortie finale avec colonnes moyenne d'expression du last exon sans RT ( basemean pour chaque condition, dc 2 colonnes )

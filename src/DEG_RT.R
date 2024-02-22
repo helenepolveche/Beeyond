@@ -65,18 +65,18 @@ format_table_RT_1file <- function(file = "./abundance.tsv", name = "toto" ){
   ### passer de 1 colonne a 2 colonne gene et gene_RT
   
   kal <- read.csv2(file, header = T, sep = "\t", dec = ".") %>% 
-    select(target_id, est_counts) %>% 
-    mutate( RTdetect = str_detect(string = target_id, pattern = "_RT$"))
+    dplyr::select(target_id, est_counts) %>% 
+    dplyr::mutate( RTdetect = str_detect(string = target_id, pattern = "_RT$"))
   
   kal.genes <- kal %>% 
-    filter( RTdetect == FALSE) %>% 
-    select(target_id, est_counts)
+    dplyr::filter( RTdetect == FALSE) %>% 
+    dplyr::select(target_id, est_counts)
   colnames(kal.genes)[2] <- name
   
   kal.RT <- kal %>% 
-    filter( RTdetect == TRUE) %>% 
-    select(target_id, est_counts) %>% 
-    mutate(target_id = str_replace(target_id, "_RT", "") )
+    dplyr::filter( RTdetect == TRUE) %>% 
+    dplyr::select(target_id, est_counts) %>% 
+    dplyr::mutate(target_id = str_replace(target_id, "_RT", "") )
   colnames(kal.RT)[2] <- paste0(name,"_RT")
   
   res <- merge(kal.genes, kal.RT, by = "target_id")
