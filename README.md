@@ -223,7 +223,8 @@ N.B : On retrouve significatifs les marqueurs validés dans [Terrone et al, 2022
 - NCS1 
 - PPARD 
 - RAB36 
-- NCKAP5L 
+- NCKAP5L
+- FBLN1 
 
 Le gène SH3TC1 n'a pas de RT significativement variable entre siDDX vs siGL2 : 
  - p-adj = 0,1601 et p-val = 0,0124, 
