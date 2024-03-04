@@ -80,7 +80,8 @@ Export Extension Bed file ( 6 / 6 )
  - Petits exons : Calculer nombre de last exons qui ont une taille inf à X
  - Afficher taille du dernier exons dans fichier resultat
  - Parametre à inclure avec NUMBER par defaut (taille last exon)
- - Afficher taille du RT dans fichier resultat, mais pas de taille minimale pour le moment 
+ - Afficher taille du RT dans fichier resultat, mais pas de taille minimale pour le moment
+ - COmparatif Genes vs Exons
 
    
 
