@@ -74,9 +74,6 @@ Export Extension Bed file ( 6 / 6 )
  - Taille minimal du RT ? Mettons une limite ? 
  - Pour GRCh37.75 --> 17593 gènes codant des proteines et avec au moins 4 exons 
  
- 2024-08-28 : 
- 
-
 2024-03-04 : 
  - Genes aussi non codant
  - defaut du nombre d'exons par gene = 1
@@ -86,7 +83,9 @@ Export Extension Bed file ( 6 / 6 )
  - Afficher taille du RT dans fichier resultat, mais pas de taille minimale pour le moment
  - COmparatif Genes vs Exons
 
-   
+ 2024-08-28 : 
+ 
+ 
 
 ## Step 2 : création d'un fasta file pour kallisto 
 
