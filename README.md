@@ -72,7 +72,10 @@ Export Extension Bed file ( 6 / 6 )
  - Selection des gènes qui ont au moins X exons ( defaut : 4) 
  - Taille du dernier exons ? Mettons une limite ? 
  - Taille minimal du RT ? Mettons une limite ? 
- - Pour GRCh37.75 --> 17593 gènes codant des proteines et avec au moins 4 exons
+ - Pour GRCh37.75 --> 17593 gènes codant des proteines et avec au moins 4 exons 
+ 
+ 2024-08-28 : 
+ 
 
 
 ## Step 2 : création d'un fasta file pour kallisto 
