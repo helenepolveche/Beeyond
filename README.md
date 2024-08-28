@@ -77,6 +77,16 @@ Export Extension Bed file ( 6 / 6 )
  2024-08-28 : 
  
 
+2024-03-04 : 
+ - Genes aussi non codant
+ - defaut du nombre d'exons par gene = 1
+ - Petits exons : Calculer nombre de last exons qui ont une taille inf à X
+ - Afficher taille du dernier exons dans fichier resultat
+ - Parametre à inclure avec NUMBER par defaut (taille last exon)
+ - Afficher taille du RT dans fichier resultat, mais pas de taille minimale pour le moment
+ - COmparatif Genes vs Exons
+
+   
 
 ## Step 2 : création d'un fasta file pour kallisto 
 
@@ -216,7 +226,8 @@ N.B : On retrouve significatifs les marqueurs validés dans [Terrone et al, 2022
 - NCS1 
 - PPARD 
 - RAB36 
-- NCKAP5L 
+- NCKAP5L
+- FBLN1 
 
 Le gène SH3TC1 n'a pas de RT significativement variable entre siDDX vs siGL2 : 
  - p-adj = 0,1601 et p-val = 0,0124, 
