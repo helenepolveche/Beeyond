@@ -23,6 +23,8 @@ option_list = list(
                help="Size of Readthrough search zone after last gene exon (#bases) [default= %default]", metavar="number"),
    make_option(c("-e", "--nbr_exons"), type="integer", default=1,
                help="Minimum number of exons for each gene [default= %default]", metavar="number"),
+   make_option(c("-m", "--size_mini_lastexon"), type="integer", default=1,
+               help="Minimum size of last exon for each gene [default= %default] bp ", metavar="number"),
    make_option(c("-c", "--chr"), type="character", default="1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,X,Y,MT",
                help="List of chromosomes you want to keep (default: humain chr) [default= %default]"),
     make_option(c("-t", "--threads"), type="integer", default=1,
@@ -68,7 +70,7 @@ calculate_exon_size <- function(exon_name, exonsRank) {
   return(exon_size)
 }
 
-gtfConvert <- function(file, out , suf, RT, chr, nbr_exons){
+gtfConvert <- function(file, out , suf, RT, chr, nbr_exons, size_mini_lastexon){
   ### file RAW gtf
   
   
@@ -142,7 +144,10 @@ gtfConvert <- function(file, out , suf, RT, chr, nbr_exons){
   lastExons <- unlist(exon_names)
   exon_sizes <- unlist(exon_sizes)
   
-  exon_sizes_df <- data.frame(ExonName = names(exon_sizes), ExonSize = exon_sizes)
+  mini_sizes <- exon_sizes[which(exon_sizes > size_mini_lastexon)]
+  lastExons <- lastExons[c(names(mini_sizes))]
+  
+  exon_sizes_df <- data.frame(ExonName = names(mini_sizes), ExonSize = mini_sizes)
   
   ### LA : filtre sur la taille du dernier exons
   
@@ -239,6 +244,16 @@ gtfConvert <- function(file, out , suf, RT, chr, nbr_exons){
   write_excel_csv(gtf10kb.r.val2, paste0(out, "GenesAndRT_", RT ,"bases_", suf ,".bed"), 
                   delim = "\t", col_names = F, quote="none")  
   
+  gtf10kb.r.val2.df.size <- gtf10kb.r.val2%>% 
+    mutate(size = abs(start - end))
+  
+  for (i in 1:nrow(gtf10kb.r.val2.df.size)){
+    pb$tick()
+      gtf10kb.r.val2.df.size[i, "size"] <- 
+
+  }
+  
+  
   #return(list("Genes" = gtf.g.val, "Exons" = gtf.r.val,"RT" = gtf10kb.r.val2))
   # Mesurer le temps de fin
   end_time <- Sys.time()
@@ -261,7 +276,7 @@ opt$RT <- 10000
 opt$chr <- "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,X,Y,MT"
 opt$nbr_exons <- 1
 opt$threads <- 6
-
+opt$size_mini_lastexon <- 50000
 
 file =  opt$file
 out  =  opt$out
@@ -269,13 +284,15 @@ suf  =  opt$suffix
 RT   =  opt$RT 
 chr  =  opt$chr
 nbr_exons = opt$nbr_exons
+size_mini_lastexon = opt$size_mini_lastexon
 
 gtfC <- gtfConvert(file =  opt$file ,
                    out  =  opt$out ,
                    suf  =  opt$suffix ,
                    RT   =  opt$RT , 
                    chr  =  opt$chr,
-                   nbr_exons = opt$nbr_exons
+                   nbr_exons = opt$nbr_exons,
+                   size_mini_lastexon = opt$size_mini_lastexon
 )
 
 
