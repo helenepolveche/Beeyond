@@ -34,6 +34,8 @@ option_list = list(
 opt_parser = OptionParser(option_list=option_list);
 opt = parse_args(opt_parser);
 
+options(progressr.enable = TRUE)
+
 if (is.null(opt$file)){
    print_help(opt_parser)
    stop("At least one argument must be supplied (input GTF file).n", call.=FALSE)
@@ -106,7 +108,7 @@ gtfConvert <- function(file, out , suf, RT, chr, nbr_exons, size_mini_lastexon){
   handlers(global = TRUE)
   #handlers("debug")
   handlers(handler_progress(
-    format = "[:bar] :percent ETA: :eta | Elapsed: :elapsed",
+    format = "[:bar] :percent [Elapsed time: :elapsedfull || ETA : :eta] ",
     clear = FALSE,
     show_after = 0 ,  # Afficher immédiatement la barre
     width = 100)
@@ -125,18 +127,14 @@ gtfConvert <- function(file, out , suf, RT, chr, nbr_exons, size_mini_lastexon){
       } else {
         exon_name <- as.character(mcols(exons)$exon_name[length(exons)])
       }
-      
-       #gene_granges <- exonsRank.prot[[exons]] # Objet GRanges correspondant dans exonsRank.prot
        exon_size <- calculate_exon_size(exon_name, exons) # Trouver l'exon correspondant dans l'objet GRanges par son nom et calculer sa taille
        
        setNames(list(exon_name = exon_name, exon_size = exon_size), .y)
-      #setNames(list(exon_name), .y)
     }, .options = furrr_options(seed = TRUE))  # reproductibility
   })
   
   # noms des exons
   exon_names <- lapply(lastExons, function(x) x[[1]])  # Extrait le premier sous-élément de chaque liste
-  
   # tailles des exons
   exon_sizes <- lapply(lastExons, function(x) x[[2]])  # Extrait le deuxième sous-élément de chaque liste
   
@@ -144,12 +142,10 @@ gtfConvert <- function(file, out , suf, RT, chr, nbr_exons, size_mini_lastexon){
   lastExons <- unlist(exon_names)
   exon_sizes <- unlist(exon_sizes)
   
-  mini_sizes <- exon_sizes[which(exon_sizes > size_mini_lastexon)]
+  mini_sizes <- exon_sizes[which(exon_sizes > size_mini_lastexon)] # Filtre sur la taille minimal de l'exon ( defaut 1) 
   lastExons <- lastExons[c(names(mini_sizes))]
   
   exon_sizes_df <- data.frame(ExonName = names(mini_sizes), ExonSize = mini_sizes)
-  
-  ### LA : filtre sur la taille du dernier exons
   
   gtf <- gtf[which(gtf$exon_id %in% c(lastExons) & gtf$gene_id %in% c(names(lastExons))),]
   gtf <- unique(gtf)
@@ -175,7 +171,6 @@ gtfConvert <- function(file, out , suf, RT, chr, nbr_exons, size_mini_lastexon){
   gtf10kb.r <- read_bed(paste0(out, "RT_", RT ,"bases_", suf ,".bed")) %>% 
     dplyr::filter(chrom %in% vec.chr) %>% 
     dplyr::mutate(start = if_else(start < 0 , 0, start)) 
-  #file.remove(paste0(out, "GenesAndRT_", RT ,"bases_", suf ,".bed")) 
   
   gtf10kb.r.val <- as.data.frame(gtf10kb.r) %>% 
     rename("name" = "symbol")
@@ -263,23 +258,23 @@ gtfConvert <- function(file, out , suf, RT, chr, nbr_exons, size_mini_lastexon){
 ### __main__ ####
 ################# 
 
-opt <- list()
-opt$file <- "./data/Homo_sapiens.GRCh37.75.gtf"
-opt$out <- "./results/"
-opt$suffix <- "20240828_tests"
-opt$RT <- 10000
-opt$chr <- "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,X,Y,MT"
-opt$nbr_exons <- 1
-opt$threads <- 6
-opt$size_mini_lastexon <- 50000
+# opt <- list()
+# opt$file <- "./data/Homo_sapiens.GRCh37.75.gtf"
+# opt$out <- "./results/"
+# opt$suffix <- "20240828_tests"
+# opt$RT <- 10000
+# opt$chr <- "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,X,Y,MT"
+# opt$nbr_exons <- 1
+# opt$threads <- 6
+# opt$size_mini_lastexon <- 1
 
-file =  opt$file
-out  =  opt$out
-suf  =  opt$suffix
-RT   =  opt$RT 
-chr  =  opt$chr
-nbr_exons = opt$nbr_exons
-size_mini_lastexon = opt$size_mini_lastexon
+# file =  opt$file
+# out  =  opt$out
+# suf  =  opt$suffix
+# RT   =  opt$RT 
+# chr  =  opt$chr
+# nbr_exons = opt$nbr_exons
+# size_mini_lastexon = opt$size_mini_lastexon
 
 gtfC <- gtfConvert(file =  opt$file ,
                    out  =  opt$out ,

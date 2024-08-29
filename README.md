@@ -24,8 +24,8 @@ Packages :
 
 
 ```
-Rscript --vanilla ./src/refToKallisto.R --help 
-Usage: ./src/refToKallisto.R [options]
+Rscript --vanilla -e "source('./src/refToKallisto.R')" --help
+Usage: %prog [options]
 
 
 Options:
@@ -42,27 +42,33 @@ Options:
                 Size of Readthrough search zone after last gene exon (#bases) [default= 10000]
 
         -e NUMBER, --nbr_exons=NUMBER
-                Minimum number of exons for each gene [default= 4]
+                Minimum number of exons for each gene [default= 1]
+
+        -m NUMBER, --size_mini_lastexon=NUMBER
+                Minimum size of last exon for each gene [default= 1] bp 
 
         -c CHR, --chr=CHR
                 List of chromosomes you want to keep (default: humain chr) [default= 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,X,Y,MT]
+
+        -t THREADS, --threads=THREADS
+                Number of process parallelization [default= 1]
 
         -h, --help
                 Show this help message and exit
 
 
-Rscript --vanilla ./src/refToKallisto.R -f "./data/Homo_sapiens.GRCh37.75.gtf" -o "./results/" -s "20240221"
+Rscript --vanilla -e "source('./src/refToKallisto.R')" -f "./data/Homo_sapiens.GRCh37.75.gtf" -o "./results/" -s "20240829_bis" -t 6
 
-Loading & convert GTF file - Protein coding genes with >= 4 exons ( 1 / 6 )
+Loading & convert GTF file - Genes with >= 1 exons ( 1 / 6 )
 Finding last exons
- [==================================] 100% [Elapsed time: 00:07:01 || ETA :  0s]
+[==============================================================] 100% [Elapsed time:  5m || ETA:  0s] 
 Export classical Bed file ( 2 / 6 )
 Create 10000kb extension ( 3 / 6 )
 Overlap on genes : coordinate correction ( 4 / 6 )
- [==================================] 100% [Elapsed time: 00:00:08 || ETA :  0s]
+ [======================================================] 100% [Elapsed time: 00:00:33 || ETA :  0s]
 Overlap on genes : Stranded correction ( 5 / 6 )
- [==================================] 100% [Elapsed time: 00:00:41 || ETA :  0s]
-Export Extension Bed file ( 6 / 6 )
+ [======================================================] 100% [Elapsed time: 00:01:55 || ETA :  0s]
+Export Extension Bed file ( 6 / 6 ) 
 
 ```
 2023-07 : 
