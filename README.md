@@ -88,6 +88,7 @@ Export Extension Bed file ( 6 / 6 )
  - COmparatif Genes vs Exons
 
  2024-08-28 : 
+ 
  `refToKallisto.R` : 
   - Nombre minimal d'exons par gene = 1 : Fait 
   - Genes aussi non codant. Biotypes selectionnés : protein_coding", "pseudogene", "lincRNA", "processed_transcript" 
@@ -98,12 +99,12 @@ Export Extension Bed file ( 6 / 6 )
   - GenesAndRT_*10000bases_20240828_tests.bed 
   - GenesAndRT_*.xslx ( avec la taille des séquences )
   
-| chrom	| start | end |	symbol |	score |	strand | size |
-| :-------: | :-------: | :-------: | :-------------------: | :-------: | :-------: |
-|1 | 4362 | 14829 | WASH7P_ENSG00000227232_RT | 0 | - | 10467 |
-|1 | 13660 | 24409 | DDX11L1_ENSG00000223972_RT | 0 | + | 10749 |
-|1 | 29806 | 35174 | FAM138A_ENSG00000237613_RT | 0 | - | 5368 |
-|1 | 30975 | 41109 | MIR1302-10_ENSG00000243485_RT | 0 | + | 10134 |
+| chrom	| start | end |	symbol |	score |	strand | size | 
+| :-------: | :-------: | :-------: | :-------------------: | :-------: | :-------: | 
+|1 | 4362 | 14829 | WASH7P_ENSG00000227232_RT | 0 | - | 10467 | 
+|1 | 13660 | 24409 | DDX11L1_ENSG00000223972_RT | 0 | + | 10749 | 
+|1 | 29806 | 35174 | FAM138A_ENSG00000237613_RT | 0 | - | 5368 | 
+|1 | 30975 | 41109 | MIR1302-10_ENSG00000243485_RT | 0 | + | 10134 | 
 |1 | 54829 | 62947 | OR4G4P_ENSG00000268020_RT | 0 | + | 8118 | 
 |... | ... | ... | ... | ... | ... | ... | 
 

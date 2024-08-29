@@ -244,17 +244,12 @@ gtfConvert <- function(file, out , suf, RT, chr, nbr_exons, size_mini_lastexon){
   write_excel_csv(gtf10kb.r.val2, paste0(out, "GenesAndRT_", RT ,"bases_", suf ,".bed"), 
                   delim = "\t", col_names = F, quote="none")  
   
-  gtf10kb.r.val2.df.size <- gtf10kb.r.val2%>% 
+  gtf10kb.r.val2.df.size <- gtf10kb.r.val2 %>% 
     mutate(size = abs(start - end))
   
-  for (i in 1:nrow(gtf10kb.r.val2.df.size)){
-    pb$tick()
-      gtf10kb.r.val2.df.size[i, "size"] <- 
-
-  }
+  write_excel_csv(gtf10kb.r.val2.df.size, paste0(out, "GenesAndRT_infos_", RT ,"bases_", suf ,".xlsx"), 
+                  delim = "\t", col_names = T, quote="none") 
   
-  
-  #return(list("Genes" = gtf.g.val, "Exons" = gtf.r.val,"RT" = gtf10kb.r.val2))
   # Mesurer le temps de fin
   end_time <- Sys.time()
   
