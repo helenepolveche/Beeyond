@@ -6,7 +6,7 @@
 # Packages installation:
 
 list.of.packages <- c("BiocManager", "progress", "doFuture", "viridis",
-                      "gplots", "openxlsx", "optparse")
+                      "gplots", "openxlsx", "optparse", "progressr", "furrr")
 
 new.packages <- list.of.packages[!(list.of.packages %in% 
                                      installed.packages()[, "Package"])]

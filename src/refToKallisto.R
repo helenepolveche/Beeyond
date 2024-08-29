@@ -21,10 +21,12 @@ option_list = list(
                help="A suffix to specify your results [default= %default]", metavar="character"),
    make_option(c("-r", "--RT"), type="integer", default=10000,
                help="Size of Readthrough search zone after last gene exon (#bases) [default= %default]", metavar="number"),
-   make_option(c("-e", "--nbr_exons"), type="integer", default=4,
+   make_option(c("-e", "--nbr_exons"), type="integer", default=1,
                help="Minimum number of exons for each gene [default= %default]", metavar="number"),
    make_option(c("-c", "--chr"), type="character", default="1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,X,Y,MT",
-               help="List of chromosomes you want to keep (default: humain chr) [default= %default]")
+               help="List of chromosomes you want to keep (default: humain chr) [default= %default]"),
+    make_option(c("-t", "--threads"), type="integer", default=1,
+                help="Number of process parallelization [default= %default]")
 );
 
 opt_parser = OptionParser(option_list=option_list);
@@ -34,6 +36,8 @@ if (is.null(opt$file)){
    print_help(opt_parser)
    stop("At least one argument must be supplied (input GTF file).n", call.=FALSE)
 }
+
+ n.worked <- opt$threads
 
 
 ################
@@ -46,72 +50,102 @@ suppressPackageStartupMessages(library(valr, quietly = T, warn.conflicts = F))
 suppressPackageStartupMessages(library(rtracklayer, quietly = T, warn.conflicts = F))
 suppressPackageStartupMessages(library(progress, quietly = T, warn.conflicts = F) )
 suppressPackageStartupMessages(library(GenomicFeatures, quietly = T, warn.conflicts = F) )
-
+suppressPackageStartupMessages(library(doFuture, quietly = T, warn.conflicts = F))
+suppressPackageStartupMessages(library(progressr, quietly = T, warn.conflicts = F))
+suppressPackageStartupMessages(library(furrr, quietly = T, warn.conflicts = F))
 
 #################
 ### Functions ###
 ################# 
 
+registerDoFuture()
+plan(multisession, workers = n.worked)  
+
+
+calculate_exon_size <- function(exon_name, exonsRank) {
+  exon <- exonsRank[which(exonsRank$exon_name %in% exon_name),]  # Extraire le dernier exon GRanges
+  exon_size <- width(exon) # 'width' donne la taille des éléments GRanges directement
+  return(exon_size)
+}
+
 gtfConvert <- function(file, out , suf, RT, chr, nbr_exons){
   ### file RAW gtf
+  
+  
+  # Mesurer le temps de début
+  start_time <- Sys.time()
   
   vec.chr <- str_split(chr, ",")
   vec.chr <- vec.chr[[1]]
   
-  message(paste0("Loading & convert GTF file - Protein coding genes with >= ", nbr_exons ," exons ( 1 / 6 )"))
+  message(paste0("Loading & convert GTF file - Genes with >= ", nbr_exons ," exons ( 1 / 6 )"))
   gtf.raw <- rtracklayer::import(file)
-  gtf <- gtf.raw[which(gtf.raw$gene_biotype %in% "protein_coding" & gtf.raw$type %in% "exon"),]
+  gtf <- gtf.raw[which(gtf.raw$gene_biotype %in% c("protein_coding", "pseudogene", "lincRNA", 
+                                                   "processed_transcript") & gtf.raw$type %in% "exon"),]
   gtf$score <- 0
   gtf$name <- paste0(gtf$gene_name,"_", gtf$gene_id)
   
-  gtf.genes <- gtf.raw[which(gtf.raw$gene_biotype %in% "protein_coding" & gtf.raw$type %in% "gene"),]
+  gtf.genes <- gtf.raw[which(gtf.raw$gene_biotype %in% c("protein_coding", "pseudogene", "lincRNA", 
+                               "processed_transcript") & gtf.raw$type %in% "gene"),]
   gtf.genes$score <- 0
   gtf.genes$name <- paste0(gtf.genes$gene_name,"_", gtf.genes$gene_id)
 
-  TxDB <- makeTxDbFromGRanges(gtf.raw)
+  TxDB <- txdbmaker::makeTxDbFromGRanges(gtf.raw)
   exonsRank <- exonsBy(TxDB, by = "gene")
   exonsRank.prot <- exonsRank[c(unique(gtf$gene_id))]
   
-  # Selection des genes qui ont au moins 4 nbr_exons exons
+  # Selection des genes qui ont au moins 1 nbr_exons exons
   sizeE <- elementNROWS(exonsRank.prot)
   exonsRank.prot <- exonsRank.prot[c(names(sizeE[which(sizeE >= nbr_exons)]))]
   
   message("Finding last exons")
-  pb <- progress_bar$new(format = " [:bar] :percent [Elapsed time: :elapsedfull || ETA : :eta]", #(:spin)
-                         total = length(exonsRank.prot),
-                         complete = "=",   # Completion bar character
-                         incomplete = "-", # Incomplete bar character
-                         current = ">",    # Current bar character
-                         clear = FALSE,    # If TRUE, clears the bar when finish
-                         width = 100)      # Width of the progress bar
   
-  lastExons <- list()
-  for (i in 1:length(exonsRank.prot)){
-    pb$tick()
-    if(as.character(exonsRank.prot[[i]][1]@strand) %in% "-"){
-      lastExons[i] <- as.character(exonsRank.prot[[i]][1]$exon_name)
-      names(lastExons[i] ) <- names(exonsRank.prot[i])
-    } else {
-      l <- length(exonsRank.prot[[i]])
-      lastExons[i] <- as.character(exonsRank.prot[[i]][l]$exon_name)
-      names(lastExons[i] ) <- names(exonsRank.prot[i])
-    }
-  }
+  # Initialiser les handlers de la barre de progression
+  handlers(global = TRUE)
+  #handlers("debug")
+  handlers(handler_progress(
+    format = "[:bar] :percent ETA: :eta | Elapsed: :elapsed",
+    clear = FALSE,
+    show_after = 0 ,  # Afficher immédiatement la barre
+    width = 100)
+  )
   
-# exon_name_fun <- function(exonsRank.i){   
-#     ### exonsRank.I = exonsRank.prot[[i]]
-#     if(as.character(exonsRank.i[1]@strand) %in% "-"){
-#       lastExon <- as.character(exonsRank.i[1]$exon_name)
-#     } else {
-#       l <- length(exonsRank.i)
-#       lastExon <- as.character(exonsRank.i[l]$exon_name)
-#     }
-#     return(lastExon)
-#   }
-# lastExons <- lapply(exonsRank.prot, exon_name_fun )
+   # Utiliser progressr::with_progress pour ajouter une barre de progression
+  with_progress({
+    p <- progressor(steps = length(exonsRank.prot ) )
+    
+    lastExons <- future_imap(exonsRank.prot, ~ {  # Utiliser furrr::future_imap pour paralléliser la fonction imap
+      p() # Mettre à jour la barre de progression
+      exons <- .x
+      # fonctions GenomicRanges 
+      if (as.character(strand(exons)[1]) == "-") {
+        exon_name <- as.character(mcols(exons)$exon_name[1])  # mcols() métadonnées #  nom de l'exon de la liste 
+      } else {
+        exon_name <- as.character(mcols(exons)$exon_name[length(exons)])
+      }
+      
+       #gene_granges <- exonsRank.prot[[exons]] # Objet GRanges correspondant dans exonsRank.prot
+       exon_size <- calculate_exon_size(exon_name, exons) # Trouver l'exon correspondant dans l'objet GRanges par son nom et calculer sa taille
+       
+       setNames(list(exon_name = exon_name, exon_size = exon_size), .y)
+      #setNames(list(exon_name), .y)
+    }, .options = furrr_options(seed = TRUE))  # reproductibility
+  })
   
-  names(lastExons ) <- names(exonsRank.prot)
-  lastExons <- unlist(lastExons)
+  # noms des exons
+  exon_names <- lapply(lastExons, function(x) x[[1]])  # Extrait le premier sous-élément de chaque liste
+  
+  # tailles des exons
+  exon_sizes <- lapply(lastExons, function(x) x[[2]])  # Extrait le deuxième sous-élément de chaque liste
+  
+  
+  lastExons <- unlist(exon_names)
+  exon_sizes <- unlist(exon_sizes)
+  
+  exon_sizes_df <- data.frame(ExonName = names(exon_sizes), ExonSize = exon_sizes)
+  
+  ### LA : filtre sur la taille du dernier exons
+  
   gtf <- gtf[which(gtf$exon_id %in% c(lastExons) & gtf$gene_id %in% c(names(lastExons))),]
   gtf <- unique(gtf)
   gtf.genes <- gtf.genes[which(gtf.genes$gene_id %in% c(gtf$gene_id)),]
@@ -206,6 +240,12 @@ gtfConvert <- function(file, out , suf, RT, chr, nbr_exons){
                   delim = "\t", col_names = F, quote="none")  
   
   #return(list("Genes" = gtf.g.val, "Exons" = gtf.r.val,"RT" = gtf10kb.r.val2))
+  # Mesurer le temps de fin
+  end_time <- Sys.time()
+  
+  time_taken <- end_time - start_time
+  cat("Temps total utilisé : ", time_taken, "seconds\n")
+  
 }
 
 
@@ -213,13 +253,22 @@ gtfConvert <- function(file, out , suf, RT, chr, nbr_exons){
 ### __main__ ####
 ################# 
 
-# opt <- list()
-# opt$file <- "./data/Homo_sapiens.GRCh37.75.gtf"
-# opt$out <- "./results/"
-# opt$suffix <- "20240220_tests"
-# opt$RT <- 10000
-# opt$chr <- "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,X,Y,MT"
-# opt$nbr_exons <- 4
+opt <- list()
+opt$file <- "./data/Homo_sapiens.GRCh37.75.gtf"
+opt$out <- "./results/"
+opt$suffix <- "20240828_tests"
+opt$RT <- 10000
+opt$chr <- "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,X,Y,MT"
+opt$nbr_exons <- 1
+opt$threads <- 6
+
+
+file =  opt$file
+out  =  opt$out
+suf  =  opt$suffix
+RT   =  opt$RT 
+chr  =  opt$chr
+nbr_exons = opt$nbr_exons
 
 gtfC <- gtfConvert(file =  opt$file ,
                    out  =  opt$out ,

@@ -17,6 +17,10 @@ Packages :
 - viridis 
 - gplots 
 - openxlsx
+- progressr 
+- furrr 
+
+
 
 
 ```
@@ -76,7 +80,7 @@ Export Extension Bed file ( 6 / 6 )
  
 2024-03-04 : 
  - Genes aussi non codant
- - defaut du nombre d'exons par gene = 1
+ - defaut du nombre d'exons par gene = 1 
  - Petits exons : Calculer nombre de last exons qui ont une taille inf à X
  - Afficher taille du dernier exons dans fichier resultat
  - Parametre à inclure avec NUMBER par defaut (taille last exon)
@@ -84,7 +88,12 @@ Export Extension Bed file ( 6 / 6 )
  - COmparatif Genes vs Exons
 
  2024-08-28 : 
- 
+ `refToKallisto.R` : 
+  - Nombre minimal d'exons par gene = 1 : Fait 
+  - Genes aussi non codant. Biotypes selectionnés : protein_coding", "pseudogene", "lincRNA", "processed_transcript" 
+  - Optimisation du code avec parallelisation sur l'étape "finding last Exon": Passage de 25 minutes à 5 minutes ( 6 threads ) 
+  - Ajout de l'info taille du dernier exon
+  
  
 
 ## Step 2 : création d'un fasta file pour kallisto 
