@@ -22,7 +22,9 @@ option_list = list(
   make_option(c("-o", "--out"), type="character", default="./",
               help="output repertory [default= %default]", metavar="character"),
   make_option(c("-f", "--lfch"), type="double", default=0.4,
-              help="log2FoldChange Threshold [default= %default]", metavar="number")
+              help="log2FoldChange Threshold [default= %default]", metavar="number"),
+  make_option(c("-c", "--coordFile"), type="character", default=NULL,
+              help="xlsx GenesAndRT_infos file", metavar="character")
 );
 
 opt_parser = OptionParser(option_list=option_list);
@@ -43,7 +45,7 @@ suppressPackageStartupMessages(library(openxlsx, quietly = T, warn.conflicts = F
 ### Functions ###
 ################# 
 
-custom.xlsx <- function(wb, tabl, n1, n2, n.sh, namesheet){
+custom.xlsx <- function(wb, tabl, n1, n2, n.sh, namesheet, coordFile){
   ## custom xlsx final file
   
   addWorksheet(wb, namesheet)
@@ -80,12 +82,13 @@ custom.xlsx <- function(wb, tabl, n1, n2, n.sh, namesheet){
 }
 
 
-DEG_conds <- function(cts.cond1 , cts.cond2 , output = "./", LFCh = 0.4 ){
+DEG_conds <- function(cts.cond1 , cts.cond2 , output = "./", LFCh = 0.4, coordFile ){
   ### cts.cond1 : rawcount file (csv) to condition (eg. siDDX)
   ### cts.cond2 : rawcounts file (csv) to control consition (eg. siGL2)
   ### output : directory for results
   ### LFCh : Log2FoldChange threshold
   ### DEG with DESeq2 to Find Readthrough
+  ### coordFile : GenesAndRT_info excel file
   
   message(" - Formatting input files")
   
@@ -213,15 +216,36 @@ DEG_conds <- function(cts.cond1 , cts.cond2 , output = "./", LFCh = 0.4 ){
   
   message(" - Final Excel File")
   
+  
   resGA.m <- merge(as.data.frame(resGA), round(counts_normalise, digit = 2), by = "row.names")
   colnames(resGA.m)[1] <- "ID"
   resGA.m[,c(2:5)] <- round(resGA.m[,c(2:5)], digits = 2)
-  res.sig.m <- resGA.m[which((resGA$padj < 0.05) & resGA$baseMean > 20 ),]
+  
+  coordF <- read.xlsx(coordFile)
+  
+  ## Créer un tableau avec symbol (sans _RT), strand, chr, start.exon, end.exon, size.exon, start.RT, end.RT, size.RT
+  exon.data <- coordF %>% 
+    filter(!str_detect(symbol, "_RT")) %>% 
+    mutate(symbol_base = symbol) # ajouter une colonne de base
+  
+  rt.data <- coordF %>% 
+    filter(str_detect(symbol, "_RT")) %>% 
+    mutate(symbol_base = str_remove(symbol, "_RT$")) # retirer le suffixe "_RT"
+  
+  coordF.form <- exon.data %>%
+    select(symbol_base, strand, chrom = chrom, start_exon = start, end_exon = end, size_exon = size) %>%
+    left_join(rt.data %>% 
+                select(symbol_base, start_RT = start, end_RT = end, size_RT = size), 
+              by = "symbol_base")
+  
+  res.coord <- merge(resGA.m, coordF.form, by.x = "ID", by.y = "symbol_base")
+  
+  res.sig.m <- res.coord[which((res.coord$padj < 0.05) & res.coord$baseMean > 20 ),]
     
   wb <- createWorkbook()
   wb <- custom.xlsx(wb=wb, tabl = res.sig.m, n1 = names.cond1, 
                     n2 = names.cond2, n.sh = 1, namesheet = "sig")
-  wb <- custom.xlsx(wb, resGA.m, names.cond1, names.cond2, 2, "all")
+  wb <- custom.xlsx(wb, res.coord, names.cond1, names.cond2, 2, "all")
   saveWorkbook(wb, paste0(output,"cond1-vs-cond2_DESeq2_results.xlsx"), overwrite = TRUE)
   
   message(" - Done")
@@ -238,9 +262,10 @@ DEG_conds <- function(cts.cond1 , cts.cond2 , output = "./", LFCh = 0.4 ){
 # cts.cond2 <- "./results/siGL2/rawcounts.csv"
 # output <- "./results/siDDX-vs-siGL2/"
 # LFCh <- 0.4
+# coordFile <- "./results/GenesAndRT_infos_10000bases_20240829_bis.xlsx"
 
-
-DEG_conds(cts.cond1 = opt$cond1, cts.cond2 = opt$cond2, output = opt$out, LFCh = opt$lfch)
+DEG_conds(cts.cond1 = opt$cond1, cts.cond2 = opt$cond2, 
+          output = opt$out, LFCh = opt$lfch, coordFile = opt$coordFile )
 # DEG_conds(cts.cond1 , cts.cond2 , output, LFCh)
 
 

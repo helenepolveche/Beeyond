@@ -190,7 +190,7 @@ Options:
                 Show this help message and exit
 
 
-Rscript --vanilla ./src/DEG_RT.R -d "./data/kallisto202402/siDDX/" -o "./results/siDDX/" -t 4 -f 4
+Rscript --vanilla ./src/DEG_RT.R -d "./data/data20240829/kallisto/siDDX/" -o "./results/siDDX/" -t 6 -f 4
  - Formatting input files
  - DEG analysis
 converting counts to integer mode
@@ -203,11 +203,11 @@ fitting model and testing
    
 
 |Log2FoldChange| Threshold > 4
-Number of genes with Readthrough : 4064
+Number of genes with Readthrough : 6962
  - Plots
  - Done
  
- Rscript --vanilla ./src/DEG_RT.R -d "./data/kallisto/siGL2/" -o "./results/siGL2/" -t 4 -f 4
+Rscript --vanilla ./src/DEG_RT.R -d "./data/data20240829/kallisto/siGL2/" -o "./results/siGL2/" -t 6 -f 4
  - Formatting input files
  - DEG analysis
 converting counts to integer mode
@@ -220,7 +220,7 @@ fitting model and testing
    
 
 |Log2FoldChange| Threshold > 4
-Number of genes with Readthrough : 4347
+Number of genes with Readthrough : 7395
  - Plots
  - Done
  
@@ -252,7 +252,7 @@ Options:
                 Show this help message and exit
                 
 
-Rscript --vanilla ./src/DEG_2cond.R -a "./results/siDDX/rawcounts.csv" -b "./results/siGL2/rawcounts.csv" -o "./results/siDDX-vs-siGL2/" -f 0.4
+Rscript --vanilla ./src/DEG_2cond.R -a "./results/siDDX/rawcounts.csv" -b "./results/siGL2/rawcounts.csv" -o "./results/siDDX-vs-siGL2/" -f 0.4 -c "COORDONATESFILE"
  - Formatting input files
  - DEG analysis
 estimating size factors
@@ -264,12 +264,14 @@ fitting model and testing
    
 
 |Log2FoldChange| Threshold > 0.4
-Number of genes with Readthrough : 852
+Number of genes with Readthrough : #1139#
  - Plots
  - Final Excel File
  - Done
  
 ``` 
+
+MAJ : 2024-03-30 
 
 N.B : On retrouve significatifs les marqueurs validés dans [Terrone et al, 2022](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9458439/), Figure 1B : 
 - NCS1 
@@ -279,14 +281,19 @@ N.B : On retrouve significatifs les marqueurs validés dans [Terrone et al, 2022
 - FBLN1 
 
 Le gène SH3TC1 n'a pas de RT significativement variable entre siDDX vs siGL2 : 
- - p-adj = 0,1601 et p-val = 0,0124, 
- - log2FC = 1.43, 
- - BM = 70.86 
+ - p-adj = 0,2360 et p-val = 0,01734, 
+ - log2FC = 1.61, 
+ - BM = 58.15 
  
 
 /!\ créer un argument pour ajouter un coldata (meme si valeur pa defaut)
 /!\ sortie finale avec colonnes moyenne d'expression du last exon sans RT ( basemean pour chaque condition, dc 2 colonnes )
 /!\ sortie finale avec colonnes moyenne d'expression ( basemean pour chaque condition, dc 2 colonnes ) du gene total sans RT (mais pas dans l'analyse stat) 
+
+2024-08-30 : 
+
+- Correction excel file GeneAndRT_infos A FAIRE
+- Ajout des coordonnées et tailles des last exon + RT : OK 
 
 
 
