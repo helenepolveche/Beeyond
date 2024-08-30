@@ -123,7 +123,7 @@ bedtools getfasta -nameOnly -fi ~/[PATH]/genomes/Homo_sapiens.GRCh37.dna.primary
 
 ```
 
-## Step 3 : index & quant kallisto (PSMN) v48.0
+## Step 3 a: index & quant kallisto (PSMN) v48.0
 
 ```
 module use /applis/PSMN/debian11/Lake/modules/all
@@ -143,6 +143,27 @@ kallisto quant -i kallisto_idx/GRCh37_GenesAndRT -t 32 -o kallisto/5Y_siGL2_B1 f
 kallisto quant -i kallisto_idx/GRCh37_GenesAndRT -t 32 -o kallisto/5Y_siGL2_B2 fastq/5Y_siGL2_B2_R1_cutadapt_match.fastq.gz fastq/5Y_siGL2_B2_R2_cutadapt_match.fastq.gz
 
 kallisto quant -i kallisto_idx/GRCh37_GenesAndRT -t 32 -o kallisto/5Y_siGL2_B3 fastq/5Y_siGL2_B3_R1_cutadapt_match.fastq.gz fastq/5Y_siGL2_B3_R2_cutadapt_match.fastq.gz
+
+```
+
+## Step 3b: index & quant kallisto (local) v0.46.2
+
+```
+
+kallisto index -i ./data/data20240829/kallisto_idx/GRCh37_GenesAndRT_202408 ./results/Homo_sapiens.GRCh37.GenesAndRT.20240829.fasta
+
+kallisto quant -i ./data/data20240829/kallisto_idx/GRCh37_GenesAndRT_202408 -t 8 -o ./data/data20240829/kallisto/5Y_siDDX5-17_B1 ./data/fastq/5Y_siDDX5-17_B1_R1_cutadapt_match.fastq.gz ./data/fastq/5Y_siDDX5-17_B1_R2_cutadapt_match.fastq.gz
+
+kallisto quant -i ./data/data20240829/kallisto_idx/GRCh37_GenesAndRT_202408 -t 8 -o ./data/data20240829/kallisto/5Y_siDDX5-17_B2 ./data/fastq/5Y_siDDX5-17_B2_R1_cutadapt_match.fastq.gz ./data/fastq/5Y_siDDX5-17_B2_R2_cutadapt_match.fastq.gz
+
+kallisto quant -i ./data/data20240829/kallisto_idx/GRCh37_GenesAndRT_202408 -t 8 -o ./data/data20240829/kallisto/5Y_siDDX5-17_B3 ./data/fastq/5Y_siDDX5-17_B3_R1_cutadapt_match.fastq.gz ./data/fastq/5Y_siDDX5-17_B3_R2_cutadapt_match.fastq.gz
+
+
+kallisto quant -i ./data/data20240829/kallisto_idx/GRCh37_GenesAndRT_202408 -t 8 -o ./data/data20240829/kallisto/5Y_siGL2_B1 ./data/fastq/5Y_siGL2_B1_R1_cutadapt_match.fastq.gz ./data/fastq/5Y_siGL2_B1_R2_cutadapt_match.fastq.gz
+
+kallisto quant -i ./data/data20240829/kallisto_idx/GRCh37_GenesAndRT_202408 -t 8 -o ./data/data20240829/kallisto/5Y_siGL2_B2 ./data/fastq/5Y_siGL2_B2_R1_cutadapt_match.fastq.gz ./data/fastq/5Y_siGL2_B2_R2_cutadapt_match.fastq.gz
+
+kallisto quant -i ./data/data20240829/kallisto_idx/GRCh37_GenesAndRT_202408 -t 8 -o ./data/data20240829/kallisto/5Y_siGL2_B3 ./data/fastq/5Y_siGL2_B3_R1_cutadapt_match.fastq.gz ./data/fastq/5Y_siGL2_B3_R2_cutadapt_match.fastq.gz
 
 ```
 
