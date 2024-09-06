@@ -252,7 +252,7 @@ Options:
                 Show this help message and exit
                 
 
-Rscript --vanilla ./src/DEG_2cond.R -a "./results/siDDX/rawcounts.csv" -b "./results/siGL2/rawcounts.csv" -o "./results/siDDX-vs-siGL2/" -f 0.4 -c "COORDONATESFILE"
+Rscript --vanilla ./src/DEG_2cond.R -a "./results/siDDX/rawcounts.csv" -b "./results/siGL2/rawcounts.csv" -o "./results/siDDX-vs-siGL2/" -f 0.4 -c "./results/GenesAndRT_infos_10000bases_20240829_bis.xlsx"
  - Formatting input files
  - DEG analysis
 estimating size factors
@@ -264,14 +264,14 @@ fitting model and testing
    
 
 |Log2FoldChange| Threshold > 0.4
-Number of genes with Readthrough : #1139#
+Number of genes with Readthrough : 1139
  - Plots
  - Final Excel File
  - Done
  
 ``` 
 
-MAJ : 2024-03-30 
+MAJ : 2024-08-30 
 
 N.B : On retrouve significatifs les marqueurs validés dans [Terrone et al, 2022](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9458439/), Figure 1B : 
 - NCS1 
@@ -292,24 +292,8 @@ Le gène SH3TC1 n'a pas de RT significativement variable entre siDDX vs siGL2 :
 
 2024-08-30 : 
 
-- Correction excel file GeneAndRT_infos A FAIRE
+- Correction excel file bug format GeneAndRT_infos A FAIRE
 - Ajout des coordonnées et tailles des last exon + RT : OK 
-
-
-
-## Step 5 : Selection des genes diff sig & comptage des reads / bases 
-
-1 - selection des genes DE sig, 
-2 - BamCoverage sur les RT pour un vecteur de couverture sur les RT
-3 - Add Xavier Grand as dev ( Done )
-
-
-
-
-## Step 7 : Bi-segmentation (fin du RT) 
-
-
-## Step 8 : Ratio & formattage final 
-
+- 2 colonnes basmean last Exon seul : A FAIRE 
 
 
