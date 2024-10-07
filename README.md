@@ -97,7 +97,12 @@ Export Extension Bed file ( 6 / 6 )
  
  `refToKallisto.R` : 
   - Nombre minimal d'exons par gene = 1 : Fait 
-  - Genes aussi non codant. Biotypes selectionnés : protein_coding", "pseudogene", "lincRNA", "processed_transcript" 
+  - Genes aussi non codant. Biotypes selectionnés : protein_coding", "pseudogene", "lncRNA", "processed_transcript"  
+  ( <u>Processed transcript:</u> Gene/transcript that doesn't contain an open reading frame (ORF) 
+    <u>Protein coding:</u> Gene/transcipt that contains an open reading frame (ORF). 
+    <u>Pseudogene:</u> A gene that has homology to known protein-coding genes but contain a frameshift and/or stop codon(s) which disrupts the ORF. Thought to have arisen through duplication followed by loss of function.  
+    <u>Long non-coding RNA (lncRNA):</u> A non-coding gene/transcript >200bp in length 
+  )
   - Optimisation du code avec parallelisation sur l'étape "finding last Exon": Passage de 25 minutes à 5 minutes ( 6 threads ) 
   - Ajout de l'info taille du dernier exon, avec filtre sur la taille minimal (option -l) 
   
@@ -286,12 +291,13 @@ Le gène SH3TC1 n'a pas de RT significativement variable entre siDDX vs siGL2 :
  - BM = 58.15 
  
 
-/!\ créer un argument pour ajouter un coldata (meme si valeur pa defaut)
-/!\ sortie finale avec colonnes moyenne d'expression du last exon sans RT ( basemean pour chaque condition, dc 2 colonnes )
+/!\ créer un argument pour ajouter un coldata (meme si valeur pa defaut) 
+/!\ sortie finale avec colonnes moyenne d'expression du last exon sans RT ( basemean pour chaque condition, dc 2 colonnes ) 
 /!\ sortie finale avec colonnes moyenne d'expression ( basemean pour chaque condition, dc 2 colonnes ) du gene total sans RT (mais pas dans l'analyse stat) 
 
 2024-08-30 : 
 
+- Checker R version > 4.4 ?
 - Correction excel file bug format GeneAndRT_infos A FAIRE
 - Ajout des coordonnées et tailles des last exon + RT : OK 
 - 2 colonnes basmean last Exon seul : A FAIRE 

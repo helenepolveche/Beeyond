@@ -57,6 +57,7 @@ suppressPackageStartupMessages(library(GenomicFeatures, quietly = T, warn.confli
 suppressPackageStartupMessages(library(doFuture, quietly = T, warn.conflicts = F))
 suppressPackageStartupMessages(library(progressr, quietly = T, warn.conflicts = F))
 suppressPackageStartupMessages(library(furrr, quietly = T, warn.conflicts = F))
+suppressPackageStartupMessages(library(openxlsx, quietly = T, warn.conflicts = F))
 
 #################
 ### Functions ###
@@ -84,7 +85,7 @@ gtfConvert <- function(file, out , suf, RT, chr, nbr_exons, size_mini_lastexon){
   
   message(paste0("Loading & convert GTF file - Genes with >= ", nbr_exons ," exons ( 1 / 6 )"))
   gtf.raw <- rtracklayer::import(file)
-  gtf <- gtf.raw[which(gtf.raw$gene_biotype %in% c("protein_coding", "pseudogene", "lincRNA", 
+  gtf <- gtf.raw[which(gtf.raw$gene_biotype %in% c("protein_coding", "pseudogene", "lincRNA", "lncRNA",
                                                    "processed_transcript") & gtf.raw$type %in% "exon"),]
   gtf$score <- 0
   gtf$name <- paste0(gtf$gene_name,"_", gtf$gene_id)
@@ -242,8 +243,11 @@ gtfConvert <- function(file, out , suf, RT, chr, nbr_exons, size_mini_lastexon){
   gtf10kb.r.val2.df.size <- gtf10kb.r.val2 %>% 
     mutate(size = abs(start - end))
   
-  write_excel_csv(gtf10kb.r.val2.df.size, paste0(out, "GenesAndRT_infos_", RT ,"bases_", suf ,".xlsx"), 
-                  delim = "\t", col_names = T, quote="none") 
+  # write_excel_csv(gtf10kb.r.val2.df.size, paste0(out, "GenesAndRT_infos_", RT ,"bases_", suf ,".xlsx"), 
+  #                 delim = "\t", col_names = T, quote="none") 
+  
+  write.xlsx(gtf10kb.r.val2.df.size, 
+             file = paste0(out, "GenesAndRT_infos_", RT ,"bases_", suf ,".xlsx"))
   
   # Mesurer le temps de fin
   end_time <- Sys.time()
