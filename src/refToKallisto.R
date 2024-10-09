@@ -77,8 +77,8 @@ gtfConvert <- function(file, out , suf, RT, chr, nbr_exons, size_mini_lastexon){
   ### file RAW gtf
   
   
-  # Mesurer le temps de début
-  start_time <- Sys.time()
+  # # Mesurer le temps de début
+  # start_time <- Sys.time()
   
   vec.chr <- str_split(chr, ",")
   vec.chr <- vec.chr[[1]]
@@ -109,7 +109,7 @@ gtfConvert <- function(file, out , suf, RT, chr, nbr_exons, size_mini_lastexon){
   handlers(global = TRUE)
   #handlers("debug")
   handlers(handler_progress(
-    format = "[:bar] :percent [Elapsed time: :elapsedfull || ETA : :eta] ",
+    format = " [:bar] :percent [Elapsed time: :elapsedfull || ETA : :eta] ",
     clear = FALSE,
     show_after = 0 ,  # Afficher immédiatement la barre
     width = 100)
@@ -249,11 +249,11 @@ gtfConvert <- function(file, out , suf, RT, chr, nbr_exons, size_mini_lastexon){
   write.xlsx(gtf10kb.r.val2.df.size, 
              file = paste0(out, "GenesAndRT_infos_", RT ,"bases_", suf ,".xlsx"))
   
-  # Mesurer le temps de fin
-  end_time <- Sys.time()
-  
-  time_taken <- end_time - start_time
-  cat("Temps total utilisé : ", time_taken, "seconds\n")
+  # # Mesurer le temps de fin
+  # end_time <- Sys.time()
+  # 
+  # time_taken <- end_time - start_time
+  # cat("Temps total utilisé : ", time_taken, "seconds\n")
   
 }
 

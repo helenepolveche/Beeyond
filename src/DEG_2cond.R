@@ -71,6 +71,11 @@ custom.xlsx <- function(wb, tabl, n1, n2, n.sh, namesheet, coordFile){
   addStyle(wb, n.sh , hs, rows = 2:nrow(tabl), cols = 1)
   addStyle(wb, n.sh , cond1.style, rows = 2:nrow(tabl), 
            cols = 8:(7+length(n1)), gridExpand = T)
+  addStyle(wb, n.sh , cond1.style, rows = 2:nrow(tabl), 
+          cols = (7+length(n1)+length(n2)) + 1 , gridExpand = T)
+  addStyle(wb, n.sh , cond2.style, rows = 2:nrow(tabl), 
+           cols = (7+length(n1)+length(n2)) + 2 , gridExpand = T)
+  
   addStyle(wb, n.sh , cond2.style, rows = 2:nrow(tabl), gridExpand = T,
            cols = (8+length(n1)):(7+length(n1)+length(n2)) )
   addStyle(wb, n.sh, sig.style, rows = 2:nrow(tabl), cols = 6:7, gridExpand = T)
@@ -92,11 +97,21 @@ DEG_conds <- function(cts.cond1 , cts.cond2 , output = "./", LFCh = 0.4, coordFi
   
   message(" - Formatting input files")
   
+  # no RT count cond1
+  cts.noRT.cond1 <- read.csv2(cts.cond1, header = T) %>% 
+    select(-ends_with("_RT"))
+  
+  # RT count cond1
   cts.cond1 <- read.csv2(cts.cond1, header = T) %>% 
     select(c(ID, ends_with("_RT")))
   
   names.cond1 <- colnames(cts.cond1)[c(2:ncol(cts.cond1))]
 
+  # no RT count cond2
+  cts.noRT.cond2 <- read.csv2(cts.cond2, header = T) %>% 
+    select(-ends_with("_RT"))
+  
+  # RT count cond2
   cts.cond2 <-  read.csv2(cts.cond2, header = T)%>% 
     select(c(ID, ends_with("_RT")))
   
@@ -221,6 +236,15 @@ DEG_conds <- function(cts.cond1 , cts.cond2 , output = "./", LFCh = 0.4, coordFi
   colnames(resGA.m)[1] <- "ID"
   resGA.m[,c(2:5)] <- round(resGA.m[,c(2:5)], digits = 2)
   
+  cts.noRT.cond1 <- cts.noRT.cond1 %>% 
+    mutate(rawmean_exon_cond1 = round(rowMeans(select(., -ID), na.rm = TRUE), digit = 2))
+  cts.noRT.cond2 <- cts.noRT.cond2 %>% 
+    mutate(rawmean_exon_cond2 = round(rowMeans(select(., -ID), na.rm = TRUE), digit = 2))
+  cts.noRT <- merge(cts.noRT.cond1, cts.noRT.cond2, by = "ID") %>% 
+    select(ID, rawmean_exon_cond1, rawmean_exon_cond2)
+  
+  resGA.m2 <- merge(resGA.m, cts.noRT, by = "ID")
+  
   coordF <- read.xlsx(coordFile)
   
   ## Créer un tableau avec symbol (sans _RT), strand, chr, start.exon, end.exon, size.exon, start.RT, end.RT, size.RT
@@ -238,7 +262,7 @@ DEG_conds <- function(cts.cond1 , cts.cond2 , output = "./", LFCh = 0.4, coordFi
                 select(symbol_base, start_RT = start, end_RT = end, size_RT = size), 
               by = "symbol_base")
   
-  res.coord <- merge(resGA.m, coordF.form, by.x = "ID", by.y = "symbol_base")
+  res.coord <- merge(resGA.m2, coordF.form, by.x = "ID", by.y = "symbol_base")
   
   res.sig.m <- res.coord[which((res.coord$padj < 0.05) & res.coord$baseMean > 20 ),]
     
@@ -260,9 +284,9 @@ DEG_conds <- function(cts.cond1 , cts.cond2 , output = "./", LFCh = 0.4, coordFi
 
 # cts.cond1 <- "./results/siDDX/rawcounts.csv"
 # cts.cond2 <- "./results/siGL2/rawcounts.csv"
-# output <- "./results/siDDX-vs-siGL2/"
+# output <- "./results/"
 # LFCh <- 0.4
-# coordFile <- "./results/GenesAndRT_infos_10000bases_20240829_bis.xlsx"
+# coordFile <- "./results/GenesAndRT_infos_10000bases_20241007.xlsx"
 
 DEG_conds(cts.cond1 = opt$cond1, cts.cond2 = opt$cond2, 
           output = opt$out, LFCh = opt$lfch, coordFile = opt$coordFile )

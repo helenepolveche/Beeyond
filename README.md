@@ -291,15 +291,25 @@ Le gène SH3TC1 n'a pas de RT significativement variable entre siDDX vs siGL2 :
  - BM = 58.15 
  
 
-/!\ créer un argument pour ajouter un coldata (meme si valeur pa defaut) 
-/!\ sortie finale avec colonnes moyenne d'expression du last exon sans RT ( basemean pour chaque condition, dc 2 colonnes ) 
-/!\ sortie finale avec colonnes moyenne d'expression ( basemean pour chaque condition, dc 2 colonnes ) du gene total sans RT (mais pas dans l'analyse stat) 
+/!\ créer un argument pour ajouter un coldata (meme si valeur pa defaut)  
+/!\ sortie finale avec colonnes moyenne d'expression du last exon sans RT ( basemean pour chaque condition, dc 2 colonnes )  
+/!\ sortie finale avec colonnes moyenne d'expression ( basemean pour chaque condition, dc 2 colonnes ) du gene total sans RT (mais pas dans l'analyse stat)  
+
 
 2024-08-30 : 
 
-- Checker R version > 4.4 ?
-- Correction excel file bug format GeneAndRT_infos A FAIRE
+- Checker R version > 4.4 : ok (2024-10-07)
+- Correction excel file bug format GeneAndRT_infos : OK (2024-10-07) 
 - Ajout des coordonnées et tailles des last exon + RT : OK 
-- 2 colonnes basmean last Exon seul : A FAIRE 
+- 2 colonnes basmean last Exon seul : en cours (DEG_2cond.R 2024-10-07) 
 
+
+2024-10-07 : 
+
+--> Plan d'action 
+
+a/ entre borne 0 et taille RT max : ok fait
+b1/ Sous-selection des évenements significatifs pour faire un alignement bam de ces régions génomiques 
+b2/ alignement BTW? pseudobam kallisto ? essayer sans sous selection et avec sous selection
+c/ bi seg?
 
