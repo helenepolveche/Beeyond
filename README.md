@@ -20,7 +20,11 @@ Packages :
 - progressr 
 - furrr 
 
-
+Outils : 
+- R 
+- bedtools
+- kallisto
+- bedGraphToBigWig
 
 
 ```
@@ -308,8 +312,9 @@ Le gène SH3TC1 n'a pas de RT significativement variable entre siDDX vs siGL2 :
 
 --> Plan d'action 
 
-a/ entre borne 0 et taille RT max : ok fait
+a/ entre borne 0 et taille RT max : ok fait 
 b1/ Sous-selection des évenements significatifs pour faire un alignement bam de ces régions génomiques 
-b2/ alignement BTW? pseudobam kallisto ? essayer sans sous selection et avec sous selection
-c/ bi seg?
+b2/ alignement BTW? pseudobam kallisto ? essayer sans sous selection et avec sous selection 
+c/ bi seg? 
 
+pseudoCounts.R
