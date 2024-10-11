@@ -50,83 +50,175 @@ LC_COLLATE=C sort -k1,1 -k2,2n -o ./data/data20240829/kallisto_pseudobam/5Y_siDD
 bedGraphToBigWig ./data/data20240829/kallisto_pseudobam/5Y_siDDX5-17_B2/coverage.sort.bedgraph ./data/data20240829/kallisto_pseudobam/genome.chrom.sizes_20241010.csv ./data/data20240829/kallisto_pseudobam/5Y_siDDX5-17_B2/output_20241010.bw
 
 
+### Warning : autres samples factices
 
-
-
-### R ###
+################
+### Packages ###
+################
 
 library(rtracklayer)
 library(GenomicRanges)
 library(readxl)
 library(tidyverse)
 library(changepoint)
-library(gridExtra) # a voir pour assembler les plots ensemble
+library(gridExtra)
+library(grid)
+
+#################
+### Functions ###
+#################
+
+path_infos <- "./results/siDDX-vs-siGL2_20241007/cond1-vs-cond2_DESeq2_results.xlsx"
+dir_cond1 <- "./data/data20240829/kallisto_pseudobam/siDDX"
+dir_cond2 <- "./data/data20240829/kallisto_pseudobam/siGL2"
 
 
-infos <- read_excel("./results/siDDX-vs-siGL2_20241007/cond1-vs-cond2_DESeq2_results.xlsx")
 
-# Charger le fichier BigWig
-bw_file <- "./data/data20240829/kallisto_pseudobam/5Y_siDDX5-17_B1/output_20241010.bw"
-bigwig_data <- import(bw_file)
 
-transcript_name <- "PLXNA1_ENSG00000114554_RT"
-id_name <- sub("_RT$", "", transcript_name)
-transcript_coverage <- bigwig_data[seqnames(bigwig_data) == transcript_name]
-exon_coverage <- bigwig_data[seqnames(bigwig_data) == id_name]
+plot_cov <- function(bigwig_data, transcript_name, id_name, infos){
+  
+  
+  transcript_coverage <- bigwig_data[seqnames(bigwig_data) == transcript_name]
+  exon_coverage <- bigwig_data[seqnames(bigwig_data) == id_name]
+  infos_transcrit <- infos[which(infos$ID == id_name),]
+  
+  coverage_positions <- start(transcript_coverage)
+  last_position <- infos_transcrit$size_RT
+  coverage_values <- as.numeric(transcript_coverage$score)
+  coverage_positions <- c(coverage_positions, last_position)
+  coverage_values <- c(coverage_values, coverage_values[length(coverage_values)])
+  coverage_values_exons <- as.numeric(exon_coverage$score)
+  
+  dt_RT <- data.frame(positions = coverage_positions, counts = coverage_values)
+  dt_exon <- data.frame(positions = start(exon_coverage) ,  counts = coverage_values_exons)
+  
+  # Calcul des différences successives dans x pour connaître les répétitions
+  diff_cov <- diff(c(coverage_positions, max(coverage_positions) + 1))
+  
+  # Créer le vecteur en répétant les éléments de couverture selon diff_cov (difference de positions)
+  coverage_large <- rep(coverage_values, times = diff_cov)
+  
+  # Calculates the optimal positioning and (potentially) number of changepoints for data using the user specified method.
+  # Q = max changepoints
+  cpt <- cpt.var(coverage_large,method="SegNeigh", Q = 3 , penalty="Manual", pen.value="2*log(n)")
+  #plot(cpt,cpt.width=2)
+  
+  changepts <- cpts(cpt)
+  
+  dt_RT$positions_centered <- dt_RT$positions - infos_transcrit$size_exon
+  dt_exon$positions_centered <- dt_exon$positions - infos_transcrit$size_exon
+  changepts_centered <- changepts - infos_transcrit$size_exon
+  
+  p <- ggplot(dt_RT, aes(x = positions_centered, y = counts)) +
+    geom_vline(xintercept = c(changepts_centered), color = "gold1", size = 4, alpha = 0.6) +
+    geom_vline(xintercept = 0, color = "red", size = 1, alpha = 0.8) +
+    geom_line(linewidth = 0.4, color = "steelblue") +
+    geom_line(data = dt_exon, aes(x = positions_centered, y = counts), 
+              color = "black", size = 0.2) +
+    annotate("text", x = -infos_transcrit$size_exon, y = max(dt_RT$counts) - 10, 
+             label = -infos_transcrit$size_exon, color = "black", 
+             vjust = 1 , fontface = "bold") + 
+    annotate("text", x = c(changepts_centered), y = max(dt_RT$counts) - 10 , 
+             label = c(changepts_centered), color = "tan2", 
+             hjust = -0.3, vjust = 1 , fontface = "bold") + 
+    #labs(title = id_name) +
+    theme_minimal() +
+    theme(
+      axis.title = element_blank(),      
+      plot.title = element_text(hjust = 0.5), 
+      panel.border = element_blank() ,    
+    ) 
+  
+  return(list("img"= p, "changepoints" = changepts_centered))
+  
+  
+}
 
-infos_transcrit <- infos[which(infos$ID == id_name),]
 
-coverage_positions <- start(transcript_coverage)
-last_position <- infos_transcrit$size_RT
-coverage_values <- as.numeric(transcript_coverage$score)
-coverage_positions <- c(coverage_positions, last_position)
-coverage_values <- c(coverage_values, coverage_values[length(coverage_values)])
-coverage_values_exons <- as.numeric(exon_coverage$score)
+seg_coverage <- function(path_infos, dir_cond1, dir_cond2, output){
 
-dt_RT <- data.frame(positions = coverage_positions, counts = coverage_values)
-dt_exon <- data.frame(positions = start(exon_coverage) ,  counts = coverage_values_exons)
+  
+  infos <- read_excel(path_infos, sheet = "sig")
+    
+  reps_cond1 <- list.dirs(path = dir_cond1, full.names = TRUE, recursive = FALSE)
+  reps_cond2 <- list.dirs(path = dir_cond2, full.names = TRUE, recursive = FALSE)
+  reps_cond1_short <- list.dirs(path = dir_cond1, full.names = FALSE, recursive = FALSE)
+  reps_cond2_short <- list.dirs(path = dir_cond2, full.names = FALSE, recursive = FALSE)
+  
+  # Charger les BigWig cond1
+  bg_cond1 <- list()
+  for (i in 1:length(reps_cond1)){
+    bw_file <- paste0(reps_cond1[i], "/output_20241010.bw")
+    bigwig_data <- import(bw_file) 
+    bg_cond1[[length(bg_cond1) + 1]] <- bigwig_data 
+    
+  }
+  names(bg_cond1) <- reps_cond1_short
+  
+  # Charger les BigWig cond1
+  bg_cond2 <- list()
+  for (i in 1:length(reps_cond2)){
+    bw_file <- paste0(reps_cond2[i], "/output_20241010.bw")
+    bigwig_data <- import(bw_file) 
+    bg_cond2[[length(bg_cond2) + 1]] <- bigwig_data 
+    
+  }
+  names(bg_cond2) <- reps_cond2_short
+  
+  
+  
+  pdf(paste0("./results/","TEST.pdf") , width = 12, height = 4)  
+  
+  for (i in 1:3){ #nrow(infos)){
+    
+    id_name <- as.character(infos[i, "ID"])
+    
+    transcript_name <- paste0(id_name, "_RT")
+    
+    gp1 <- list()
+    for (j in 1:length(bg_cond1)){
+      bigwig_data <- bg_cond1[[j]]
+      cond1 <- plot_cov(bigwig_data = bigwig_data, 
+                        transcript_name = transcript_name,
+                        id_name = id_name, infos = infos)
+     
+      gp1[[length(gp1) + 1]] <- cond1$img 
+      
+    }
+    names(gp1) <- names(bg_cond1)
+    
+    # gridExtra
+    ga_cond1 <- arrangeGrob(grobs = gp1, 
+                nrow = length(gp1), 
+                top = basename(dir_cond1)
+                ) 
+    
+    gp2 <- list()
+    for (j in 1:length(bg_cond2)){
+      bigwig_data <- bg_cond2[[j]]
+      cond2 <- plot_cov(bigwig_data = bigwig_data, 
+                        transcript_name = transcript_name,
+                        id_name = id_name, infos = infos)
+      
+      gp2[[length(gp2) + 1]] <- cond2$img 
+      
+    }
+    names(gp2) <- names(bg_cond2)
+    
+    ga_cond2 <- arrangeGrob(grobs = gp2, 
+                            nrow = length(gp2), 
+                            top = basename(dir_cond2)
+                 )
+    
+    fl_plots <- grid.arrange(ga_cond1, ga_cond2, 
+                                 ncol = 2, top = id_name)
+    
+    grid.draw(fl_plots)
+    
+    }
 
-# Calcul des différences successives dans x pour connaître les répétitions
-diff_cov <- diff(c(coverage_positions, max(coverage_positions) + 1))
-
-# Créer le vecteur en répétant les éléments de couverture selon diff_cov (difference de positions)
-coverage_large <- rep(coverage_values, times = diff_cov)
-
-# Calculates the optimal positioning and (potentially) number of changepoints for data using the user specified method.
-# Q = max changepoints
-cpt <- cpt.var(coverage_large,method="SegNeigh", Q = 3 , penalty="Manual", pen.value="2*log(n)")
-plot(cpt,cpt.width=2)
-
-changepts <- cpts(cpt)
-
-dt_RT$positions_centered <- dt_RT$positions - infos_transcrit$size_exon
-dt_exon$positions_centered <- dt_exon$positions - infos_transcrit$size_exon
-changepts_centered <- changepts - infos_transcrit$size_exon
-
-p <- ggplot(dt_RT, aes(x = positions_centered, y = counts)) +
-  geom_vline(xintercept = c(changepts_centered), color = "gold1", size = 4, alpha = 0.6) +
-  geom_vline(xintercept = 0, color = "red", size = 1, alpha = 0.8) +
-  geom_line(size = 0.4, color = "steelblue") +
-  geom_line(data = dt_exon, aes(x = positions_centered, y = counts), 
-            color = "black", size = 0.2) +
-   annotate("text", x = -infos_transcrit$size_exon, y = max(dt_RT$counts) - 10, 
-            label = -infos_transcrit$size_exon, color = "black", 
-            vjust = 1 , fontface = "bold") + 
-  annotate("text", x = c(changepts_centered), y = max(dt_RT$counts) - 10 , 
-           label = c(changepts_centered), color = "tan2", 
-           hjust = -0.3, vjust = 1 , fontface = "bold") + 
-  labs(title = id_name) +
-  theme_minimal() +
-  theme(
-    axis.title = element_blank(),      
-    plot.title = element_text(hjust = 0.5), 
-    panel.border = element_blank() ,    
-  ) 
-# gridExtra
-grid.arrange(p, 
-             nrow = 1, heights = unit(c(6), "cm"))
-
-png(paste0("./results/", id_name, "_siDDX5-17_B1.png"), width = 3000, height = 800, res = 300)
-p
 dev.off()
+
+}
+
 
