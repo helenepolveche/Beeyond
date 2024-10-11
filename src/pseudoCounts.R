@@ -9,6 +9,8 @@
 
 #kallisto quant -i index.idx -o output --pseudobam reads_1.fastq reads_2.fastq > pseudo_alignment.bam
 
+### siDDX5-17 B1 ###
+
 kallisto quant -i ./data/data20240829/kallisto_idx/GRCh37_GenesAndRT_202408 -o ./data/data20240829/kallisto_pseudobam/5Y_siDDX5-17_B1 \
 --pseudobam "/media/helene/My Passport/save_helene_xps13/LBMC/2022_xavier/ReadthroughBinCounts/data/fastq/5Y_siDDX5-17_B1_R1_cutadapt_match.fastq.gz" \
 "/media/helene/My Passport/save_helene_xps13/LBMC/2022_xavier/ReadthroughBinCounts/data/fastq/5Y_siDDX5-17_B1_R2_cutadapt_match.fastq.gz" \
@@ -30,15 +32,36 @@ LC_COLLATE=C sort -k1,1 -k2,2n -o ./data/data20240829/kallisto_pseudobam/5Y_siDD
 # dans .bashrc --> export PATH="$PATH:$HOME/.local/bin"
 bedGraphToBigWig ./data/data20240829/kallisto_pseudobam/5Y_siDDX5-17_B1/coverage.sort.bedgraph ./data/data20240829/kallisto_pseudobam/5Y_siDDX5-17_B1/genome.chrom.sizes_20241010.csv ./data/data20240829/kallisto_pseudobam/5Y_siDDX5-17_B1/output_20241010.bw
 
+### siDDX5-17 B2 ###
+
+kallisto quant -i ./data/data20240829/kallisto_idx/GRCh37_GenesAndRT_202408 -o ./data/data20240829/kallisto_pseudobam/5Y_siDDX5-17_B2 \
+--pseudobam "/media/helene/My Passport/save_helene_xps13/LBMC/2022_xavier/ReadthroughBinCounts/data/fastq/5Y_siDDX5-17_B2_R1_cutadapt_match.fastq.gz" \
+"/media/helene/My Passport/save_helene_xps13/LBMC/2022_xavier/ReadthroughBinCounts/data/fastq/5Y_siDDX5-17_B2_R2_cutadapt_match.fastq.gz" \
+#> ./data/data20240829/kallisto_pseudobam/5Y_siDDX5-17_B1/pseudo_alignment.bam
+
+# samtools
+samtools sort -o ./data/data20240829/kallisto_pseudobam/5Y_siDDX5-17_B2/pseudoalignments.sort.bam ./data/data20240829/kallisto_pseudobam/5Y_siDDX5-17_B2/pseudoalignments.bam
+samtools index ./data/data20240829/kallisto_pseudobam/5Y_siDDX5-17_B2/pseudoalignments.sort.bam
+
+#bedtools
+bedtools genomecov -bg -ibam ./data/data20240829/kallisto_pseudobam/5Y_siDDX5-17_B2/pseudoalignments.sort.bam > ./data/data20240829/kallisto_pseudobam/5Y_siDDX5-17_B2/coverage.bedgraph
+
+LC_COLLATE=C sort -k1,1 -k2,2n -o ./data/data20240829/kallisto_pseudobam/5Y_siDDX5-17_B2/coverage.sort.bedgraph ./data/data20240829/kallisto_pseudobam/5Y_siDDX5-17_B2/coverage.bedgraph ; \
+bedGraphToBigWig ./data/data20240829/kallisto_pseudobam/5Y_siDDX5-17_B2/coverage.sort.bedgraph ./data/data20240829/kallisto_pseudobam/genome.chrom.sizes_20241010.csv ./data/data20240829/kallisto_pseudobam/5Y_siDDX5-17_B2/output_20241010.bw
+
+
+
+
 
 ### R ###
 
 library(rtracklayer)
 library(GenomicRanges)
 library(readxl)
-library(DNAcopy)
 library(tidyverse)
-library(Gviz)
+library(changepoint)
+library(gridExtra) # a voir pour assembler les plots ensemble
+
 
 infos <- read_excel("./results/siDDX-vs-siGL2_20241007/cond1-vs-cond2_DESeq2_results.xlsx")
 
@@ -63,69 +86,47 @@ coverage_values_exons <- as.numeric(exon_coverage$score)
 dt_RT <- data.frame(positions = coverage_positions, counts = coverage_values)
 dt_exon <- data.frame(positions = start(exon_coverage) ,  counts = coverage_values_exons)
 
-# Plot de la couverture
-plot(coverage_positions, coverage_values, type="l", xlab="Position", ylab="Couverture", main=paste("Couverture pour", transcript_name))
-abline(v = infos_transcrit$size_exon, col = "firebrick")
-
-ggplot(dt_RT, aes(x = positions, y = counts)) +
-  geom_line(size = 1.5, color = "steelblue") +
-  geom_vline(xintercept = infos_transcrit$size_exon, color = "firebrick") +
-  geom_line(data = dt_exon, aes(x = positions, y = counts), 
-            color = "black", size = 0.5) +
-  labs(title = id_name) +
-  theme_bw()
-  
-# Créer un DataTrack pour visualiser la couverture
-options(ucscChromosomeNames=FALSE)
-track <- DataTrack(range=transcript_coverage, type="histogram", name=paste("Coverage for", transcript_name))
-
-# Afficher la visualisation
-plotTracks(track)
-
-# Créer un objet CNA pour la segmentation
-coverage_cna <- CNA(genomdat = coverage_values, 
-                    chrom = rep(transcript_name, length(coverage_values)), 
-                    maploc = start(transcript_coverage), 
-                    data.type = "logratio")
-
-# Appliquer la segmentation (méthode CBS)
-segmentation <- segment(coverage_cna)
-
-# Visualiser la segmentation
-plot(segmentation)
-
-library(changepoint)
-
-x <- c(1, 3, 8, 15, 20)
-y <- c(255, 210, 180, 185, 160)
-
 # Calcul des différences successives dans x pour connaître les répétitions
-diff_x <- diff(c(x, max(x)+1))  # Ajout de max(x) pour bien prendre en compte la dernière répétition
-
 diff_cov <- diff(c(coverage_positions, max(coverage_positions) + 1))
 
-# Créer le vecteur z en répétant les éléments de y selon diff_x
+# Créer le vecteur en répétant les éléments de couverture selon diff_cov (difference de positions)
 coverage_large <- rep(coverage_values, times = diff_cov)
 
 # Calculates the optimal positioning and (potentially) number of changepoints for data using the user specified method.
-cpt <- cpt.var(coverage_large,method="SegNeigh", Q = 3 , penalty="Manual", pen.value="2*log(n)")  # lui ?
+# Q = max changepoints
+cpt <- cpt.var(coverage_large,method="SegNeigh", Q = 3 , penalty="Manual", pen.value="2*log(n)")
 plot(cpt,cpt.width=2)
 
 changepts <- cpts(cpt)
 
+dt_RT$positions_centered <- dt_RT$positions - infos_transcrit$size_exon
+dt_exon$positions_centered <- dt_exon$positions - infos_transcrit$size_exon
+changepts_centered <- changepts - infos_transcrit$size_exon
 
-# Plot de la couverture
-plot(coverage_positions, coverage_values, type="l", xlab="Position", ylab="Couverture", main=paste("Couverture pour", transcript_name))
-abline(v = infos_transcrit$size_exon, col = "firebrick")
-
-ggplot(dt_RT, aes(x = positions, y = counts)) +
-  geom_vline(xintercept = c(changepts), color = "gold1", size = 4) +
-  geom_vline(xintercept = infos_transcrit$size_exon, color = "red", size = 1) +
-  geom_line(size = 1.5, color = "steelblue") +
-  geom_line(data = dt_exon, aes(x = positions, y = counts), 
-            color = "black", size = 0.5) +
+p <- ggplot(dt_RT, aes(x = positions_centered, y = counts)) +
+  geom_vline(xintercept = c(changepts_centered), color = "gold1", size = 4, alpha = 0.6) +
+  geom_vline(xintercept = 0, color = "red", size = 1, alpha = 0.8) +
+  geom_line(size = 0.4, color = "steelblue") +
+  geom_line(data = dt_exon, aes(x = positions_centered, y = counts), 
+            color = "black", size = 0.2) +
+   annotate("text", x = -infos_transcrit$size_exon, y = max(dt_RT$counts) - 10, 
+            label = -infos_transcrit$size_exon, color = "black", 
+            vjust = 1 , fontface = "bold") + 
+  annotate("text", x = c(changepts_centered), y = max(dt_RT$counts) - 10 , 
+           label = c(changepts_centered), color = "tan2", 
+           hjust = -0.3, vjust = 1 , fontface = "bold") + 
   labs(title = id_name) +
-  theme_bw()
+  theme_minimal() +
+  theme(
+    axis.title = element_blank(),      
+    plot.title = element_text(hjust = 0.5), 
+    panel.border = element_blank() ,    
+  ) 
+# gridExtra
+grid.arrange(p, 
+             nrow = 1, heights = unit(c(6), "cm"))
 
-
+png(paste0("./results/", id_name, "_siDDX5-17_B1.png"), width = 3000, height = 800, res = 300)
+p
+dev.off()
 
