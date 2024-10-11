@@ -63,6 +63,12 @@ library(tidyverse)
 library(changepoint)
 library(gridExtra)
 library(grid)
+suppressPackageStartupMessages(library(doFuture, quietly = T, warn.conflicts = F))
+library(pdftools)
+#suppressPackageStartupMessages(library(progressr, quietly = T, warn.conflicts = F))
+#suppressPackageStartupMessages(library(furrr, quietly = T, warn.conflicts = F))
+
+#library(future.apply)
 
 #################
 ### Functions ###
@@ -71,12 +77,15 @@ library(grid)
 path_infos <- "./results/siDDX-vs-siGL2_20241007/cond1-vs-cond2_DESeq2_results.xlsx"
 dir_cond1 <- "./data/data20240829/kallisto_pseudobam/siDDX"
 dir_cond2 <- "./data/data20240829/kallisto_pseudobam/siGL2"
+n.worked <- 4
+output <- "./results/"
 
+registerDoFuture()
+plan(multisession, workers = n.worked)  
 
-
+options(future.globals.maxSize = 10 * 1024^3)
 
 plot_cov <- function(bigwig_data, transcript_name, id_name, infos){
-  
   
   transcript_coverage <- bigwig_data[seqnames(bigwig_data) == transcript_name]
   exon_coverage <- bigwig_data[seqnames(bigwig_data) == id_name]
@@ -100,7 +109,9 @@ plot_cov <- function(bigwig_data, transcript_name, id_name, infos){
   
   # Calculates the optimal positioning and (potentially) number of changepoints for data using the user specified method.
   # Q = max changepoints
-  cpt <- cpt.var(coverage_large,method="SegNeigh", Q = 3 , penalty="Manual", pen.value="2*log(n)")
+  suppressWarnings(
+    cpt <- cpt.var(coverage_large,method="AMOC", Q = 4 , penalty="Manual", pen.value="2*log(n)") #, penalty="Manual", pen.value="2*log(n)")
+  )
   #plot(cpt,cpt.width=2)
   
   changepts <- cpts(cpt)
@@ -110,11 +121,11 @@ plot_cov <- function(bigwig_data, transcript_name, id_name, infos){
   changepts_centered <- changepts - infos_transcrit$size_exon
   
   p <- ggplot(dt_RT, aes(x = positions_centered, y = counts)) +
-    geom_vline(xintercept = c(changepts_centered), color = "gold1", size = 4, alpha = 0.6) +
-    geom_vline(xintercept = 0, color = "red", size = 1, alpha = 0.8) +
+    geom_vline(xintercept = c(changepts_centered), color = "gold1", linewidth = 3, alpha = 0.6) +
+    geom_vline(xintercept = 0, color = "red", linewidth = 1, alpha = 0.8) +
     geom_line(linewidth = 0.4, color = "steelblue") +
     geom_line(data = dt_exon, aes(x = positions_centered, y = counts), 
-              color = "black", size = 0.2) +
+              color = "black", linewidth = 0.2) +
     annotate("text", x = -infos_transcrit$size_exon, y = max(dt_RT$counts) - 10, 
              label = -infos_transcrit$size_exon, color = "black", 
              vjust = 1 , fontface = "bold") + 
@@ -135,7 +146,7 @@ plot_cov <- function(bigwig_data, transcript_name, id_name, infos){
 }
 
 
-seg_coverage <- function(path_infos, dir_cond1, dir_cond2, output){
+seg_coverage <- function(path_infos, dir_cond1, dir_cond2, output = "./"){
 
   
   infos <- read_excel(path_infos, sheet = "sig")
@@ -165,11 +176,15 @@ seg_coverage <- function(path_infos, dir_cond1, dir_cond2, output){
   }
   names(bg_cond2) <- reps_cond2_short
   
+  subDir <- paste0(output, "coverage_img")
+  if (!file.exists(subDir)){
+    dir.create(file.path(subDir))
+    message("create coverage_img directory")
+  }
   
+  print(Sys.time())
+  foreach(i = 1:nrow(infos)) %dopar% {
   
-  pdf(paste0("./results/","TEST.pdf") , width = 12, height = 4)  
-  
-  for (i in 1:3){ #nrow(infos)){
     
     id_name <- as.character(infos[i, "ID"])
     
@@ -213,12 +228,21 @@ seg_coverage <- function(path_infos, dir_cond1, dir_cond2, output){
     fl_plots <- grid.arrange(ga_cond1, ga_cond2, 
                                  ncol = 2, top = id_name)
     
-    grid.draw(fl_plots)
+    capture.output({
+    pdf(paste0(subDir,"/",id_name, ".pdf"), width = 12, height = 4)
+        grid.draw(fl_plots)
+    dev.off()
+    })
     
     }
 
-dev.off()
-
+  #Combine all pdf files
+  pdf_files <- list.files(path = subDir, pattern = ".*\\.pdf", 
+                          full.names = TRUE, recursive = FALSE)
+  pdf_combine(input = pdf_files, output = paste0(subDir, "/coverage_plots.pdf"))
+  file.remove(pdf_files)
+  print(Sys.time())
 }
 
 
+seg_coverage(path_infos, dir_cond1, dir_cond2, output)
