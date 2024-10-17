@@ -182,73 +182,60 @@ plot_cov <- function(bigwig_data, transcript_name, id_name, infos){
   dt_RT <- gr_to_df(transcript_coverage)
   dt_exon <- gr_to_df(exon_coverage)
   
-  # coverage_positions <- start(transcript_coverage)
-  # last_position <- infos_transcrit$size_RT
-  # coverage_values <- as.numeric(transcript_coverage$score)
-  # coverage_positions <- c(coverage_positions, last_position)
-  # coverage_values <- c(coverage_values, coverage_values[length(coverage_values)])
-  # coverage_values_exons <- as.numeric(exon_coverage$score)
-  # 
-  # dt_RT <- data.frame(positions = coverage_positions, counts = coverage_values)
-  # dt_exon <- data.frame(positions = start(exon_coverage) ,  counts = coverage_values_exons)
-  # 
-  # # Calcul des différences successives dans x pour connaître les répétitions
-  # diff_cov <- diff(c(coverage_positions, max(coverage_positions) + 1))
-  # diff_cov_exon <- diff(c(coverage_values_exons, max(coverage_values_exons) + 1))
-  
-  # Créer le vecteur en répétant les éléments de couverture selon diff_cov (difference de positions)
-  #coverage_large <- rep(coverage_values, times = diff_cov)
-  
-  # Calculates the optimal positioning and (potentially) number of changepoints for data using the user specified method.
-  # Q = max changepoints
-  # suppressWarnings(
-  #   cpt <- cpt.var(coverage_large,method="AMOC", Q = 4 , penalty="Manual", pen.value="2*log(n)") #, penalty="Manual", pen.value="2*log(n)")
-  # )
-  #plot(cpt,cpt.width=2)
-  
-  #changepts <- cpts(cpt)
-  
-  dt_RT$positions_centered <- dt_RT$position - infos_transcrit$size_exon
-  dt_exon$positions_centered <- dt_exon$position - infos_transcrit$size_exon
-  
-  #changepts_centered <- changepts - infos_transcrit$size_exon
-  
-  p <- ggplot(dt_RT, aes(x = positions_centered, y = counts)) +
-    #geom_vline(xintercept = c(changepts_centered), color = "gold1", linewidth = 3, alpha = 0.6) +
-    geom_vline(xintercept = 0, color = "red", linewidth = 1, alpha = 0.8) +
-    geom_col(color = "steelblue", alpha = 0.4) +
-    theme_minimal() +
-    theme(
-      axis.title = element_blank(),      
-      plot.title = element_text(hjust = 0.5), 
-      panel.border = element_blank() ,    
-    ) 
-  
-  if (nrow(dt_exon) > 0) {
-    p <- p + 
-      geom_col(data = dt_exon, aes(x = positions_centered, y = counts), 
-               color = "black", alpha = 0.4)  # , linewidth = 0.2
-  }
-  if (max(dt_RT$counts) <= 30){
-    p <- p + ylim(0, 30) +
-      annotate("text", x = -infos_transcrit$size_exon, y = 25, 
-                                   label = -infos_transcrit$size_exon, color = "black", 
-                                   vjust = 1 , fontface = "bold") # + 
-      # annotate("text", x = c(changepts_centered), y = 35 , 
-      #          label = c(changepts_centered), color = "tan2", 
-      #          hjust = -0.3, vjust = 1 , fontface = "bold")
+  if (nrow(dt_RT) > 0) {
+
+      dt_RT$positions_centered <- dt_RT$position - infos_transcrit$size_exon
+      dt_exon$positions_centered <- dt_exon$position - infos_transcrit$size_exon
+      
+      p <- ggplot(dt_RT, aes(x = positions_centered, y = counts)) +
+        geom_vline(xintercept = 0, color = "red", linewidth = 1, alpha = 0.8) +
+        geom_col(fill = "steelblue", alpha = 0.8, color = NA) +
+        theme_minimal() +
+        theme(
+          axis.title = element_blank(),      
+          plot.title = element_text(hjust = 0.2), 
+          panel.border = element_blank() ,    
+        ) 
+      
+      if (nrow(dt_exon) > 0) {
+        p <- p + 
+          geom_col(data = dt_exon, aes(x = positions_centered, y = counts), 
+                   fill = "black", alpha = 0.8, color = NA) 
+      }
+      # if (max(dt_RT$counts) <= 30){
+      #   p <- p + #ylim(0, 30) +
+      #     annotate("text", x = -infos_transcrit$size_exon, y = 25, 
+      #                                  label = -infos_transcrit$size_exon, color = "black", 
+      #                                  vjust = 1 , fontface = "bold") # + 
+      # } else {
+      #   p <- p +
+      #     annotate("text", x = -infos_transcrit$size_exon, y = max(dt_RT$counts) - 10, 
+      #              label = -infos_transcrit$size_exon, color = "black", 
+      #              vjust = 1 , fontface = "bold")
+      #   
+      # }
   } else {
-    p <- p +
-      annotate("text", x = -infos_transcrit$size_exon, y = max(dt_RT$counts) - 10, 
-               label = -infos_transcrit$size_exon, color = "black", 
-               vjust = 1 , fontface = "bold") #+ 
-      # annotate("text", x = c(changepts_centered), y = max(dt_RT$counts) - 10 , 
-      #          label = c(changepts_centered), color = "tan2", 
-      #          hjust = -0.3, vjust = 1 , fontface = "bold")
+    dt_RT <- data.frame(positions_centered = NA, counts = NA )
+    dt_RT[1,] <- c(-infos_transcrit$size_exon - 500, 0)
+    dt_RT[2,] <- c( infos_transcrit$size_RT - infos_transcrit$size_exon , 0)
     
-  }
-  
-  return(list("img"= p)) #, "changepoints" = changepts_centered))
+    p <- ggplot(dt_RT, aes(x = positions_centered, y = counts)) +
+      geom_vline(xintercept = 0, color = "red", linewidth = 1, alpha = 0.8) +
+      geom_col(fill = "steelblue", alpha = 0.8, color = NA) +
+      theme_minimal() +
+      theme(
+        axis.title = element_blank(),      
+        plot.title = element_text(hjust = 0.2), 
+        panel.border = element_blank() ,    
+       ) +
+      # annotate("text", x = 0, y = 25, 
+      #          label = -infos_transcrit$size_exon, color = "black", 
+      #          vjust = 1 , fontface = "bold")  +
+      # #ylim(0, 30) + 
+      xlim(dt_RT[1,"positions_centered"], dt_RT[2,"positions_centered"])
+    
+  }  
+  return(list("img"= p, "max"= max(dt_RT$counts) )) 
   
   
 }
@@ -296,12 +283,14 @@ seg_coverage <- function(path_infos, dir_cond1, dir_cond2, output = "./"){
   
   foreach(i = 1:50) %dopar% {   #nrow(infos)) %dopar% {
     
-    
+  #for ( i in 1:49){  
     id_name <- as.character(infos[i, "ID"])
-    message(id_name)
+    #message(id_name)
+    #message(i)
     transcript_name <- paste0(id_name, "_RT")
     
     gp1 <- list()
+    gm1 <- list()
     for (j in 1:length(bg_cond1)){
       #bigwig_data <- bg_cond1[[j]]
       cond1 <- plot_cov(bigwig_data = bg_cond1[[j]], 
@@ -309,17 +298,14 @@ seg_coverage <- function(path_infos, dir_cond1, dir_cond2, output = "./"){
                         id_name = id_name, infos = infos)
      
       gp1[[length(gp1) + 1]] <- cond1$img 
+      gm1[[length(gm1) + 1]] <- cond1$max 
       
     }
     names(gp1) <- names(bg_cond1)
-    
-    # gridExtra
-    ga_cond1 <- arrangeGrob(grobs = gp1, 
-                nrow = length(gp1), 
-                top = basename(dir_cond1)
-                ) 
+    max_1 <- max(unlist(gm1))
     
     gp2 <- list()
+    gm2 <- list()
     for (j in 1:length(bg_cond2)){
       #bigwig_data <- bg_cond2[[j]]
       cond2 <- plot_cov(bigwig_data = bg_cond2[[j]], 
@@ -327,36 +313,56 @@ seg_coverage <- function(path_infos, dir_cond1, dir_cond2, output = "./"){
                         id_name = id_name, infos = infos)
       
       gp2[[length(gp2) + 1]] <- cond2$img 
-      
+      gm2[[length(gm2) + 1]] <- cond2$max 
     }
     names(gp2) <- names(bg_cond2)
+    max_2 <- max(unlist(gm2))
+    
+    max_f <- max(c(max_1, max_2))
+    y_max <- max_f + 10  #10^ceiling(log10(max_f))
+    
+    for (i in 1:length(bg_cond1)){
+      gp1[[i]] <- gp1[[i]] + ylim(0, y_max) #+ LAAAAAAAAAAAAAAAAAAA
+        # annotate("text", x = -infos_transcrit$size_exon, y = max(dt_RT$counts) - 10, 
+        #                        label = -infos_transcrit$size_exon, color = "black", 
+        #                        vjust = 1 , fontface = "bold")
+    }
+    for (i in 1:length(bg_cond2)){
+      gp2[[i]] <- gp2[[i]] + ylim(0, y_max)
+    }
+    
+    # gridExtra
+    ga_cond1 <- arrangeGrob(grobs = gp1, 
+                            nrow = length(gp1), 
+                            top = basename(dir_cond1)
+    ) 
     
     ga_cond2 <- arrangeGrob(grobs = gp2, 
                             nrow = length(gp2), 
                             top = basename(dir_cond2)
                  )
     
-    fl_plots <- grid.arrange(ga_cond1, ga_cond2,    # essayer arrangeGrob() au lieu de grid.arrange() pour le Rplots.pdf
+    fl_plots <- arrangeGrob(ga_cond1, ga_cond2,    # essayer arrangeGrob() au lieu de grid.arrange() pour le Rplots.pdf
                                  ncol = 2, top = id_name)
     
-    
+    #grid.newpage()
     pdf(paste0(subDir,"/",id_name, ".pdf"), width = 12, height = 4)
         grid.draw(fl_plots)
     invisible(dev.off())
     
+  
     
     invisible(gc())
     
-    }
+  }
+  
   message("Step 3/3 - Combine PDF files")
   #Combine all pdf files
   pdf_files <- list.files(path = subDir, pattern = ".*\\.pdf", 
                           full.names = TRUE, recursive = FALSE)
   pdf_combine(input = pdf_files, output = paste0(subDir, "/coverage_plots.pdf"))
-  file.remove(pdf_files)
+  invisible(file.remove(pdf_files))
   print(Sys.time())
 }
 
-# PB dans ACPT_ENSG00000142513 
-# Dans max(dt_RT$counts) : aucun argument pour max ; -Inf est renvoyé
 seg_coverage(path_infos, dir_cond1, dir_cond2, output)
