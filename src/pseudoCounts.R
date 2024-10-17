@@ -152,7 +152,7 @@ output <- "./results/"
 registerDoFuture()
 plan(multisession, workers = n.worked)  
 
-options(future.globals.maxSize = 10 * 1024^3)
+options(future.globals.maxSize = 6 * 1024^3)
 
 
 # convertir l'objet GRanges en Df --> en positions individuelles
@@ -189,7 +189,7 @@ plot_cov <- function(bigwig_data, transcript_name, id_name, infos){
       
       p <- ggplot(dt_RT, aes(x = positions_centered, y = counts)) +
         geom_vline(xintercept = 0, color = "red", linewidth = 1, alpha = 0.8) +
-        geom_col(fill = "steelblue", alpha = 0.8, color = NA) +
+        geom_col(fill = "steelblue", alpha = 0.85, color = NA) +
         theme_minimal() +
         theme(
           axis.title = element_blank(),      
@@ -200,20 +200,8 @@ plot_cov <- function(bigwig_data, transcript_name, id_name, infos){
       if (nrow(dt_exon) > 0) {
         p <- p + 
           geom_col(data = dt_exon, aes(x = positions_centered, y = counts), 
-                   fill = "black", alpha = 0.8, color = NA) 
+                   fill = "black", alpha = 0.9, color = NA) 
       }
-      # if (max(dt_RT$counts) <= 30){
-      #   p <- p + #ylim(0, 30) +
-      #     annotate("text", x = -infos_transcrit$size_exon, y = 25, 
-      #                                  label = -infos_transcrit$size_exon, color = "black", 
-      #                                  vjust = 1 , fontface = "bold") # + 
-      # } else {
-      #   p <- p +
-      #     annotate("text", x = -infos_transcrit$size_exon, y = max(dt_RT$counts) - 10, 
-      #              label = -infos_transcrit$size_exon, color = "black", 
-      #              vjust = 1 , fontface = "bold")
-      #   
-      # }
   } else {
     dt_RT <- data.frame(positions_centered = NA, counts = NA )
     dt_RT[1,] <- c(-infos_transcrit$size_exon - 500, 0)
@@ -228,10 +216,6 @@ plot_cov <- function(bigwig_data, transcript_name, id_name, infos){
         plot.title = element_text(hjust = 0.2), 
         panel.border = element_blank() ,    
        ) +
-      # annotate("text", x = 0, y = 25, 
-      #          label = -infos_transcrit$size_exon, color = "black", 
-      #          vjust = 1 , fontface = "bold")  +
-      # #ylim(0, 30) + 
       xlim(dt_RT[1,"positions_centered"], dt_RT[2,"positions_centered"])
     
   }  
@@ -281,9 +265,8 @@ seg_coverage <- function(path_infos, dir_cond1, dir_cond2, output = "./"){
   
   message("Step 2/3 - Generation of coverage images ( per gene )")
   
-  foreach(i = 1:50) %dopar% {   #nrow(infos)) %dopar% {
+  silent_output <- foreach(i = 1:nrow(infos)) %dopar% {   #nrow(infos)) %dopar% {
     
-  #for ( i in 1:49){  
     id_name <- as.character(infos[i, "ID"])
     #message(id_name)
     #message(i)
@@ -302,7 +285,7 @@ seg_coverage <- function(path_infos, dir_cond1, dir_cond2, output = "./"){
       
     }
     names(gp1) <- names(bg_cond1)
-    max_1 <- max(unlist(gm1))
+    #max_1 <- max(unlist(gm1))
     
     gp2 <- list()
     gm2 <- list()
@@ -316,53 +299,71 @@ seg_coverage <- function(path_infos, dir_cond1, dir_cond2, output = "./"){
       gm2[[length(gm2) + 1]] <- cond2$max 
     }
     names(gp2) <- names(bg_cond2)
-    max_2 <- max(unlist(gm2))
+    #max_2 <- max(unlist(gm2))
     
-    max_f <- max(c(max_1, max_2))
-    y_max <- max_f + 10  #10^ceiling(log10(max_f))
+    y_max <- max(c(unlist(gm2), unlist(gm1))) + 10
+    #10^ceiling(log10(max_f))
     
-    for (i in 1:length(bg_cond1)){
-      gp1[[i]] <- gp1[[i]] + ylim(0, y_max) #+ LAAAAAAAAAAAAAAAAAAA
-        # annotate("text", x = -infos_transcrit$size_exon, y = max(dt_RT$counts) - 10, 
-        #                        label = -infos_transcrit$size_exon, color = "black", 
-        #                        vjust = 1 , fontface = "bold")
+    for (k in 1:length(bg_cond1)){
+      gp1[[k]] <- gp1[[k]] + ylim(0, y_max) + 
+        xlim( as.numeric( -1 *  (ceiling(  infos[i, "size_exon"] / 10) * 10) ) , as.numeric(infos[i, "size_RT"] + 10)) +
+        annotate("text", x = as.numeric(- infos[i, "size_exon"]) ,
+                 y = y_max - round(x = (y_max * 10 / 100), digits = 0 ),
+                               label = as.numeric(- infos[i, "size_exon"]), color = "black",
+                               vjust = 1 , fontface = "bold")
     }
-    for (i in 1:length(bg_cond2)){
-      gp2[[i]] <- gp2[[i]] + ylim(0, y_max)
+    for (k in 1:length(bg_cond2)){
+      gp2[[k]] <- gp2[[k]] + ylim(0, y_max) +
+        xlim( as.numeric( -1 * (ceiling(  infos[i, "size_exon"] / 10) * 10) ) , as.numeric(infos[i, "size_RT"] + 10)) +
+        annotate("text", x = as.numeric(- infos[i, "size_exon"]) ,
+                 y = y_max - round(x = (y_max * 10 / 100), digits = 0 ),
+                 label = as.numeric(- infos[i, "size_exon"]), color = "black",
+                 vjust = 1 , fontface = "bold")
     }
     
     # gridExtra
-    ga_cond1 <- arrangeGrob(grobs = gp1, 
-                            nrow = length(gp1), 
-                            top = basename(dir_cond1)
-    ) 
-    
-    ga_cond2 <- arrangeGrob(grobs = gp2, 
-                            nrow = length(gp2), 
-                            top = basename(dir_cond2)
-                 )
-    
-    fl_plots <- arrangeGrob(ga_cond1, ga_cond2,    # essayer arrangeGrob() au lieu de grid.arrange() pour le Rplots.pdf
-                                 ncol = 2, top = id_name)
     
     #grid.newpage()
-    pdf(paste0(subDir,"/",id_name, ".pdf"), width = 12, height = 4)
-        grid.draw(fl_plots)
-    invisible(dev.off())
-    
-  
-    
-    invisible(gc())
+
+    invisible(pdf(paste0(subDir,"/",id_name, ".pdf"), width = 12, height = 4))
+          grid.draw(arrangeGrob(arrangeGrob(grobs = gp1, 
+                                  nrow = length(gp1), 
+                                  top = basename(dir_cond1)),
+                      arrangeGrob(grobs = gp2, 
+                                  nrow = length(gp2), 
+                                  top = basename(dir_cond2)
+                      ),   
+                      ncol = 2, top = id_name))
+          #grid.draw(fl_plots)
+      invisible(dev.off())
+      invisible(gc())
+      
+    NULL # Permet à la boucle foreach de ne pas collecter d'informations
     
   }
+  invisible(gc())
   
   message("Step 3/3 - Combine PDF files")
+  
   #Combine all pdf files
-  pdf_files <- list.files(path = subDir, pattern = ".*\\.pdf", 
+ pdf_files <- list.files(path = subDir, pattern = ".*\\.pdf", 
                           full.names = TRUE, recursive = FALSE)
-  pdf_combine(input = pdf_files, output = paste0(subDir, "/coverage_plots.pdf"))
-  invisible(file.remove(pdf_files))
+ ## Contourner l'erreur too many files avec la fonction pdf_combine()
+ batch_size <- 100
+ combined_files <- list()
+for (i in seq(1, length(pdf_files), by = batch_size)) {
+  
+  batch_files <- pdf_files[i:min(i + batch_size - 1, length(pdf_files))]
+  combined_file <- paste0(subDir, "/combined_batch_", ceiling(i / batch_size), ".pdf")
+  invisible(pdf_combine(batch_files, output = combined_file))
+  combined_files <- c(combined_files, combined_file)
+}
+ invisible(pdf_combine(combined_files, output = paste0(subDir, "/coverage_plots.pdf")))
+ invisible(file.remove(pdf_files))
+
   print(Sys.time())
 }
 
 seg_coverage(path_infos, dir_cond1, dir_cond2, output)
+
+plan(sequential)
