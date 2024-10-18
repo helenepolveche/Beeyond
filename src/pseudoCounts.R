@@ -134,6 +134,7 @@ library(gridExtra)
 library(grid)
 suppressPackageStartupMessages(library(doFuture, quietly = T, warn.conflicts = F))
 library(pdftools)
+library(zoo)
 #suppressPackageStartupMessages(library(progressr, quietly = T, warn.conflicts = F))
 #suppressPackageStartupMessages(library(furrr, quietly = T, warn.conflicts = F))
 
@@ -148,6 +149,9 @@ dir_cond1 <- "./data/data20240829/kallisto_pseudobam/siDDX"
 dir_cond2 <- "./data/data20240829/kallisto_pseudobam/siGL2"
 n.worked <- 4
 output <- "./results/"
+bin_size <- 50
+threshold_mean <-  2
+n_consecutive <- 2
 
 registerDoFuture()
 plan(multisession, workers = n.worked)  
@@ -171,8 +175,29 @@ gr_to_df <- function(granges_obj) {
   return(df)
 }
 
+bin_cons <- function(dt_RT_min_size_ex, bin_size = 50, threshold_mean = 2, n_consecutive = 2){
+  # Creer des bins fonction des positions
+  dt_RT_min_size_ex <- dt_RT_min_size_ex %>%
+    mutate(bin = cut(position, breaks = seq(0, max(position), by = bin_size), 
+                     include.lowest = TRUE, labels = FALSE))
+  
+  # Calcule de la moyenne par bin
+  bin_means <- dt_RT_min_size_ex %>%
+    group_by(bin) %>%
+    summarise(mean_count = mean(counts)) %>%
+    ungroup() %>%
+    mutate(under_threshold = mean_count <= threshold_mean)
+  
+  # package zoo, fenetre glissante de taille n ( = bin consecutif n)
+  consecutive_bins <- which(rollapply(bin_means$under_threshold, width = n_consecutive, 
+                                      FUN = all, fill = NA, align = 'left'))
+  
+  return(consecutive_bins[1])
+  }
 
-plot_cov <- function(bigwig_data, transcript_name, id_name, infos){
+
+plot_cov <- function(bigwig_data, transcript_name, id_name, infos, 
+                     bin_size, threshold_mean, n_consecutive ){
   
   transcript_coverage <- bigwig_data[seqnames(bigwig_data) == transcript_name]
   exon_coverage <- bigwig_data[seqnames(bigwig_data) == id_name]
@@ -181,6 +206,16 @@ plot_cov <- function(bigwig_data, transcript_name, id_name, infos){
   
   dt_RT <- gr_to_df(transcript_coverage)
   dt_exon <- gr_to_df(exon_coverage)
+  dt_RT_min_size_ex <- dt_RT[infos_transcrit$size_exon:nrow(dt_RT),] %>% 
+    mutate(position = position - infos_transcrit$size_exon)
+  
+  if (dt_RT_min_size_ex[1, "position"] == 0){ 
+  end_RT <- bin_cons(dt_RT_min_size_ex, bin_size = bin_size,
+                     threshold_mean = threshold_mean, n_consecutive = n_consecutive) 
+  } else {
+    end_RT <- NULL
+  }
+  
   
   if (nrow(dt_RT) > 0) {
 
@@ -188,7 +223,6 @@ plot_cov <- function(bigwig_data, transcript_name, id_name, infos){
       dt_exon$positions_centered <- dt_exon$position - infos_transcrit$size_exon
       
       p <- ggplot(dt_RT, aes(x = positions_centered, y = counts)) +
-        geom_vline(xintercept = 0, color = "red", linewidth = 1, alpha = 0.8) +
         geom_col(fill = "steelblue", alpha = 0.85, color = NA) +
         theme_minimal() +
         theme(
@@ -196,12 +230,21 @@ plot_cov <- function(bigwig_data, transcript_name, id_name, infos){
           plot.title = element_text(hjust = 0.2), 
           panel.border = element_blank() ,    
         ) 
+      if (!is_null(end_RT)){
+        p <- p +
+          geom_vline(xintercept = end_RT, color = "gold2", linewidth = 1.5, alpha = 0.8) 
+      } else {
+        p <- p + 
+          geom_vline(xintercept = 0, color = "gold2", linewidth = 1.5, alpha = 0.8) 
+      }
+      p <- p +
+        geom_vline(xintercept = 0, color = "red", linewidth = 1, alpha = 0.8) 
       
       if (nrow(dt_exon) > 0) {
         p <- p + 
           geom_col(data = dt_exon, aes(x = positions_centered, y = counts), 
                    fill = "black", alpha = 0.9, color = NA) 
-      }
+      } 
   } else {
     dt_RT <- data.frame(positions_centered = NA, counts = NA )
     dt_RT[1,] <- c(-infos_transcrit$size_exon - 500, 0)
@@ -219,7 +262,7 @@ plot_cov <- function(bigwig_data, transcript_name, id_name, infos){
       #xlim(dt_RT[1,"positions_centered"], dt_RT[2,"positions_centered"])
     
   }  
-  return(list("img"= p, "max"= max(dt_RT$counts) )) 
+  return(list("img"= p, "max"= max(dt_RT$counts), "end_RT"= end_RT )) 
   
   
 }
@@ -274,14 +317,19 @@ seg_coverage <- function(path_infos, dir_cond1, dir_cond2, output = "./"){
     
     gp1 <- list()
     gm1 <- list()
+    gend1 <- list()
     for (j in 1:length(bg_cond1)){
       #bigwig_data <- bg_cond1[[j]]
       cond1 <- plot_cov(bigwig_data = bg_cond1[[j]], 
                         transcript_name = transcript_name,
-                        id_name = id_name, infos = infos)
+                        id_name = id_name, infos = infos,
+                        bin_size = bin_size, threshold_mean = threshold_mean, 
+                        n_consecutive = n_consecutive)
      
       gp1[[length(gp1) + 1]] <- cond1$img 
       gm1[[length(gm1) + 1]] <- cond1$max 
+      gend1[[length(gend1) + 1]] <- cond1$end_RT 
+      
       
     }
     names(gp1) <- names(bg_cond1)
@@ -289,14 +337,18 @@ seg_coverage <- function(path_infos, dir_cond1, dir_cond2, output = "./"){
     
     gp2 <- list()
     gm2 <- list()
+    gend2 <- list()
     for (j in 1:length(bg_cond2)){
       #bigwig_data <- bg_cond2[[j]]
       cond2 <- plot_cov(bigwig_data = bg_cond2[[j]], 
                         transcript_name = transcript_name,
-                        id_name = id_name, infos = infos)
+                        id_name = id_name, infos = infos,
+                        bin_size = bin_size, threshold_mean = threshold_mean, 
+                        n_consecutive = n_consecutive)
       
       gp2[[length(gp2) + 1]] <- cond2$img 
       gm2[[length(gm2) + 1]] <- cond2$max 
+      gend2[[length(gend2) + 1]] <- cond2$end_RT 
     }
     names(gp2) <- names(bg_cond2)
     #max_2 <- max(unlist(gm2))
@@ -311,6 +363,14 @@ seg_coverage <- function(path_infos, dir_cond1, dir_cond2, output = "./"){
                  y = y_max - round(x = (y_max * 10 / 100), digits = 0 ),
                                label = as.numeric(- infos[i, "size_exon"]), color = "black",
                                vjust = 1 , fontface = "bold")
+      if ( ! is_null(gend1[[k]])){
+      gp1[[k]] <- gp1[[k]] + 
+          annotate("text", x = gend1[[k]] ,
+                 y = y_max - round(x = (y_max * 10 / 100), digits = 0 ),
+                 label = gend1[[k]], color = "orange",
+                 vjust = 1,  , hjust = -1 , fontface = "bold") 
+      }
+        
     }
     for (k in 1:length(bg_cond2)){
       gp2[[k]] <- gp2[[k]] + ylim(0, y_max) +
@@ -318,7 +378,14 @@ seg_coverage <- function(path_infos, dir_cond1, dir_cond2, output = "./"){
         annotate("text", x = as.numeric(- infos[i, "size_exon"]) ,
                  y = y_max - round(x = (y_max * 10 / 100), digits = 0 ),
                  label = as.numeric(- infos[i, "size_exon"]), color = "black",
-                 vjust = 1 , fontface = "bold")
+                 vjust = 1, fontface = "bold")
+      if ( ! is_null(gend2[[k]])){
+        gp2[[k]] <- gp2[[k]] + 
+          annotate("text", x = gend2[[k]] ,
+                   y = y_max - round(x = (y_max * 10 / 100), digits = 0 ),
+                   label = gend2[[k]], color = "orange",
+                   vjust = 1 , hjust = -1, fontface = "bold") 
+      }
     }
     
     # gridExtra
