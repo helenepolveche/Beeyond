@@ -215,8 +215,8 @@ plot_cov <- function(bigwig_data, transcript_name, id_name, infos){
         axis.title = element_blank(),      
         plot.title = element_text(hjust = 0.2), 
         panel.border = element_blank() ,    
-       ) +
-      xlim(dt_RT[1,"positions_centered"], dt_RT[2,"positions_centered"])
+       ) #+
+      #xlim(dt_RT[1,"positions_centered"], dt_RT[2,"positions_centered"])
     
   }  
   return(list("img"= p, "max"= max(dt_RT$counts) )) 
@@ -360,6 +360,7 @@ for (i in seq(1, length(pdf_files), by = batch_size)) {
 }
  invisible(pdf_combine(combined_files, output = paste0(subDir, "/coverage_plots.pdf")))
  invisible(file.remove(pdf_files))
+ invisible(file.remove(combined_files))
 
   print(Sys.time())
 }
@@ -367,3 +368,5 @@ for (i in seq(1, length(pdf_files), by = batch_size)) {
 seg_coverage(path_infos, dir_cond1, dir_cond2, output)
 
 plan(sequential)
+
+## next step : verifier comptage rawmean_exon (18/10/24)
