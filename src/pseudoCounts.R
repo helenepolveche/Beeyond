@@ -5,120 +5,6 @@
 ### H. Polveche ########
 ########################
 
-### TERMINAL ###
-
-#kallisto quant -i index.idx -o output --pseudobam reads_1.fastq reads_2.fastq > pseudo_alignment.bam
-
-### siDDX5-17 B1 ###
-
-kallisto quant -i ./data/data20240829/kallisto_idx/GRCh37_GenesAndRT_202408 -o ./data/data20240829/kallisto_pseudobam/5Y_siDDX5-17_B1 \
---pseudobam "/media/helene/My Passport/save_helene_xps13/LBMC/2022_xavier/ReadthroughBinCounts/data/fastq/5Y_siDDX5-17_B1_R1_cutadapt_match.fastq.gz" \
-"/media/helene/My Passport/save_helene_xps13/LBMC/2022_xavier/ReadthroughBinCounts/data/fastq/5Y_siDDX5-17_B1_R2_cutadapt_match.fastq.gz" \
-#> ./data/data20240829/kallisto_pseudobam/5Y_siDDX5-17_B1/pseudo_alignment.bam
-
-# samtools
-samtools sort -o ./data/data20240829/kallisto_pseudobam/5Y_siDDX5-17_B1/pseudoalignments.sort.bam ./data/data20240829/kallisto_pseudobam/5Y_siDDX5-17_B1/pseudoalignments.bam
-samtools index ./data/data20240829/kallisto_pseudobam/5Y_siDDX5-17_B1/pseudoalignments.sort.bam
-
-#bedtools
-bedtools genomecov -bg -ibam ./data/data20240829/kallisto_pseudobam/5Y_siDDX5-17_B1/pseudoalignments.sort.bam > ./data/data20240829/kallisto_pseudobam/5Y_siDDX5-17_B1/coverage.bedgraph
-
-LC_COLLATE=C sort -k1,1 -k2,2n -o ./data/data20240829/kallisto_pseudobam/5Y_siDDX5-17_B1/coverage.sort.bedgraph ./data/data20240829/kallisto_pseudobam/5Y_siDDX5-17_B1/coverage.bedgraph
-
-
-#bedGraphToBigWig
-# https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64.v369/ 
-# cp ~/Téléchargements/bedGraphToBigWig ~/.local/bin/
-# dans .bashrc --> export PATH="$PATH:$HOME/.local/bin"
-bedGraphToBigWig ./data/data20240829/kallisto_pseudobam/5Y_siDDX5-17_B1/coverage.sort.bedgraph ./data/data20240829/kallisto_pseudobam/5Y_siDDX5-17_B1/genome.chrom.sizes_20241010.csv ./data/data20240829/kallisto_pseudobam/5Y_siDDX5-17_B1/output_20241010.bw
-
-### siDDX5-17 B2 ###
-
-kallisto quant -i ./data/data20240829/kallisto_idx/GRCh37_GenesAndRT_202408 -o ./data/data20240829/kallisto_pseudobam/5Y_siDDX5-17_B2 \
---pseudobam "/media/helene/My Passport/save_helene_xps13/LBMC/2022_xavier/ReadthroughBinCounts/data/fastq/5Y_siDDX5-17_B2_R1_cutadapt_match.fastq.gz" \
-"/media/helene/My Passport/save_helene_xps13/LBMC/2022_xavier/ReadthroughBinCounts/data/fastq/5Y_siDDX5-17_B2_R2_cutadapt_match.fastq.gz" \
-#> ./data/data20240829/kallisto_pseudobam/5Y_siDDX5-17_B1/pseudo_alignment.bam
-
-# samtools
-samtools sort -o ./data/data20240829/kallisto_pseudobam/5Y_siDDX5-17_B2/pseudoalignments.sort.bam ./data/data20240829/kallisto_pseudobam/5Y_siDDX5-17_B2/pseudoalignments.bam
-samtools index ./data/data20240829/kallisto_pseudobam/5Y_siDDX5-17_B2/pseudoalignments.sort.bam
-
-#bedtools
-bedtools genomecov -bg -ibam ./data/data20240829/kallisto_pseudobam/5Y_siDDX5-17_B2/pseudoalignments.sort.bam > ./data/data20240829/kallisto_pseudobam/5Y_siDDX5-17_B2/coverage.bedgraph
-
-LC_COLLATE=C sort -k1,1 -k2,2n -o ./data/data20240829/kallisto_pseudobam/5Y_siDDX5-17_B2/coverage.sort.bedgraph ./data/data20240829/kallisto_pseudobam/5Y_siDDX5-17_B2/coverage.bedgraph ; \
-bedGraphToBigWig ./data/data20240829/kallisto_pseudobam/5Y_siDDX5-17_B2/coverage.sort.bedgraph ./data/data20240829/kallisto_pseudobam/genome.chrom.sizes_20241010.csv ./data/data20240829/kallisto_pseudobam/5Y_siDDX5-17_B2/output_20241010.bw
-
-
-### siDDX5-17 B3 ###
-
-kallisto quant -i ./data/data20240829/kallisto_idx/GRCh37_GenesAndRT_202408 -o ./data/data20240829/kallisto_pseudobam/siDDX/5Y_siDDX5-17_B3 \
---pseudobam "/media/helene/My Passport/save_helene_xps13/LBMC/2022_xavier/ReadthroughBinCounts/data/fastq/5Y_siDDX5-17_B3_R1_cutadapt_match.fastq.gz" \
-"/media/helene/My Passport/save_helene_xps13/LBMC/2022_xavier/ReadthroughBinCounts/data/fastq/5Y_siDDX5-17_B3_R2_cutadapt_match.fastq.gz" \
-
-# samtools
-samtools sort -o ./data/data20240829/kallisto_pseudobam/siDDX/5Y_siDDX5-17_B3/pseudoalignments.sort.bam ./data/data20240829/kallisto_pseudobam/siDDX/5Y_siDDX5-17_B3/pseudoalignments.bam
-samtools index ./data/data20240829/kallisto_pseudobam/siDDX/5Y_siDDX5-17_B3/pseudoalignments.sort.bam
-
-#bedtools
-bedtools genomecov -bg -ibam ./data/data20240829/kallisto_pseudobam/siDDX/5Y_siDDX5-17_B3/pseudoalignments.sort.bam > ./data/data20240829/kallisto_pseudobam/siDDX/5Y_siDDX5-17_B3/coverage.bedgraph
-
-LC_COLLATE=C sort -k1,1 -k2,2n -o ./data/data20240829/kallisto_pseudobam/siDDX/5Y_siDDX5-17_B3/coverage.sort.bedgraph ./data/data20240829/kallisto_pseudobam/siDDX/5Y_siDDX5-17_B3/coverage.bedgraph ; \
-bedGraphToBigWig ./data/data20240829/kallisto_pseudobam/siDDX/5Y_siDDX5-17_B3/coverage.sort.bedgraph ./data/data20240829/kallisto_pseudobam/genome.chrom.sizes_20241010.csv ./data/data20240829/kallisto_pseudobam/siDDX/5Y_siDDX5-17_B3/output.bw
-
-
-### siGL2 B1 ###
-
-kallisto quant -i ./data/data20240829/kallisto_idx/GRCh37_GenesAndRT_202408 -o ./data/data20240829/kallisto_pseudobam/siGL2/siGL2_B1 \
---pseudobam "/media/helene/My Passport/save_helene_xps13/LBMC/2022_xavier/ReadthroughBinCounts/data/fastq/5Y_siGL2_B1_R1_cutadapt_match.fastq.gz" \
-"/media/helene/My Passport/save_helene_xps13/LBMC/2022_xavier/ReadthroughBinCounts/data/fastq/5Y_siGL2_B1_R2_cutadapt_match.fastq.gz"
-
-# samtools
-samtools sort -o ./data/data20240829/kallisto_pseudobam/siGL2/siGL2_B1/pseudoalignments.sort.bam ./data/data20240829/kallisto_pseudobam/siGL2/siGL2_B1/pseudoalignments.bam
-samtools index ./data/data20240829/kallisto_pseudobam/siGL2/siGL2_B1/pseudoalignments.sort.bam
-
-#bedtools
-bedtools genomecov -bg -ibam ./data/data20240829/kallisto_pseudobam/siGL2/siGL2_B1/pseudoalignments.sort.bam > ./data/data20240829/kallisto_pseudobam/siGL2/siGL2_B1/coverage.bedgraph
-
-LC_COLLATE=C sort -k1,1 -k2,2n -o ./data/data20240829/kallisto_pseudobam/siGL2/siGL2_B1/coverage.sort.bedgraph ./data/data20240829/kallisto_pseudobam/siGL2/siGL2_B1/coverage.bedgraph
-bedGraphToBigWig ./data/data20240829/kallisto_pseudobam/siGL2/siGL2_B1/coverage.sort.bedgraph ./data/data20240829/kallisto_pseudobam/genome.chrom.sizes_20241010.csv ./data/data20240829/kallisto_pseudobam/siGL2/siGL2_B1/output.bw
-
-### siGL2 B2 ###
-
-kallisto quant -i ./data/data20240829/kallisto_idx/GRCh37_GenesAndRT_202408 -o ./data/data20240829/kallisto_pseudobam/siGL2/siGL2_B2 \
---pseudobam "/media/helene/My Passport/save_helene_xps13/LBMC/2022_xavier/ReadthroughBinCounts/data/fastq/5Y_siGL2_B2_R1_cutadapt_match.fastq.gz" \
-"/media/helene/My Passport/save_helene_xps13/LBMC/2022_xavier/ReadthroughBinCounts/data/fastq/5Y_siGL2_B2_R2_cutadapt_match.fastq.gz"
-
-# samtools
-samtools sort -o ./data/data20240829/kallisto_pseudobam/siGL2/siGL2_B2/pseudoalignments.sort.bam ./data/data20240829/kallisto_pseudobam/siGL2/siGL2_B2/pseudoalignments.bam
-samtools index ./data/data20240829/kallisto_pseudobam/siGL2/siGL2_B2/pseudoalignments.sort.bam
-
-#bedtools
-bedtools genomecov -bg -ibam ./data/data20240829/kallisto_pseudobam/siGL2/siGL2_B2/pseudoalignments.sort.bam > ./data/data20240829/kallisto_pseudobam/siGL2/siGL2_B2/coverage.bedgraph
-
-LC_COLLATE=C sort -k1,1 -k2,2n -o ./data/data20240829/kallisto_pseudobam/siGL2/siGL2_B2/coverage.sort.bedgraph ./data/data20240829/kallisto_pseudobam/siGL2/siGL2_B2/coverage.bedgraph
-bedGraphToBigWig ./data/data20240829/kallisto_pseudobam/siGL2/siGL2_B2/coverage.sort.bedgraph ./data/data20240829/kallisto_pseudobam/genome.chrom.sizes_20241010.csv ./data/data20240829/kallisto_pseudobam/siGL2/siGL2_B2/output.bw
-
-### siGL2 B3 ###
-
-kallisto quant -i ./data/data20240829/kallisto_idx/GRCh37_GenesAndRT_202408 -o ./data/data20240829/kallisto_pseudobam/siGL2/siGL2_B3 \
---pseudobam "/media/helene/My Passport/save_helene_xps13/LBMC/2022_xavier/ReadthroughBinCounts/data/fastq/5Y_siGL2_B3_R1_cutadapt_match.fastq.gz" \
-"/media/helene/My Passport/save_helene_xps13/LBMC/2022_xavier/ReadthroughBinCounts/data/fastq/5Y_siGL2_B3_R2_cutadapt_match.fastq.gz"
-
-# samtools
-samtools sort -o ./data/data20240829/kallisto_pseudobam/siGL2/siGL2_B3/pseudoalignments.sort.bam ./data/data20240829/kallisto_pseudobam/siGL2/siGL2_B3/pseudoalignments.bam
-samtools index ./data/data20240829/kallisto_pseudobam/siGL2/siGL2_B3/pseudoalignments.sort.bam
-
-#bedtools
-bedtools genomecov -bg -ibam ./data/data20240829/kallisto_pseudobam/siGL2/siGL2_B3/pseudoalignments.sort.bam > ./data/data20240829/kallisto_pseudobam/siGL2/siGL2_B3/coverage.bedgraph
-
-LC_COLLATE=C sort -k1,1 -k2,2n -o ./data/data20240829/kallisto_pseudobam/siGL2/siGL2_B3/coverage.sort.bedgraph ./data/data20240829/kallisto_pseudobam/siGL2/siGL2_B3/coverage.bedgraph
-bedGraphToBigWig ./data/data20240829/kallisto_pseudobam/siGL2/siGL2_B3/coverage.sort.bedgraph ./data/data20240829/kallisto_pseudobam/genome.chrom.sizes_20241010.csv ./data/data20240829/kallisto_pseudobam/siGL2/siGL2_B3/output.bw
-
-
-
-### Warning : autres samples factices
-
 ################
 ### Packages ###
 ################
@@ -129,16 +15,11 @@ library(rtracklayer)
 library(GenomicRanges)
 library(readxl)
 library(tidyverse)
-#library(changepoint)
 library(gridExtra)
 library(grid)
 suppressPackageStartupMessages(library(doFuture, quietly = T, warn.conflicts = F))
 library(pdftools)
 library(zoo)
-#suppressPackageStartupMessages(library(progressr, quietly = T, warn.conflicts = F))
-#suppressPackageStartupMessages(library(furrr, quietly = T, warn.conflicts = F))
-
-#library(future.apply)
 
 #################
 ### Functions ###
@@ -156,31 +37,52 @@ n_consecutive <- 2
 registerDoFuture()
 plan(multisession, workers = n.worked)  
 
-options(future.globals.maxSize = 6 * 1024^3)
+options(future.globals.maxSize = 5 * 1024^3)
 
 
 # convertir l'objet GRanges en Df --> en positions individuelles
 gr_to_df <- function(granges_obj) {
-  # Extraire les colonnes start, end et score
+  # colonnes start, end et score
   starts <- start(granges_obj)
   ends <- end(granges_obj)
   scores <- mcols(granges_obj)$score
   
-  # Créer une liste de toutes les positions et les répéter pour chaque range
+  # liste de toutes les positions et les répéter pour chaque range
   positions <- unlist(lapply(seq_along(starts), function(i) seq(starts[i], ends[i])))
   score_list <- unlist(lapply(seq_along(starts), function(i) rep(scores[i], ends[i] - starts[i] + 1)))
   
-  # Créer un data frame avec les positions et les scores
+  # df avec les positions et les scores
   df <- data.frame(position = positions, counts = score_list)
-  return(df)
+  
+  # toutes les positions, de façon continue
+  full_range <- seq(min(starts), max(ends))
+  if ( length(full_range) != nrow(df)){
+    #  positions manquantes 
+    missing_positions <- setdiff(full_range, positions)
+    
+    #  dataframe pour les positions manquantes avec counts = 0
+    missing_df <- data.frame(position = missing_positions, counts = 0)
+    
+    
+    df_full <- rbind(df, missing_df)
+    df_full <- df_full[order(df_full$position), ]
+  } else {
+    df_full <- df
+  }
+  return(df_full)
 }
 
 bin_cons <- function(dt_RT_min_size_ex, bin_size = 50, threshold_mean = 2, n_consecutive = 2){
   # Creer des bins fonction des positions
+  
+  if ( nrow(dt_RT_min_size_ex) > bin_size){
   dt_RT_min_size_ex <- dt_RT_min_size_ex %>%
     mutate(bin = cut(position, breaks = seq(0, max(position), by = bin_size), 
                      include.lowest = TRUE, labels = FALSE))
-  
+  } else {
+    dt_RT_min_size_ex <- dt_RT_min_size_ex %>% 
+      mutate(bin = 1)
+  }
   # Calcule de la moyenne par bin
   bin_means <- dt_RT_min_size_ex %>%
     group_by(bin) %>%
@@ -192,8 +94,16 @@ bin_cons <- function(dt_RT_min_size_ex, bin_size = 50, threshold_mean = 2, n_con
   consecutive_bins <- which(rollapply(bin_means$under_threshold, width = n_consecutive, 
                                       FUN = all, fill = NA, align = 'left'))
   
-  return(consecutive_bins[1])
+  if(length(consecutive_bins) == 0){
+    
+    result <- dt_RT_min_size_ex[ nrow(dt_RT_min_size_ex), "position"]
+  } else {
+    dt_RT_0 <- dt_RT_min_size_ex[which(dt_RT_min_size_ex$bin %in% consecutive_bins[1]),]
+    result <- dt_RT_0[1, "position"]
   }
+  
+  return(result)
+}
 
 
 plot_cov <- function(bigwig_data, transcript_name, id_name, infos, 
@@ -203,17 +113,32 @@ plot_cov <- function(bigwig_data, transcript_name, id_name, infos,
   exon_coverage <- bigwig_data[seqnames(bigwig_data) == id_name]
   infos_transcrit <- infos[which(infos$ID == id_name),]
   
-  
-  dt_RT <- gr_to_df(transcript_coverage)
-  dt_exon <- gr_to_df(exon_coverage)
-  dt_RT_min_size_ex <- dt_RT[infos_transcrit$size_exon:nrow(dt_RT),] %>% 
-    mutate(position = position - infos_transcrit$size_exon)
-  
-  if (dt_RT_min_size_ex[1, "position"] == 0){ 
-  end_RT <- bin_cons(dt_RT_min_size_ex, bin_size = bin_size,
-                     threshold_mean = threshold_mean, n_consecutive = n_consecutive) 
+  if (length(transcript_coverage) != 0 ){
+    dt_RT <- gr_to_df(transcript_coverage)
+    # Si le RT ne commence pas à la position 0 de l'exon
+    nbr_start_RT <- dt_RT[ 1, "position"]
+      dt_RT_min_size_ex <- dt_RT[(infos_transcrit$size_exon - (nbr_start_RT-1)):nrow(dt_RT),] %>% 
+      mutate(position = position - infos_transcrit$size_exon)
+
+    if ( !is.na(dt_RT_min_size_ex[1, "position"] ) && dt_RT_min_size_ex[1, "position"] == 0 ){ 
+      end_RT <- bin_cons(dt_RT_min_size_ex, bin_size = bin_size,
+                         threshold_mean = threshold_mean, n_consecutive = n_consecutive) 
+    } else {
+      end_RT <- 0
+    }
+    
   } else {
-    end_RT <- NULL
+    dt_RT <- as.data.frame(matrix(nc=2, nr=0))
+    colnames(dt_RT) <- c("position", "counts")
+    end_RT <- 0
+  }
+  
+  
+  if (length(exon_coverage) != 0){
+    dt_exon <- gr_to_df(exon_coverage)
+  } else {
+    dt_exon <- as.data.frame(matrix(nc=2, nr=0))
+    colnames(dt_exon) <- c("position", "counts")
   }
   
   
@@ -248,7 +173,7 @@ plot_cov <- function(bigwig_data, transcript_name, id_name, infos,
   } else {
     dt_RT <- data.frame(positions_centered = NA, counts = NA )
     dt_RT[1,] <- c(-infos_transcrit$size_exon - 500, 0)
-    dt_RT[2,] <- c( infos_transcrit$size_RT - infos_transcrit$size_exon , 0)
+    dt_RT[2,] <- c( (infos_transcrit$size_RT - infos_transcrit$size_exon ), 0)
     
     p <- ggplot(dt_RT, aes(x = positions_centered, y = counts)) +
       geom_vline(xintercept = 0, color = "red", linewidth = 1, alpha = 0.8) +
@@ -258,8 +183,7 @@ plot_cov <- function(bigwig_data, transcript_name, id_name, infos,
         axis.title = element_blank(),      
         plot.title = element_text(hjust = 0.2), 
         panel.border = element_blank() ,    
-       ) #+
-      #xlim(dt_RT[1,"positions_centered"], dt_RT[2,"positions_centered"])
+       ) 
     
   }  
   return(list("img"= p, "max"= max(dt_RT$counts), "end_RT"= end_RT )) 
@@ -268,9 +192,11 @@ plot_cov <- function(bigwig_data, transcript_name, id_name, infos,
 }
 
 
-seg_coverage <- function(path_infos, dir_cond1, dir_cond2, output = "./"){
+seg_coverage <- function(path_infos, dir_cond1, dir_cond2, output = "./",
+                         bin_size = 50, threshold_mean = 2, 
+                         n_consecutive = 2){
 
-  print(Sys.time())
+  message(paste0( "Start : ", Sys.time()))
   
   infos <- read_excel(path_infos, sheet = "sig")
     
@@ -308,7 +234,7 @@ seg_coverage <- function(path_infos, dir_cond1, dir_cond2, output = "./"){
   
   message("Step 2/3 - Generation of coverage images ( per gene )")
   
-  silent_output <- foreach(i = 1:nrow(infos)) %dopar% {   #nrow(infos)) %dopar% {
+  silent_output <- foreach(i = 1:800) %dopar% {   #nrow(infos)) %dopar% {
     
     id_name <- as.character(infos[i, "ID"])
     #message(id_name)
@@ -326,9 +252,9 @@ seg_coverage <- function(path_infos, dir_cond1, dir_cond2, output = "./"){
                         bin_size = bin_size, threshold_mean = threshold_mean, 
                         n_consecutive = n_consecutive)
      
-      gp1[[length(gp1) + 1]] <- cond1$img 
-      gm1[[length(gm1) + 1]] <- cond1$max 
-      gend1[[length(gend1) + 1]] <- cond1$end_RT 
+      gp1[[j]] <- cond1$img 
+      gm1[[j]] <- cond1$max 
+      gend1[[j]] <- cond1$end_RT 
       
       
     }
@@ -346,9 +272,9 @@ seg_coverage <- function(path_infos, dir_cond1, dir_cond2, output = "./"){
                         bin_size = bin_size, threshold_mean = threshold_mean, 
                         n_consecutive = n_consecutive)
       
-      gp2[[length(gp2) + 1]] <- cond2$img 
-      gm2[[length(gm2) + 1]] <- cond2$max 
-      gend2[[length(gend2) + 1]] <- cond2$end_RT 
+      gp2[[j]] <- cond2$img 
+      gm2[[j]] <- cond2$max 
+      gend2[[j]] <- cond2$end_RT 
     }
     names(gp2) <- names(bg_cond2)
     #max_2 <- max(unlist(gm2))
@@ -361,7 +287,7 @@ seg_coverage <- function(path_infos, dir_cond1, dir_cond2, output = "./"){
         xlim( as.numeric( -1 *  (ceiling(  infos[i, "size_exon"] / 10) * 10) ) , as.numeric(infos[i, "size_RT"] + 10)) +
         annotate("text", x = as.numeric(- infos[i, "size_exon"]) ,
                  y = y_max - round(x = (y_max * 10 / 100), digits = 0 ),
-                               label = as.numeric(- infos[i, "size_exon"]), color = "black",
+                               label = as.numeric( - (infos[i, "size_exon"]-1)), color = "black",
                                vjust = 1 , fontface = "bold")
       if ( ! is_null(gend1[[k]])){
       gp1[[k]] <- gp1[[k]] + 
@@ -377,7 +303,7 @@ seg_coverage <- function(path_infos, dir_cond1, dir_cond2, output = "./"){
         xlim( as.numeric( -1 * (ceiling(  infos[i, "size_exon"] / 10) * 10) ) , as.numeric(infos[i, "size_RT"] + 10)) +
         annotate("text", x = as.numeric(- infos[i, "size_exon"]) ,
                  y = y_max - round(x = (y_max * 10 / 100), digits = 0 ),
-                 label = as.numeric(- infos[i, "size_exon"]), color = "black",
+                 label = as.numeric(- (infos[i, "size_exon"]-1)), color = "black",
                  vjust = 1, fontface = "bold")
       if ( ! is_null(gend2[[k]])){
         gp2[[k]] <- gp2[[k]] + 
@@ -389,9 +315,6 @@ seg_coverage <- function(path_infos, dir_cond1, dir_cond2, output = "./"){
     }
     
     # gridExtra
-    
-    #grid.newpage()
-
     invisible(pdf(paste0(subDir,"/",id_name, ".pdf"), width = 12, height = 4))
           grid.draw(arrangeGrob(arrangeGrob(grobs = gp1, 
                                   nrow = length(gp1), 
@@ -427,12 +350,15 @@ for (i in seq(1, length(pdf_files), by = batch_size)) {
 }
  invisible(pdf_combine(combined_files, output = paste0(subDir, "/coverage_plots.pdf")))
  invisible(file.remove(pdf_files))
- invisible(file.remove(combined_files))
+ combined_pdf <- list.files(path = subDir, pattern = "^combined_batch.*\\.pdf$", full.names = TRUE)
+ invisible(file.remove(combined_pdf))
 
-  print(Sys.time())
+ message(paste0( "Done : ", Sys.time()))
 }
 
-seg_coverage(path_infos, dir_cond1, dir_cond2, output)
+seg_coverage(path_infos, dir_cond1, dir_cond2, output, 
+             bin_size, threshold_mean, 
+             n_consecutive )
 
 plan(sequential)
 
