@@ -117,8 +117,14 @@ plot_cov <- function(bigwig_data, transcript_name, id_name, infos,
     dt_RT <- gr_to_df(transcript_coverage)
     # Si le RT ne commence pas à la position 0 de l'exon
     nbr_start_RT <- dt_RT[ 1, "position"]
+    if ( dt_RT[1, "position"] <= infos_transcrit$size_exon ){
       dt_RT_min_size_ex <- dt_RT[(infos_transcrit$size_exon - (nbr_start_RT-1)):nrow(dt_RT),] %>% 
       mutate(position = position - infos_transcrit$size_exon)
+    } else {
+        dt_RT_min_size_ex <-  as.data.frame(matrix(nc=2, nr=0))
+        colnames(dt_RT_min_size_ex) <- c("position", "counts")
+        dt_RT_min_size_ex[1, ] <- c(NA, NA)    
+    }
 
     if ( !is.na(dt_RT_min_size_ex[1, "position"] ) && dt_RT_min_size_ex[1, "position"] == 0 ){ 
       end_RT <- bin_cons(dt_RT_min_size_ex, bin_size = bin_size,
@@ -234,10 +240,11 @@ seg_coverage <- function(path_infos, dir_cond1, dir_cond2, output = "./",
   
   message("Step 2/3 - Generation of coverage images ( per gene )")
   
-  silent_output <- foreach(i = 1:800) %dopar% {   #nrow(infos)) %dopar% {
+  silent_output <- foreach(i = 1:nrow(infos)) %dopar% {   #nrow(infos)) %dopar% {
     
+    #for (i in 950:1100){
     id_name <- as.character(infos[i, "ID"])
-    #message(id_name)
+    message(id_name)
     #message(i)
     transcript_name <- paste0(id_name, "_RT")
     
