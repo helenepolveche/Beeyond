@@ -33,9 +33,3 @@ cpus: 4
 memory: "12 GB"
 time: "12h"
 
-# ===============================
-#   CONTAINERS
-# ===============================
-container: "ref2kallisto:1.0"                   # Pour REF_TO_KALLISTO
-container_bedtools: "quay.io/biocontainers/bedtools:2.31.1--hf5e1c6e_2"
-container_kallisto: "quay.io/biocontainers/kallisto:0.50.1--h6a68c12_0"

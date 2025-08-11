@@ -9,11 +9,7 @@ process KALLISTO_QUANT {
   container params.container_kallisto
 
   input:
-  val  sample_id
-  val  condition
-  path r1
-  path r2
-  path index_file
+  tuple val(sample_id), val(condition), path(r1), path(r2), path(index_file)
 
   output:
   path "${sample_id}", emit: quant_dir

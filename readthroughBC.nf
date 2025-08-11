@@ -1,5 +1,21 @@
 nextflow.enable.dsl=2
 
+/* 
+========================================================================================================================
+                                                Readthrough Bin Counts
+========================================================================================================================
+
+ReadthroughBinCounts analysis pipeline :
+ * Pipeline dedicated to readthrough analysis.
+
+Maintainer Héléne Polvèche <helene.polveche@ens-lyon.fr>
+Maintainer Xavier Grand <xavier.grand@inserm.fr>
+
+Creation date: 04/01/2024 by Xavier Grand
+
+*/
+
+
 // === Includes des modules ===
 include { REF_TO_KALLISTO   } from './modules/local/ref_to_kallisto.nf'
 include { BEDTOOLS_GETFASTA } from './modules/local/bedtools_getfasta.nf'
@@ -32,7 +48,7 @@ params.cpus               = params.cpus ?: 4
 params.memory             = params.memory ?: '8 GB'
 params.time               = params.time ?: '12h'
 
-params.container          = params.container ?: 'ref2kallisto:1.0'
+params.container_ref          = params.container_ref ?: 'ref2kallisto:1.0'
 params.container_bedtools = params.container_bedtools ?: 'quay.io/biocontainers/bedtools:2.31.1--hf5e1c6e_2'
 params.container_kallisto = params.container_kallisto ?: 'quay.io/biocontainers/kallisto:0.50.1--h6a68c12_0'
 
@@ -49,18 +65,21 @@ if( params.fasta_ref == null || !file(params.fasta_ref).exists() )
 Channel.fromPath(params.gtf).set { GTF_CH }
 Channel.fromPath(params.fasta_ref).set { FASTA_REF_CH }
 
+// Construire (sid, condition, R1, R2) proprement
 Channel
-  .fromFilePairs(params.fastq_glob, flat: true)     // -> (sampleId, [R1,R2])
-  .map { sid, reads ->
-      def r1 = reads.find { it.name =~ /_R1_/ }
-      def r2 = reads.find { it.name =~ /_R2_/ }
-      def toks = (sid as String).split('_')
-      def condition = (toks.size() >= 2) ? toks[1] : 'NA'
-      tuple(sid as String, condition, r1, r2)
+  .fromFilePairs(params.fastq_glob, size: 2)   // <-- size:2 garantit 2 fichiers par clé
+  .map { sid, reads ->                         // reads est une ArrayList [R1, R2]
+    def r1 = reads.find { it.name =~ /_R1_/ }
+    def r2 = reads.find { it.name =~ /_R2_/ }
+    assert r1 && r2 : "R1/R2 introuvables pour ${sid} (pattern: ${params.fastq_glob})"
+    def toks = (sid as String).split('_')
+    def cond = (toks.size() >= 2) ? toks[1] : 'NA'
+    tuple(sid as String, cond, r1, r2)         // <-- UN tuple, pas d’appel de process 
   }
+  //.view { "READS_PAIRS => ${it}" }             // debug: montre bien les .fastq.gz
   .set { READS_PAIRS }
 
-// === Workflow ===
+// ==================== Workflow ====================
 workflow {
 
   // 1) GTF -> BEDs (emit: genes_and_rt)
@@ -82,18 +101,16 @@ workflow {
     params.fasta_output_name
   )
 
-  // 3) FASTA regions -> index kallisto (emit: idx)
+  // 3) FASTA régions -> index kallisto (emit: idx)
   KALLISTO_INDEX(
     BEDTOOLS_GETFASTA.out.fasta,
     params.index_name
   )
 
-  // 4) Quantif (toutes paires fastq) avec l'index produit
+  // 4) Quantif pour toutes les paires
   READS_PAIRS
-    .combine( KALLISTO_INDEX.out.idx )   //idx x all samples
-    .map { sid, cond, r1, r2, idx_file ->
-      tuple(sid, cond, r1, r2, idx_file)
-    }
+    .combine( KALLISTO_INDEX.out.idx )
+    .map { sid, cond, r1, r2, idx -> tuple(sid, cond, r1, r2, idx) }
     .set { READS_WITH_IDX }
 
   KALLISTO_QUANT( READS_WITH_IDX )

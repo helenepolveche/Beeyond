@@ -1,27 +1,27 @@
 process BEDTOOLS_GETFASTA {
-  
+
   tag "${bed.baseName}"
   publishDir "${params.outdir}", mode: 'copy'
-  
-  cpus   params.cpus
+
+  cpus params.cpus
   memory params.memory
-  time   params.time
-  container params.container_bedtools  
-  
+  time params.time
+  container params.container_bedtools
+
   input:
-  path fasta_ref     // Fichier FASTA  ref
-  path bed           // Fichier BED (ccordinates)
-  val  output_name   // Nom du fichier FASTA output
-  
+  path fasta_ref
+  path bed
+  val  output_name
+
   output:
-    path "${output_name}"
-  
+  path "${output_name}", emit: fasta  
+
   script:
-    """
-    bedtools getfasta \
-      -nameOnly \
-      -fi "${fasta_ref}" \
-      -bed "${bed}" \
-      -fo "${output_name}"
-    """
+  """
+  bedtools getfasta \
+    -nameOnly \
+    -fi "${fasta_ref}" \
+    -bed "${bed}" \
+    -fo "${output_name}"
+  """
 }

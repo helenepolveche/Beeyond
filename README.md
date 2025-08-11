@@ -444,6 +444,6 @@ nextflow run . -main-script ./readthroughBC.nf -profile docker -params-file para
 
 
 
-
-**Notes ** : Pour les nouvelles images créées -->  registre public (Docker Hub, Quay.io, GitHub Container Registry…). 
+ 
+** Notes ** : Pour les nouvelles images créées -->  registre public (Docker Hub, Quay.io, GitHub Container Registry…). 
 - ref2kallisto:1.0 
