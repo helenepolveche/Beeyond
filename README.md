@@ -318,3 +318,9 @@ b2/ alignement BTW? pseudobam kallisto ? essayer sans sous selection et avec sou
 c/ bi seg? 
 
 pseudoCounts.R
+
+2025-08-11 : 
+
+- module nf pour refToKallisto.R : ref_to_kallisto.nf 
+- Mise en place du Dockerfile, main.nf, nextflow.config et params_config.yaml 
+- 1ers tests de la briques
