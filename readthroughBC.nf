@@ -21,6 +21,9 @@ include { REF_TO_KALLISTO   } from './modules/local/ref_to_kallisto.nf'
 include { BEDTOOLS_GETFASTA } from './modules/local/bedtools_getfasta.nf'
 include { KALLISTO_INDEX    } from './modules/local/kallisto_index.nf'
 include { KALLISTO_QUANT    } from './modules/local/kallisto_quant.nf'
+include { SAMTOOLS_FAIDX    } from './modules/local/samtools_faidx.nf'
+include { SAMTOOLS_SAM2BAM_SORT_INDEX    } from './modules/local/samtools_sam2bam.nf'
+include { BAM_TO_BIGWIG    } from './modules/local/bam_to_bigwig.nf'
 
 // === Params (écrasés par -params-file) ===
 // ref_to_kallisto 
@@ -47,10 +50,6 @@ params.outdir             = params.outdir ?: 'results'
 params.cpus               = params.cpus ?: 4
 params.memory             = params.memory ?: '8 GB'
 params.time               = params.time ?: '12h'
-
-params.container_ref          = params.container_ref ?: 'ref2kallisto:1.0'
-params.container_bedtools = params.container_bedtools ?: 'quay.io/biocontainers/bedtools:2.31.1--hf5e1c6e_2'
-params.container_kallisto = params.container_kallisto ?: 'quay.io/biocontainers/kallisto:0.50.1--h6a68c12_0'
 
 // === Validations essentielles ===
 if( params.gtf == null || !file(params.gtf).exists() )
@@ -100,7 +99,9 @@ workflow {
     REF_TO_KALLISTO.out.genes_and_rt,
     params.fasta_output_name
   )
-
+  // 2bis) Index .fai du FASTA régions
+  SAMTOOLS_FAIDX( BEDTOOLS_GETFASTA.out.fasta )
+  
   // 3) FASTA régions -> index kallisto (emit: idx)
   KALLISTO_INDEX(
     BEDTOOLS_GETFASTA.out.fasta,
@@ -114,4 +115,38 @@ workflow {
     .set { READS_WITH_IDX }
 
   KALLISTO_QUANT( READS_WITH_IDX )
+  
+  // 4bis) Pour chaque sample, SAM -> BAM trié + BAI
+  KALLISTO_QUANT.out.pseudobam_sam
+    .combine( SAMTOOLS_FAIDX.out.fai )
+    .map { sam_file, fai ->
+        // sam_file.name =~ "<sample_id>.pseudobam.sam"
+        def sid = sam_file.baseName.replaceAll(/\.pseudobam$/, '')
+        tuple(sid, sam_file, fai)
+    }
+    .set { SAM_WITH_FAI }
+  
+  SAMTOOLS_SAM2BAM_SORT_INDEX( SAM_WITH_FAI )
+
+  // 5) BAM -> BigWig en utilisant les tailles de chrom générées par l’étape R
+  SAMTOOLS_SAM2BAM_SORT_INDEX.out.bam
+    .combine( REF_TO_KALLISTO.out.chrom_sizes )
+    .map { bam, chrom_sizes ->
+        def sid = bam.baseName   // "sample_id"
+        tuple(sid, bam, chrom_sizes)
+    }
+    .set { BAM_WITH_SIZES }
+
+  BAM_TO_BIGWIG( BAM_WITH_SIZES )
+  
+  
 }
+
+
+
+
+
+
+
+
+

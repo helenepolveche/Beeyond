@@ -387,7 +387,7 @@ Tableau Excel contenant les gènes et RT combinés avec, en plus, la taille (bp)
 
   
 - _genome.chrom.sizes_readthrough_20250811.csv_  
-Fichier TSV à deux colonnes (nom, taille) indiquant la longueur de chaque région gène/RT corrigée. 
+Fichier TSV à deux colonnes (nom, taille) indiquant la longueur de chaque région gène/RT corrigée. Necessaire pour la generation de graphes (pseudobam).
 
 - _LastExons_10000bases_readthrough_20250811.bed_   
 Coordonnées BED des derniers exons de chaque gène retenu, selon les filtres (nombre d’exons, taille minimale). 
@@ -425,7 +425,9 @@ Succeeded   : 2
 Fichier FASTA permettant de quantiffier les exons et RT+exons avec l'outil Kallisto
 
 
-## Step 3 : kallisto (index + quant ) (+ step1/2)
+## Step 3 : kallisto (index + quant ) (+ step1/2) 
+
+Automatisation de la génération des pseudobam -> SAM -> BAM -> BW, nécessaire à la génération d'images 
 
 ```
 nextflow run . -main-script ./readthroughBC.nf -profile docker -params-file params_config.yaml -with-report

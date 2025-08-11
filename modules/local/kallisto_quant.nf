@@ -13,6 +13,7 @@ process KALLISTO_QUANT {
 
   output:
   path "${sample_id}", emit: quant_dir
+  path "${sample_id}.pseudobam.sam", emit: pseudobam_sam
 
   script:
   """
@@ -21,6 +22,7 @@ process KALLISTO_QUANT {
     -i "${index_file}" \
     -t ${task.cpus} \
     -o "${sample_id}" \
-    "${r1}" "${r2}"
+    "${r1}" "${r2}" \
+    ${ params.pseudobam ? '--pseudobam > ' + sample_id + '.pseudobam.sam' : '' }
   """
 }

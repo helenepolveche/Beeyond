@@ -24,6 +24,7 @@ kallisto_index_dir: "results/kallisto_idx"         # Dossier où sera publié l'
 # ---- Étape 4 : KALLISTO_QUANT ----
 outdir_kallisto: "results/kallisto"                 # Dossier de sortie des quantifications
 fastq_glob: "data/fastq/*_{R1,R2}_cutadapt_match.fastq.gz" # Pattern pour trouver les FASTQ
+pseudobam: true       # on veut le pseudobam
 
 # ===============================
 #   CONFIG RESSOURCES

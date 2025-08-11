@@ -25,7 +25,7 @@ process REF_TO_KALLISTO {
     path "RT-Only_correctedStartGenes_*_${suffix}.bed"
     path "GenesAndRT_*_${suffix}.bed", emit: genes_and_rt
     path "GenesAndRT_infos_*_${suffix}.xlsx"
-    path "genome.chrom.sizes_${suffix}.csv"
+    path "genome.chrom.sizes_${suffix}.csv", emit: chrom_sizes
 
     script:
     """
