@@ -90,7 +90,7 @@ workflow {
 
   // 4) Quantif (toutes paires fastq) avec l'index produit
   READS_PAIRS
-    .combine( KALLISTO_INDEX.out.idx )   // cartésien: une seule idx pour tous les samples
+    .combine( KALLISTO_INDEX.out.idx )   //idx x all samples
     .map { sid, cond, r1, r2, idx_file ->
       tuple(sid, cond, r1, r2, idx_file)
     }
