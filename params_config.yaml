@@ -1,18 +1,41 @@
-# Etape 1 (ref_to_kallisto)
-gtf: "data/Homo_sapiens.GRCh37.87.gtf"
-outdir: "results"
-suffix: "readthrough_GRCh37.87_20250811"
-rt_kb: 10000
+# ===============================
+#   PARAMÈTRES GLOBAUX
+# ===============================
+
+# ---- Entrées principales ----
+gtf: "data/references/Homo_sapiens.GRCh37.87.gtf"                        # Fichier GTF d'annotation
+fasta_ref: "data/references/Homo_sapiens.GRCh37.dna.primary_assembly.fa" # Génome FASTA de référence
+
+# ---- Étape 1 : REF_TO_KALLISTO (script R) ----
+suffix: "readthrough_GRCh37.87_20250811b"                  # Suffixe ajouté aux noms de fichiers
+rt_kb: 10000                                              # Taille région readthrough en bases
 chr_list: "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,X,Y,MT"
-min_exons: 1
-min_last_exon_bp: 1
-threads: 4
+min_exons: 1                                    # Nombre minimum d'exons
+min_last_exon_bp: 1                             # Taille minimale du dernier exon
+threads: 4                                      # Threads utilisés dans l'étape R
+
+# ---- Étape 2 : BEDTOOLS_GETFASTA ----
+fasta_output_name: "Homo_sapiens.GRCh37.87.GenesAndRT.fasta"  # Nom du fichier FASTA généré
+
+# ---- Étape 3 : KALLISTO_INDEX ----
+index_name: "GRCh37_GenesAndRT_202508"          # Nom de l'index .idx à générer
+kallisto_index_dir: "results/kallisto_idx"         # Dossier où sera publié l'index
+
+# ---- Étape 4 : KALLISTO_QUANT ----
+outdir_kallisto: "results/kallisto"                 # Dossier de sortie des quantifications
+fastq_glob: "data/fastq/*_{R1,R2}_cutadapt_match.fastq.gz" # Pattern pour trouver les FASTQ
+
+# ===============================
+#   CONFIG RESSOURCES
+# ===============================
+outdir: "results"                               # Dossier général de sortie
 cpus: 4
 memory: "12 GB"
 time: "12h"
-container: "ref2kallisto:1.0" 
 
-# Etape 2 (bedtools getfasta)
-fasta_ref: "data/Homo_sapiens.GRCh37.dna.primary_assembly.fa"
-fasta_output_name: "Homo_sapiens.GRCh37.87.GenesAndRT.fasta"
+# ===============================
+#   CONTAINERS
+# ===============================
+container: "ref2kallisto:1.0"                   # Pour REF_TO_KALLISTO
 container_bedtools: "quay.io/biocontainers/bedtools:2.31.1--hf5e1c6e_2"
+container_kallisto: "quay.io/biocontainers/kallisto:0.50.1--h6a68c12_0"

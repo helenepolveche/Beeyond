@@ -325,12 +325,14 @@ pseudoCounts.R
 - Mise en place du Dockerfile, main.nf, nextflow.config et params_config.yaml 
 - 1ers tests de la briques 
 
-// nextflow info
-//  Version: 25.04.6 build 5954
-//  Created: 01-07-2025 11:27 UTC (13:27 CEST)
-//  System: Linux 6.14.0-27-generic
-//  Runtime: Groovy 4.0.26 on OpenJDK 64-Bit Server VM 21.0.8+9-Ubuntu-0ubuntu124.04.1
-//  Encoding: UTF-8 (UTF-8)
+```
+nextflow info
+Version: 25.04.6 build 5954
+Created: 01-07-2025 11:27 UTC (13:27 CEST)
+System: Linux 6.14.0-27-generic
+Runtime: Groovy 4.0.26 on OpenJDK 64-Bit Server VM 21.0.8+9-Ubuntu-0ubuntu124.04.1
+Encoding: UTF-8 (UTF-8)
+``` 
 
 ## Step 0 : construction des images 
 
@@ -416,6 +418,30 @@ CPU hours   : 0.3
 Succeeded   : 2
 
 ```
+
+**Ouptut :** 
+
+- _Homo_sapiens.GRCh37.87.GenesAndRT.fasta_  
+Fichier FASTA permettant de quantiffier les exons et RT+exons avec l'outil Kallisto
+
+
+## Step 3 : kallisto (index + quant ) (+ step1/2)
+
+```
+nextflow run . -main-script ./readthroughBC.nf -profile docker -params-file params_config.yaml -with-report
+``` 
+
+``` 
+ 
+```
+
+
+
+
+
+
+
+
 
 
 
