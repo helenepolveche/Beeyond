@@ -323,4 +323,53 @@ pseudoCounts.R
 
 - module nf pour refToKallisto.R : ref_to_kallisto.nf 
 - Mise en place du Dockerfile, main.nf, nextflow.config et params_config.yaml 
-- 1ers tests de la briques
+- 1ers tests de la briques 
+
+// nextflow info
+//  Version: 25.04.6 build 5954
+//  Created: 01-07-2025 11:27 UTC (13:27 CEST)
+//  System: Linux 6.14.0-27-generic
+//  Runtime: Groovy 4.0.26 on OpenJDK 64-Bit Server VM 21.0.8+9-Ubuntu-0ubuntu124.04.1
+//  Encoding: UTF-8 (UTF-8)
+
+## Step 1 : ref_to_kallisto.nf 
+
+```
+nextflow run . -profile docker -params-file params_config.yaml -with-report -with-trace -resume
+```
+
+```
+ N E X T F L O W   ~  version 25.04.6
+
+Launching `./main.nf` [infallible_salas] DSL2 - revision: 8ffc68d07a
+
+executor >  local (1)
+[f4/2c28e3] process > REF_TO_KALLISTO (Homo_sapiens.GRCh37.75) [100%] 1 of 1 ✔
+Completed at: 11-Aug-2025 10:39:28
+Duration    : 4m 25s
+CPU hours   : 0.4
+Succeeded   : 1
+```
+
+*Ouptut : * 
+- **Genes_10000bases_readthrough_20250811.bed** 
+Coordonnées BED des gènes retenus (biotypes filtrés) après sélection, sans extensions de readthrough. 
+
+- **GenesAndRT_10000bases_readthrough_20250811.bed **
+Coordonnées combinées des gènes et de leurs régions de readthrough (RT) ajustées après corrections de chevauchement et de sens de brin. 
+
+- **GenesAndRT_infos_10000bases_readthrough_20250811.xlsx **
+Tableau Excel contenant les gènes et RT combinés avec, en plus, la taille (bp) de chaque région. 
+
+- **genome.chrom.sizes_readthrough_20250811.csv **
+Fichier TSV à deux colonnes (nom, taille) indiquant la longueur de chaque région gène/RT corrigée. 
+
+- **LastExons_10000bases_readthrough_20250811.bed **
+Coordonnées BED des derniers exons de chaque gène retenu, selon les filtres (nombre d’exons, taille minimale). 
+
+- **RT_10000bases_readthrough_20250811.bed **
+Coordonnées BED des régions de readthrough brutes, définies comme les n bases après le dernier exon de chaque gène. 
+
+- **RT-Only_correctedStartGenes_10000bases_readthrough_20250811.bed **
+Coordonnées BED des RT seules, après corrections pour éviter chevauchements avec gènes suivants et ajustement de la position de départ selon le brin. 
+
