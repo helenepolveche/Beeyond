@@ -332,6 +332,17 @@ pseudoCounts.R
 //  Runtime: Groovy 4.0.26 on OpenJDK 64-Bit Server VM 21.0.8+9-Ubuntu-0ubuntu124.04.1
 //  Encoding: UTF-8 (UTF-8)
 
+## Step 0 : construction des images 
+
+```
+# ref_to_kallisto container 
+
+docker build -t ref2kallisto:1.0 -f docker/ref2kallisto.Dockerfile .
+docker run --rm ref2kallisto:1.0 R -q -e 'sessionInfo()'
+
+```
+
+
 ## Step 1 : ref_to_kallisto.nf 
 
 ```
@@ -351,15 +362,16 @@ CPU hours   : 0.4
 Succeeded   : 1
 ```
 
-_Ouptut :_
+**Ouptut :**
 
-- **Genes_10000bases_readthrough_20250811.bed** 
-Coordonnées BED des gènes retenus (biotypes filtrés) après sélection, sans extensions de readthrough. 
+- _Genes_10000bases_readthrough_20250811.bed_  
+Coordonnées BED des gènes retenus (biotypes filtrés : "_protein_coding_", "_pseudogene_", "_lincRNA_", "_lncRNA_", processed_transcript")  
+après sélection, sans extensions de readthrough. 
 
-- **GenesAndRT_10000bases_readthrough_20250811.bed** 
+- _GenesAndRT_10000bases_readthrough_20250811.bed_  
 Coordonnées combinées des gènes et de leurs régions de readthrough (RT) ajustées après corrections de chevauchement et de sens de brin. 
 
-- **GenesAndRT_infos_10000bases_readthrough_20250811.xlsx** 
+- _GenesAndRT_infos_10000bases_readthrough_20250811.xlsx_  
 Tableau Excel contenant les gènes et RT combinés avec, en plus, la taille (bp) de chaque région. 
 
 
@@ -371,15 +383,41 @@ Tableau Excel contenant les gènes et RT combinés avec, en plus, la taille (bp)
 | 1 | 30975 | 41109 | MIR1302-10_ENSG00000243485_RT | 0 | + | 10134 | 
 | 1 | 54829 | 62947 | OR4G4P_ENSG00000268020_RT | 0 | + | 8118 | 
 
-- **genome.chrom.sizes_readthrough_20250811.csv** 
+  
+- _genome.chrom.sizes_readthrough_20250811.csv_  
 Fichier TSV à deux colonnes (nom, taille) indiquant la longueur de chaque région gène/RT corrigée. 
 
-- **LastExons_10000bases_readthrough_20250811.bed** 
+- _LastExons_10000bases_readthrough_20250811.bed_   
 Coordonnées BED des derniers exons de chaque gène retenu, selon les filtres (nombre d’exons, taille minimale). 
 
-- **RT_10000bases_readthrough_20250811.bed** 
+- _RT_10000bases_readthrough_20250811.bed_   
 Coordonnées BED des régions de readthrough brutes, définies comme les n bases après le dernier exon de chaque gène. 
 
-- **RT-Only_correctedStartGenes_10000bases_readthrough_20250811.bed** 
+- _RT-Only_correctedStartGenes_10000bases_readthrough_20250811.bed_   
 Coordonnées BED des RT seules, après corrections pour éviter chevauchements avec gènes suivants et ajustement de la position de départ selon le brin. 
 
+## Step 2 : bedtools_getfasta.nf ( +step1)
+
+```
+nextflow run . -main-script ./readthroughBC.nf -profile docker -params-file params_config.yaml -with-report
+```
+
+```
+ N E X T F L O W   ~  version 25.04.6
+
+Launching `./readthroughBC.nf` [mad_boyd] DSL2 - revision: 2bb9dc757f
+
+executor >  local (2)
+[b6/3e35a8] process > REF_TO_KALLISTO (Homo_sapiens.GRCh37.87)                                 [100%] 1 of 1 ✔
+[86/64de0a] process > BEDTOOLS_GETFASTA (GenesAndRT_10000bases_readthrough_GRCh37.87_20250811) [100%] 1 of 1 ✔
+Completed at: 11-Aug-2025 11:22:08
+Duration    : 4m 14s
+CPU hours   : 0.3
+Succeeded   : 2
+
+```
+
+
+
+**Notes ** : Pour les nouvelles images créées -->  registre public (Docker Hub, Quay.io, GitHub Container Registry…). 
+- ref2kallisto:1.0 
