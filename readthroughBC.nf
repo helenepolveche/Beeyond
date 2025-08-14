@@ -48,7 +48,7 @@ params.fastq_glob         = params.fastq_glob ?: 'data/fastq/*_{R1,R2}_cutadapt_
 // ressources & containers (publishDir se basent sur params.outdir / outdir_kallisto / kallisto_index_dir)
 params.outdir             = params.outdir ?: 'results'
 params.cpus               = params.cpus ?: 4
-params.memory             = params.memory ?: '8 GB'
+params.memory             = params.memory ?: '12 GB'
 params.time               = params.time ?: '12h'
 
 // === Validations essentielles ===
@@ -112,31 +112,17 @@ workflow {
   READS_PAIRS
     .combine( KALLISTO_INDEX.out.idx )
     .map { sid, cond, r1, r2, idx -> tuple(sid, cond, r1, r2, idx) }
-    .set { READS_WITH_IDX }
-
-  KALLISTO_QUANT( READS_WITH_IDX )
+    .set { READS_WITH_IDX_AND_FAI }
   
-  // 4bis) Pour chaque sample, SAM -> BAM trié + BAI
-  KALLISTO_QUANT.out.pseudobam_sam
-    .combine( SAMTOOLS_FAIDX.out.fai )
-    .map { sam_file, fai ->
-        // sam_file.name =~ "<sample_id>.pseudobam.sam"
-        def sid = sam_file.baseName.replaceAll(/\.pseudobam$/, '')
-        tuple(sid, sam_file, fai)
-    }
-    .set { SAM_WITH_FAI }
-  
-  SAMTOOLS_SAM2BAM_SORT_INDEX( SAM_WITH_FAI )
+  KALLISTO_QUANT( READS_WITH_IDX_AND_FAI )
 
-  // 5) BAM -> BigWig en utilisant les tailles de chrom générées par l’étape R
-  SAMTOOLS_SAM2BAM_SORT_INDEX.out.bam
+
+  // 5) BAM -> BigWig
+  KALLISTO_QUANT.out.bam
     .combine( REF_TO_KALLISTO.out.chrom_sizes )
-    .map { bam, chrom_sizes ->
-        def sid = bam.baseName   // "sample_id"
-        tuple(sid, bam, chrom_sizes)
-    }
+    .map { bam, chrom_sizes -> tuple(bam.baseName, bam, chrom_sizes) }
     .set { BAM_WITH_SIZES }
-
+  
   BAM_TO_BIGWIG( BAM_WITH_SIZES )
   
   

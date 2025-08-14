@@ -337,11 +337,16 @@ Encoding: UTF-8 (UTF-8)
 ## Step 0 : construction des images 
 
 ```
-# ref_to_kallisto container 
+# ref_to_kallisto container
 
 docker build -t ref2kallisto:1.0 -f docker/ref2kallisto.Dockerfile .
 docker run --rm ref2kallisto:1.0 R -q -e 'sessionInfo()'
 
+# kallisto 0.48 + samtools  
+
+docker build -f kallistoQuant_0-48_samtools.Dockerfile -t kallisto-samtools:0.48.0 .
+docker run --rm -it kallisto-samtools:0.48.0 kallisto version
+docker run --rm -it kallisto-samtools:0.48.0 samtools --version
 ```
 
 
@@ -430,7 +435,7 @@ Fichier FASTA permettant de quantiffier les exons et RT+exons avec l'outil Kalli
 Automatisation de la génération des pseudobam -> SAM -> BAM -> BW, nécessaire à la génération d'images 
 
 ```
-nextflow run . -main-script ./readthroughBC.nf -profile docker -params-file params_config.yaml -with-report
+nextflow run . -main-script ./readthroughBC.nf -profile docker -params-file params_config.yaml -with-report -resume
 ``` 
 
 ``` 

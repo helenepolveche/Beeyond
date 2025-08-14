@@ -20,6 +20,7 @@ fasta_output_name: "Homo_sapiens.GRCh37.87.GenesAndRT.fasta"  # Nom du fichier F
 # ---- Étape 3 : KALLISTO_INDEX ----
 index_name: "GRCh37_GenesAndRT_202508"          # Nom de l'index .idx à générer
 kallisto_index_dir: "results/kallisto_idx"         # Dossier où sera publié l'index
+kmer: 21 
 
 # ---- Étape 4 : KALLISTO_QUANT ----
 outdir_kallisto: "results/kallisto"                 # Dossier de sortie des quantifications
@@ -30,7 +31,7 @@ pseudobam: true       # on veut le pseudobam
 #   CONFIG RESSOURCES
 # ===============================
 outdir: "results"                               # Dossier général de sortie
-cpus: 4
-memory: "12 GB"
+cpus: 6
+memory: "28 GB"
 time: "12h"
 

@@ -17,6 +17,6 @@ process KALLISTO_INDEX {
 
   script:
   """
-  kallisto index -i "${index_name}.idx" "${fasta}"
+  kallisto index -k ${params.kmer ?: 31} -i "${index_name}.idx" "${fasta}"
   """
 }
