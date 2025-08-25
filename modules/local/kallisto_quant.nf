@@ -1,4 +1,4 @@
-process KALLISTO_QUANT {
+process KALLISTO_QUANT_PSEUDOBAM {
 
   tag "${sample_id}"
   publishDir "${params.outdir_kallisto}", mode: 'copy'
@@ -9,12 +9,11 @@ process KALLISTO_QUANT {
   container params.container_kallisto_samtools
 
   input:
-  tuple val(sample_id), val(condition), path(r1), path(r2), path(index_file), path(fai)
+  tuple val(sample_id), val(condition), path(r1), path(r2), path(index_file)
 
   output:
-  path "${sample_id}.bam", emit: bam
-  path "${sample_id}.bam.bai", emit: bai
-  path "${sample_id}", emit: quant_dir   
+  path "${sample_id}/pseudoalignments.bam", emit: bam_raw
+  path "${sample_id}",                    emit: quant_dir
 
   script:
   """
@@ -25,10 +24,9 @@ process KALLISTO_QUANT {
     -i "${index_file}" \
     -t ${task.cpus} \
     -o "${sample_id}" \
-    "${r1}" "${r2}" \
-    --pseudobam \
-  | samtools sort -@ ${task.cpus} -o "${sample_id}.bam" -
+    "${r1}" "${r2}" --pseudobam
 
-  samtools index "${sample_id}.bam"
+  test -s "${sample_id}/pseudoalignments.bam"
+  
   """
 }

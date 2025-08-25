@@ -20,9 +20,9 @@ Creation date: 04/01/2024 by Xavier Grand
 include { REF_TO_KALLISTO   } from './modules/local/ref_to_kallisto.nf'
 include { BEDTOOLS_GETFASTA } from './modules/local/bedtools_getfasta.nf'
 include { KALLISTO_INDEX    } from './modules/local/kallisto_index.nf'
-include { KALLISTO_QUANT    } from './modules/local/kallisto_quant.nf'
-include { SAMTOOLS_FAIDX    } from './modules/local/samtools_faidx.nf'
-include { SAMTOOLS_SAM2BAM_SORT_INDEX    } from './modules/local/samtools_sam2bam.nf'
+include { KALLISTO_QUANT_PSEUDOBAM } from './modules/local/kallisto_quant.nf'
+include { SAMTOOLS_SORT_INDEX      } from './modules/local/samtools_sort_index.nf'
+include { SAMTOOLS_FAIDX      } from './modules/local/samtools_faidx.nf'
 include { BAM_TO_BIGWIG    } from './modules/local/bam_to_bigwig.nf'
 
 // === Params (écrasés par -params-file) ===
@@ -112,13 +112,18 @@ workflow {
   READS_PAIRS
     .combine( KALLISTO_INDEX.out.idx )
     .map { sid, cond, r1, r2, idx -> tuple(sid, cond, r1, r2, idx) }
-    .set { READS_WITH_IDX_AND_FAI }
-  
-  KALLISTO_QUANT( READS_WITH_IDX_AND_FAI )
+    .set { READS_WITH_IDX }
 
+  KALLISTO_QUANT_PSEUDOBAM( READS_WITH_IDX )
+
+  KALLISTO_QUANT_PSEUDOBAM.out.bam_raw
+    .map { bam_raw -> tuple(bam_raw.parent.baseName as String, bam_raw) }
+    .set { RAW_BAMS }
+
+  SAMTOOLS_SORT_INDEX( RAW_BAMS )
 
   // 5) BAM -> BigWig
-  KALLISTO_QUANT.out.bam
+  SAMTOOLS_SORT_INDEX.out.bam
     .combine( REF_TO_KALLISTO.out.chrom_sizes )
     .map { bam, chrom_sizes -> tuple(bam.baseName, bam, chrom_sizes) }
     .set { BAM_WITH_SIZES }

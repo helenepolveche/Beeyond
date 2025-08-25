@@ -5,7 +5,7 @@ process SAMTOOLS_FAIDX {
   cpus 1
   memory params.memory
   time params.time
-  container params.container_samtools
+  container params.container_kallisto_samtools
 
   input:
     path fasta

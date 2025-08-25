@@ -432,7 +432,7 @@ Fichier FASTA permettant de quantiffier les exons et RT+exons avec l'outil Kalli
 
 ## Step 3 : kallisto (index + quant ) (+ step1/2) 
 
-Automatisation de la génération des pseudobam -> SAM -> BAM -> BW, nécessaire à la génération d'images 
+Automatisation de la génération des pseudobam -> BAM sorted/ index -> BW, nécessaires à la génération d'images 
 
 ```
 nextflow run . -main-script ./readthroughBC.nf -profile docker -params-file params_config.yaml -with-report -resume

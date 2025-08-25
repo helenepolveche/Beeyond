@@ -6,7 +6,7 @@ process KALLISTO_INDEX {
   cpus params.cpus
   memory params.memory
   time params.time
-  container params.container_kallisto
+  container params.container_kallisto_samtools
 
   input:
   path fasta            // FASTA émis par BEDTOOLS_GETFASTA
