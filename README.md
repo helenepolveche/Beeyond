@@ -430,7 +430,7 @@ Succeeded   : 2
 Fichier FASTA permettant de quantiffier les exons et RT+exons avec l'outil Kallisto
 
 
-## Step 3 : kallisto (index + quant ) (+ step1/2) 
+## Step 3 : kallisto (index + quant + sort) (+ steps1/2) 
 
 Automatisation de la génération des pseudobam -> BAM sorted/ index -> BW, nécessaires à la génération d'images 
 
@@ -439,12 +439,22 @@ nextflow run . -main-script ./readthroughBC.nf -profile docker -params-file para
 ``` 
 
 ``` 
- 
+ [31/6a9bf7] REF_TO_KALLISTO (Homo_sapiens.GRCh37.87)                                  [100%] 1 of 1, cached: 1 ✔
+[55/0d7b94] BEDTOOLS_GETFASTA (GenesAndRT_10000bases_readthrough_GRCh37.87_20250811b) [100%] 1 of 1, cached: 1 ✔
+[c6/3a2400] SAMTOOLS_FAIDX (Homo_sapiens.GRCh37.87.GenesAndRT)                        [100%] 1 of 1, cached: 1 ✔
+[37/dff244] KALLISTO_INDEX (Homo_sapiens.GRCh37.87.GenesAndRT)                        [100%] 1 of 1, cached: 1 ✔
+[41/9516dd] KALLISTO_QUANT_PSEUDOBAM (5Y_siDDX5-17_B1)                                [100%] 6 of 6, cached: 6 ✔
+[cc/ce0c92] SAMTOOLS_SORT_INDEX (5Y_siDDX5-17_B3)                                     [100%] 6 of 6 ✔
+[6c/12742e] BAM_TO_BIGWIG (5Y_siGL2_B2)                                               [  0%] 0 of 6
+
 ```
 
+# Step 4 : Bam to Bigwig (+ steps1/2/3 )
 
-
-
+Automatisation de la génération de bigwig, nécéssaires par la suite pour la visualisation des RT
+```
+nextflow run . -main-script ./readthroughBC.nf -profile docker -params-file params_config.yaml -with-report -resume
+``` 
 
 
 

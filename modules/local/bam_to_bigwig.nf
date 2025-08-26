@@ -17,9 +17,9 @@ process BAM_TO_BIGWIG {
   """
   set -euo pipefail
   mkdir -p "${sample_id}"
-  # bedGraph non compressé, trié
-  bedtools genomecov -bg -ibam "${bam}" -g "${chrom_sizes}" \
-    | sort -k1,1 -k2,2n > "${sample_id}.bedGraph"
-  bedGraphToBigWig "${sample_id}.bedGraph" "${chrom_sizes}" "${sample_id}/output.bw"
+  
+  bedtools genomecov -bg -ibam "${bam}" -g "${chrom_sizes}" | sort -k1,1 -k2,2n > "${sample_id}/${sample_id}.bedGraph"
+  bedGraphToBigWig "${sample_id}/${sample_id}.bedGraph" "${chrom_sizes}" "${sample_id}/${sample_id}.bw"
+  
   """
 }
