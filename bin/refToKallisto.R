@@ -250,7 +250,7 @@ gtfConvert <- function(file, out , suf, RT, chr, nbr_exons, size_mini_lastexon){
              file = paste0(out, "GenesAndRT_infos_", RT ,"bases_", suf ,".xlsx"))
   write.table(gtf10kb.r.val2.df.size[,c("symbol", "size")], 
               file = paste0(out, "genome.chrom.sizes_", suf ,".csv"),
-              sep = "\t", col.names = FALSE)
+              sep = "\t", col.names = FALSE, row.names = FALSE, quote = FALSE)
   
   # # Mesurer le temps de fin
   # end_time <- Sys.time()

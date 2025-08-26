@@ -339,7 +339,7 @@ Encoding: UTF-8 (UTF-8)
 ```
 # ref_to_kallisto container
 
-docker build -t ref2kallisto:1.0 -f docker/ref2kallisto.Dockerfile .
+docker build -t ref2kallisto:1.0 -f docker/ref_to_kallisto.Dockerfile .
 docker run --rm ref2kallisto:1.0 R -q -e 'sessionInfo()'
 
 # kallisto 0.48 + samtools  
@@ -347,6 +347,13 @@ docker run --rm ref2kallisto:1.0 R -q -e 'sessionInfo()'
 docker build -f kallistoQuant_0-48_samtools.Dockerfile -t kallisto-samtools:0.48.0 .
 docker run --rm -it kallisto-samtools:0.48.0 kallisto version
 docker run --rm -it kallisto-samtools:0.48.0 samtools --version
+
+# bedtools / bedgraph 
+
+docker build -f ./docker/bedtools_bedGraph.Dockerfile -t mylab/bedtools-ucsc:2.31.1 .
+docker run --rm mylab/bedtools-ucsc:2.31.1 bedtools --version
+docker run --rm mylab/bedtools-ucsc:2.31.1 bedGraphToBigWig 2>&1 | head
+
 ```
 
 
@@ -394,6 +401,13 @@ Tableau Excel contenant les gènes et RT combinés avec, en plus, la taille (bp)
 - _genome.chrom.sizes_readthrough_20250811.csv_  
 Fichier TSV à deux colonnes (nom, taille) indiquant la longueur de chaque région gène/RT corrigée. Necessaire pour la generation de graphes (pseudobam).
 
+| WASH7P_ENSG00000227232_RT	| 10467 |
+| DDX11L1_ENSG00000223972_RT | 10749 |
+| FAM138A_ENSG00000237613_RT | 5368 |
+| MIR1302-10_ENSG00000243485_RT | 10134 |
+| OR4G4P_ENSG00000268020_RT | 8118 |
+
+
 - _LastExons_10000bases_readthrough_20250811.bed_   
 Coordonnées BED des derniers exons de chaque gène retenu, selon les filtres (nombre d’exons, taille minimale). 
 
@@ -439,7 +453,7 @@ nextflow run . -main-script ./readthroughBC.nf -profile docker -params-file para
 ``` 
 
 ``` 
- [31/6a9bf7] REF_TO_KALLISTO (Homo_sapiens.GRCh37.87)                                  [100%] 1 of 1, cached: 1 ✔
+[31/6a9bf7] REF_TO_KALLISTO (Homo_sapiens.GRCh37.87)                                  [100%] 1 of 1, cached: 1 ✔
 [55/0d7b94] BEDTOOLS_GETFASTA (GenesAndRT_10000bases_readthrough_GRCh37.87_20250811b) [100%] 1 of 1, cached: 1 ✔
 [c6/3a2400] SAMTOOLS_FAIDX (Homo_sapiens.GRCh37.87.GenesAndRT)                        [100%] 1 of 1, cached: 1 ✔
 [37/dff244] KALLISTO_INDEX (Homo_sapiens.GRCh37.87.GenesAndRT)                        [100%] 1 of 1, cached: 1 ✔
@@ -464,3 +478,7 @@ nextflow run . -main-script ./readthroughBC.nf -profile docker -params-file para
  
 ** Notes ** : Pour les nouvelles images créées -->  registre public (Docker Hub, Quay.io, GitHub Container Registry…). 
 - ref2kallisto:1.0 
+- mylab/bedtools-ucsc:2.31.1 
+- kallisto-samtools:0.48.0 
+
+
