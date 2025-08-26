@@ -11,15 +11,17 @@ process BAM_TO_BIGWIG {
   tuple val(sample_id), path(bam), path(chrom_sizes)  // TSV 2 colonnes: name \t size
   
   output:
-    path "${sample_id}/output.bw", emit: bigwig
+  path "${sample_id}/${sample_id}.bw", emit: bigwig
   
   script:
   """
   set -euo pipefail
   mkdir -p "${sample_id}"
   
-  bedtools genomecov -bg -ibam "${bam}" -g "${chrom_sizes}" | sort -k1,1 -k2,2n > "${sample_id}/${sample_id}.bedGraph"
+  bedtools genomecov -bg -ibam "${bam}" | sort -k1,1 -k2,2n > "${sample_id}/${sample_id}.bedGraph"
   bedGraphToBigWig "${sample_id}/${sample_id}.bedGraph" "${chrom_sizes}" "${sample_id}/${sample_id}.bw"
+  
+  rm "${sample_id}/${sample_id}.bedGraph"
   
   """
 }

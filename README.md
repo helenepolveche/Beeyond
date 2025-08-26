@@ -471,8 +471,46 @@ nextflow run . -main-script ./readthroughBC.nf -profile docker -params-file para
 ``` 
 
 
+Tests sur le contener : 
+```
+docker run --rm -it \
+  -v "$PWD":/work -w /work \
+  mylab/bedtools-ucsc:2.31.1 \
+  bash
+``` 
 
+```
+nextflow run . -main-script ./readthroughBC.nf -profile docker -params-file params_config.yaml -with-report -resume
 
+ N E X T F L O W   ~  version 25.04.6
+
+Launching `./readthroughBC.nf` [zen_leakey] DSL2 - revision: 05f0bbde7f
+
+WARN: Access to undefined parameter `container` -- Initialise it to a default value eg. `params.container = some_value`
+executor >  local (6)
+[08/7d8bb9] REF_TO_KALLISTO (Homo_sapiens.GRCh37.87)                                  [100%] 1 of 1, cached: 1 ✔
+[ac/43b6e2] BEDTOOLS_GETFASTA (GenesAndRT_10000bases_readthrough_GRCh37.87_20250811b) [100%] 1 of 1, cached: 1 ✔
+[db/12425b] SAMTOOLS_FAIDX (Homo_sapiens.GRCh37.87.GenesAndRT)                        [100%] 1 of 1, cached: 1 ✔
+[d1/f85767] KALLISTO_INDEX (Homo_sapiens.GRCh37.87.GenesAndRT)                        [100%] 1 of 1, cached: 1 ✔
+[45/129e0a] KALLISTO_QUANT_PSEUDOBAM (5Y_siDDX5-17_B3)                                [100%] 6 of 6, cached: 6 ✔
+[aa/a7cf1b] SAMTOOLS_SORT_INDEX (5Y_siDDX5-17_B1)                                     [100%] 6 of 6, cached: 6 ✔
+[e2/3b8cb2] BAM_TO_BIGWIG (5Y_siGL2_B3)                                               [100%] 6 of 6 ✔
+
+Completed at: 26-Aug-2025 11:35:43
+Duration    : 23m 24s
+CPU hours   : 6.1 (93,6% cached)
+Succeeded   : 6
+Cached      : 16
+ 
+```
+
+# Step 5 : Bam to Bigwig (+ steps1/2/3/4 )
+
+Formattage table de comptage et Detection des Readthrough par DESeq2 
+
+```
+nextflow run . -main-script ./readthroughBC.nf -profile docker -params-file params_config.yaml -with-report -resume
+``` 
 
 
  
