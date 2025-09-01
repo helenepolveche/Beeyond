@@ -6,7 +6,7 @@ process REF_TO_KALLISTO {
     cpus   params.cpus
     memory params.memory
     time   params.time
-    container params.container
+    container params.container_ref
 
     input:
     path gtf
