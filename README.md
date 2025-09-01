@@ -337,11 +337,6 @@ Encoding: UTF-8 (UTF-8)
 ## Step 0 : construction des images 
 
 ```
-# ref_to_kallisto container
-
-docker build -t ref2kallisto:1.0 -f docker/ref_to_kallisto.Dockerfile .
-docker run --rm ref2kallisto:1.0 R -q -e 'sessionInfo()'
-
 # kallisto 0.48 + samtools  
 
 docker build -f kallistoQuant_0-48_samtools.Dockerfile -t kallisto-samtools:0.48.0 .
@@ -353,6 +348,10 @@ docker run --rm -it kallisto-samtools:0.48.0 samtools --version
 docker build -f ./docker/bedtools_bedGraph.Dockerfile -t mylab/bedtools-ucsc:2.31.1 .
 docker run --rm mylab/bedtools-ucsc:2.31.1 bedtools --version
 docker run --rm mylab/bedtools-ucsc:2.31.1 bedGraphToBigWig 2>&1 | head
+
+# R processes ( ref_to_kallisto & DEG ) 
+docker build -f docker/r_processes.Dockerfile -t r_processes:1.0 .
+docker run --rm  r_processes:1.0 R -q -e 'sessionInfo()'
 
 ```
 
@@ -510,6 +509,21 @@ Formattage table de comptage et Detection des Readthrough par DESeq2
 
 ```
 nextflow run . -main-script ./readthroughBC.nf -profile docker -params-file params_config.yaml -with-report -resume
+
+ N E X T F L O W   ~  version 25.04.6
+
+Launching `./readthroughBC.nf` [boring_fermi] DSL2 - revision: 4a85519ef0
+
+executor >  local (3)
+[bb/c953d0] process > REF_TO_KALLISTO (Homo_sapiens.GRCh37.87)                                 [100%] 1 of 1, cached: 1 ✔
+[b4/a60e9a] process > BEDTOOLS_GETFASTA (GenesAndRT_10000bases_readthrough_GRCh37.87_20250901) [100%] 1 of 1 ✔
+[69/8b0615] process > SAMTOOLS_FAIDX (Homo_sapiens.GRCh37.87.GenesAndRT)                       [100%] 1 of 1 ✔
+[9a/1b20e6] process > KALLISTO_INDEX (Homo_sapiens.GRCh37.87.GenesAndRT)                       [  0%] 0 of 1
+[-        ] process > KALLISTO_QUANT_PSEUDOBAM                                                 -
+[-        ] process > SAMTOOLS_SORT_INDEX                                                      -
+[-        ] process > BAM_TO_BIGWIG                                                            -
+[-        ] process > DEG_RT                                                                   -
+
 ``` 
 
 

@@ -24,6 +24,7 @@ include { KALLISTO_QUANT_PSEUDOBAM } from './modules/local/kallisto_quant.nf'
 include { SAMTOOLS_SORT_INDEX      } from './modules/local/samtools_sort_index.nf'
 include { SAMTOOLS_FAIDX      } from './modules/local/samtools_faidx.nf'
 include { BAM_TO_BIGWIG    } from './modules/local/bam_to_bigwig.nf'
+include { DEG_RT } from './modules/local/DEG_RT.nf'
 
 // === Params (écrasés par -params-file) ===
 // ref_to_kallisto 
@@ -57,6 +58,9 @@ if( params.gtf == null || !file(params.gtf).exists() )
 def RSCRIPT_FILE = file("${projectDir}/bin/refToKallisto.R")
 if( !RSCRIPT_FILE.exists() )
   error "R script not found at ${RSCRIPT_FILE}"
+def DEG_RSCRIPT = file("${projectDir}/bin/DEG_RT.R")
+if( !DEG_RSCRIPT.exists() )
+  error "R script not found at ${DEG_RSCRIPT}"
 if( params.fasta_ref == null || !file(params.fasta_ref).exists() )
   error "Reference FASTA not found: ${params.fasta_ref}"
 
@@ -77,6 +81,10 @@ Channel
   }
   //.view { "READS_PAIRS => ${it}" }             // debug: montre bien les .fastq.gz
   .set { READS_PAIRS }
+
+  // Tous les dossiers d’échantillons générés par Kallisto
+  ALL_KALLISTO_DIRS = Channel
+  .fromPath("${params.outdir_kallisto}/*", type: 'dir')
 
 // ==================== Workflow ====================
 workflow {
@@ -130,11 +138,41 @@ workflow {
   
   BAM_TO_BIGWIG( BAM_WITH_SIZES )
   
+  // Liste des dossiers kallisto pour les deux conditions DEG
+  ALL_KALLISTO_DIRS
+    .filter { it.name.startsWith(params.deg_cond1_prefix as String) }
+    .collect()
+    .map { dirs -> tuple(params.deg_cond1_name, dirs, params.deg_lfch as int, params.deg_threads as int, DEG_RSCRIPT) }
+    .set { DEG_IN1 }
+
+  ALL_KALLISTO_DIRS
+    .filter { it.name.startsWith(params.deg_cond2_prefix as String) }
+    .collect()
+    .map { dirs -> tuple(params.deg_cond2_name, dirs, params.deg_lfch as int, params.deg_threads as int, DEG_RSCRIPT) }
+    .set { DEG_IN2 }
+
+  // Fusion = 1 seul canal
+  DEG_IN1
+    .mix(DEG_IN2)
+    .set { DEG_IN }
+
+  // attend que KALLISTO_QUANT_PSEUDOBAM ait fini
+  KALLISTO_QUANT_PSEUDOBAM.out.bam_raw
+    .collect()
+    .set { KALLISTO_DONE }
+
+  DEG_IN
+    .combine(KALLISTO_DONE)
+    .map { deg_tuple, _ -> deg_tuple }
+    .set { DEG_IN_SYNC }
+
+  // Lancement différé de DEG_RT
+  DEG_RT( DEG_IN_SYNC )
   
 }
 
 
-
+// une visualisation type Gantt ou DAG pour ton pipeline Nextflow
 
 
 
