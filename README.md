@@ -508,21 +508,22 @@ Cached      : 16
 Formattage table de comptage et Detection des Readthrough par DESeq2 
 
 ```
-nextflow run . -main-script ./readthroughBC.nf -profile docker -params-file params_config.yaml -with-report -resume
+nextflow run . -main-script ./readthroughBC.nf -profile docker -params-file params_config.yaml -with-report -resume -with-timeline -with-dag dag.html
 
  N E X T F L O W   ~  version 25.04.6
 
-Launching `./readthroughBC.nf` [boring_fermi] DSL2 - revision: 4a85519ef0
+Launching `./readthroughBC.nf` [trusting_spence] DSL2 - revision: ba02a921af
 
-executor >  local (3)
 [bb/c953d0] process > REF_TO_KALLISTO (Homo_sapiens.GRCh37.87)                                 [100%] 1 of 1, cached: 1 ✔
-[b4/a60e9a] process > BEDTOOLS_GETFASTA (GenesAndRT_10000bases_readthrough_GRCh37.87_20250901) [100%] 1 of 1 ✔
-[69/8b0615] process > SAMTOOLS_FAIDX (Homo_sapiens.GRCh37.87.GenesAndRT)                       [100%] 1 of 1 ✔
-[9a/1b20e6] process > KALLISTO_INDEX (Homo_sapiens.GRCh37.87.GenesAndRT)                       [  0%] 0 of 1
-[-        ] process > KALLISTO_QUANT_PSEUDOBAM                                                 -
-[-        ] process > SAMTOOLS_SORT_INDEX                                                      -
-[-        ] process > BAM_TO_BIGWIG                                                            -
-[-        ] process > DEG_RT                                                                   -
+[b4/a60e9a] process > BEDTOOLS_GETFASTA (GenesAndRT_10000bases_readthrough_GRCh37.87_20250901) [100%] 1 of 1, cached: 1 ✔
+[69/8b0615] process > SAMTOOLS_FAIDX (Homo_sapiens.GRCh37.87.GenesAndRT)                       [100%] 1 of 1, cached: 1 ✔
+[9a/1b20e6] process > KALLISTO_INDEX (Homo_sapiens.GRCh37.87.GenesAndRT)                       [100%] 1 of 1, cached: 1 ✔
+[75/28d64e] process > KALLISTO_QUANT_PSEUDOBAM (5Y_siDDX5-17_B1)                               [100%] 6 of 6, cached: 6 ✔
+[2b/cc9194] process > SAMTOOLS_SORT_INDEX (5Y_siDDX5-17_B3)                                    [100%] 6 of 6, cached: 6 ✔
+[10/13f2bd] process > BAM_TO_BIGWIG (5Y_siDDX5-17_B3)                                          [100%] 6 of 6, cached: 6 ✔
+[7f/a6d1ee] process > DEG_RT (siDDX)                                                           [100%] 2 of 2, cached: 2 ✔
+
+Workflow finished: all processes executed successfully                                                        -
 
 ``` 
 

@@ -119,17 +119,19 @@ DEG_RT <- function(input = "./data/kallisto/", output = "./results/", LFCh = 4 )
   ### LFCh : Log2FoldChange threshold
   ### DEG with DESeq2 to Find Readthrough
   
+  #ouput <- "." 
+  
   message(" - Formatting input files")
   mat <- format_tables_toDESeq2(dir = input)
   
   cts <- mat$counts
-  write_excel_csv(cts, paste0(output, "rawcounts.csv"), col_names = T, delim = ";")
+  write_excel_csv(cts, file.path(output, "rawcounts.csv"), col_names = T, delim = ";")
   
   rownames(cts) <- cts$ID
   cts <- cts[,c(2:ncol(cts))]
   
   coldata <- mat$coldata
-  write_excel_csv(coldata, paste0(output, "coldata.csv"), col_names = T, delim = ";")
+  write_excel_csv(coldata, file.path(output, "coldata.csv"), col_names = T, delim = ";")
   coldata$condition <- as.factor(coldata$condition)
 
   message(" - DEG analysis")  
@@ -154,7 +156,7 @@ DEG_RT <- function(input = "./data/kallisto/", output = "./results/", LFCh = 4 )
   
   counts_normalise <- counts(dds, norm=T)
   write.table(counts_normalise,
-              file=paste0(output, "normcounts.csv"), 
+              file=file.path(output, "normcounts.csv"), 
               sep=";", dec=",")
   
   
@@ -173,7 +175,7 @@ DEG_RT <- function(input = "./data/kallisto/", output = "./results/", LFCh = 4 )
   vsd <- varianceStabilizingTransformation(dds, blind=TRUE, fitType = "local")
   vstMat = assay(vsd)
   
-  pdf(paste0(output, "/DEG_plots.pdf"))
+  pdf(file.path(output, "/DEG_plots.pdf"))
   
     condcols=c("firebrick","steelblue")
     names(condcols)=unique(coldata$condition)
@@ -228,11 +230,25 @@ DEG_RT <- function(input = "./data/kallisto/", output = "./results/", LFCh = 4 )
   
   dev.off()
   
-  write.table(resGA, paste0(output, "RT-vs-Canonical_all_genes.csv"), 
-                  sep =  ";", dec = ",")
-  write.table(resGA[which((resGA$padj < 0.05) & resGA$baseMean > 20 ),], 
-                  paste0(output, "RT-vs-Canonical_sig_log2FC", LFCh,"_padj005_BM20.csv"),
-                  sep = ";", dec = ",")
+  tryCatch({
+    write.table(resGA, file.path(output, "RT-vs-Canonical_all_genes.csv"),
+                sep = ";", dec = ",", row.names = TRUE)
+  }, error = function(e) {
+    message("Erreur lors de l'écriture du fichier all_genes.csv : ", e$message)
+    quit(save = "no", status = 1)
+  })
+  
+  tryCatch({
+    write.table(
+      resGA[which((resGA$padj < 0.05) & resGA$baseMean > 20), ],
+      file.path(output, paste0("RT-vs-Canonical_sig_log2FC", LFCh, "_padj005_BM20.csv")),
+      sep = ";", dec = ",", row.names = TRUE
+    )
+  }, error = function(e) {
+    message("Erreur lors de l'écriture du fichier sig_genes.csv : ", e$message)
+    quit(save = "no", status = 1)
+  })
+  
     
   message(" - Done")
 }

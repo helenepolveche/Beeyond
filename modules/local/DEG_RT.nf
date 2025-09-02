@@ -12,27 +12,26 @@ process DEG_RT {
   tuple val(cond_name), val(dirs_list), val(lfch), val(nthreads), path(rscript)
 
   output:
-  path "${cond_name}/**", emit: deg_dir
-
+  path "*.csv", emit: deg_csv
+  path "*.pdf", emit: deg_pdf
+  
   script:
   """
   set -euo pipefail
-
-  stage="${cond_name}_stage"
-  rm -rf "\$stage"
+  
+  stage="${cond_name}_stage/"
   mkdir -p "\$stage"
+  
   for d in ${dirs_list.join(' ')}; do
     dname=\$(basename "\$d")
     ln -s "\$d" "\$stage/\$dname"
   done
-
-  mkdir -p "${cond_name}"
+  
   Rscript --vanilla "${rscript}" \\
     -d "\$stage" \\
-    -o "${cond_name}" \\
+    -o "." \\
     -t ${nthreads} \\
     -f ${lfch}
-
-  printf "%s\n" ${dirs_list.join(' ')} > "${cond_name}/kallisto_dirs_used.txt"
+  
   """
 }
