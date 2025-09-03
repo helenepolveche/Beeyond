@@ -12,8 +12,9 @@ process DEG_RT {
   tuple val(cond_name), val(dirs_list), val(lfch), val(nthreads), path(rscript)
 
   output:
-  path "*.csv", emit: deg_csv
+  tuple val(cond_name), path("rawcounts.csv"), emit: rawcounts
   path "*.pdf", emit: deg_pdf
+  path "*.csv"
   
   script:
   """

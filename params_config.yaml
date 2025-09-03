@@ -18,7 +18,7 @@ threads: 4                                      # Threads utilisés dans l'étap
 fasta_output_name: "Homo_sapiens.GRCh37.87.GenesAndRT.fasta"  # Nom du fichier FASTA généré
 
 # ---- Étape 3 : KALLISTO_INDEX ----
-index_name: "GRCh37_GenesAndRT_202509"          # Nom de l'index .idx à générer
+index_name: "GRCh37_GenesAndRT_20250903"          # Nom de l'index .idx à générer
 kallisto_index_dir: "results/kallisto_idx"         # Dossier où sera publié l'index
 kmer: 21 
 
@@ -37,6 +37,11 @@ deg_cond2_prefix: "5Y_siGL2"
 deg_lfch: 4
 deg_threads: 6
 deg_outdir_base: "results/DEG"
+
+# --- Etape 6 : DEG des RT btw conditions
+
+lfch: 0.4 
+
 
 # ===============================
 #   CONFIG RESSOURCES

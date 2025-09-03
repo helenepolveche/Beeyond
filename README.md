@@ -257,9 +257,11 @@ Options:
         -f NUMBER, --lfch=NUMBER
                 log2FoldChange Threshold [default= 0.4]
 
+        -c CHARACTER, --coordFile=CHARACTER
+                xlsx GenesAndRT_infos file
+
         -h, --help
                 Show this help message and exit
-                
 
 Rscript --vanilla ./src/DEG_2cond.R -a "./results/siDDX/rawcounts.csv" -b "./results/siGL2/rawcounts.csv" -o "./results/siDDX-vs-siGL2/" -f 0.4 -c "./results/GenesAndRT_infos_10000bases_20240829_bis.xlsx"
  - Formatting input files
@@ -503,9 +505,9 @@ Cached      : 16
  
 ```
 
-# Step 5 : Bam to Bigwig (+ steps1/2/3/4 )
+# Step 5 : counts and DEG in condition (+ steps1/2/3/4 )
 
-Formattage table de comptage et Detection des Readthrough par DESeq2 
+Formattage table de comptage et Detection des Readthrough par DESeq2 dans chaque condition. 
 
 ```
 nextflow run . -main-script ./readthroughBC.nf -profile docker -params-file params_config.yaml -with-report -resume -with-timeline -with-dag dag.html
@@ -527,11 +529,14 @@ Workflow finished: all processes executed successfully                          
 
 ``` 
 
+# Step 6 : Differentiel entre les RT d'une condition (eg : cond1 siDDX) vs Ctrl (eg cond2 siGL2) (+ steps1/2/3/4 )
+
+
 
  
 ** Notes ** : Pour les nouvelles images créées -->  registre public (Docker Hub, Quay.io, GitHub Container Registry…). 
-- ref2kallisto:1.0 
+- r_processes:1.0 
 - mylab/bedtools-ucsc:2.31.1 
 - kallisto-samtools:0.48.0 
-
+ 
 

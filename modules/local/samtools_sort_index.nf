@@ -3,7 +3,7 @@ process SAMTOOLS_SORT_INDEX {
   tag "${sample_id}"
   publishDir "${params.outdir_kallisto}", mode: 'copy'
 
-  cpus params.threads
+  cpus 2
   memory params.memory
   time params.time
   container params.container_kallisto_samtools

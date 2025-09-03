@@ -25,6 +25,7 @@ include { SAMTOOLS_SORT_INDEX      } from './modules/local/samtools_sort_index.n
 include { SAMTOOLS_FAIDX      } from './modules/local/samtools_faidx.nf'
 include { BAM_TO_BIGWIG    } from './modules/local/bam_to_bigwig.nf'
 include { DEG_RT } from './modules/local/DEG_RT.nf'
+include { DEG_2COND } from './modules/local/deg_2cond.nf'
 
 // === Params (écrasés par -params-file) ===
 // ref_to_kallisto 
@@ -55,12 +56,19 @@ params.time               = params.time ?: '12h'
 // === Validations essentielles ===
 if( params.gtf == null || !file(params.gtf).exists() )
   error "GTF not found: ${params.gtf}"
+  
 def RSCRIPT_FILE = file("${projectDir}/bin/refToKallisto.R")
 if( !RSCRIPT_FILE.exists() )
   error "R script not found at ${RSCRIPT_FILE}"
+  
 def DEG_RSCRIPT = file("${projectDir}/bin/DEG_RT.R")
-if( !DEG_RSCRIPT.exists() )
-  error "R script not found at ${DEG_RSCRIPT}"
+if( !RSCRIPT_FILE.exists() )
+  error "R script not found at ${RSCRIPT_FILE}"
+  
+def DEGBTW_RSCRIPT = file("${projectDir}/bin/DEG_2cond.R")
+if( !DEGBTW_RSCRIPT.exists() )
+  error "R script not found at ${DEGBTW_RSCRIPT}"
+  
 if( params.fasta_ref == null || !file(params.fasta_ref).exists() )
   error "Reference FASTA not found: ${params.fasta_ref}"
 
@@ -140,13 +148,17 @@ workflow {
   
   // Liste des dossiers kallisto pour les deux conditions DEG
   ALL_KALLISTO_DIRS
+    //.view { "Tous les dossiers kallisto DIR1 : ${it.name}" }
     .filter { it.name.startsWith(params.deg_cond1_prefix as String) }
+    //.view { "Match cond1 : ${it.name}" }
     .collect()
     .map { dirs -> tuple(params.deg_cond1_name, dirs, params.deg_lfch as int, params.deg_threads as int, DEG_RSCRIPT) }
     .set { DEG_IN1 }
 
   ALL_KALLISTO_DIRS
+    //.view { "Tous les dossiers kallisto DIR2 : ${it.name}" }
     .filter { it.name.startsWith(params.deg_cond2_prefix as String) }
+    //.view { "Match cond2 : ${it.name}" }
     .collect()
     .map { dirs -> tuple(params.deg_cond2_name, dirs, params.deg_lfch as int, params.deg_threads as int, DEG_RSCRIPT) }
     .set { DEG_IN2 }
@@ -157,22 +169,44 @@ workflow {
     .set { DEG_IN }
 
   // attend que KALLISTO_QUANT_PSEUDOBAM ait fini
-  KALLISTO_QUANT_PSEUDOBAM.out.bam_raw
+  KALLISTO_QUANT_PSEUDOBAM.out.quant_dir
     .collect()
-    .set { KALLISTO_DONE }
+    .map { _ -> true }
+    .set { KALLISTO_READY }
 
-  DEG_IN
-    .combine(KALLISTO_DONE)
-    .map { deg_tuple, _ -> deg_tuple }
-    .set { DEG_IN_SYNC }
+  //DEG_IN
+  //  .join(KALLISTO_READY)
+  //  .set { DEG_IN_SYNC }
 
   // Lancement différé de DEG_RT
-  DEG_RT( DEG_IN_SYNC )
+  DEG_RT( DEG_IN )
   
+  //DEG RT btw conditions
+  def deg_rawcounts_ch = DEG_RT.out.rawcounts
+
+  def deg_cond1_ch = deg_rawcounts_ch.filter { name, file -> name == params.deg_cond1_name }
+  def deg_cond2_ch = deg_rawcounts_ch.filter { name, file -> name == params.deg_cond2_name }
+  
+  def coord_file_ch = REF_TO_KALLISTO.out.genes_and_rt_xlsx
+  
+  DEG_2COND(
+    deg_cond1_ch,
+    deg_cond2_ch,
+    coord_file_ch,
+    params.lfch,
+    DEGBTW_RSCRIPT
+  )
+
+  workflow.onComplete {
+    log.info "Workflow finished: all processes executed successfully"
+  }
+
+
 }
 
 
 // une visualisation type Gantt ou DAG pour ton pipeline Nextflow
+
 
 
 
