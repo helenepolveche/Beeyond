@@ -3,7 +3,7 @@ process DEG_RT {
   tag "${cond_name}"
   publishDir "${params.outdir}/DEG/${cond_name}", mode: 'copy'
 
-  cpus params.deg_threads
+  cpus params.cpus
   memory params.memory
   time params.time
   container params.container_deg   // défini dans nextflow.config

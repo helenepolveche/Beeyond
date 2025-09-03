@@ -35,7 +35,6 @@ deg_cond2_name: "siGL2"
 deg_cond2_prefix: "5Y_siGL2"
 
 deg_lfch: 4
-deg_threads: 6
 deg_outdir_base: "results/DEG"
 
 # --- Etape 6 : DEG des RT btw conditions

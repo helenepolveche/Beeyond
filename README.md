@@ -531,8 +531,30 @@ Workflow finished: all processes executed successfully                          
 
 # Step 6 : Differentiel entre les RT d'une condition (eg : cond1 siDDX) vs Ctrl (eg cond2 siGL2) (+ steps1/2/3/4 )
 
+```
+nextflow run . -main-script ./readthroughBC.nf -profile docker -params-file params_config.yaml -with-report -resume -with-timeline -with-dag dag.html
 
+ N E X T F L O W   ~  version 25.04.6
 
+Launching `./readthroughBC.nf` [insane_swartz] DSL2 - revision: 5f28097c0e
+
+executor >  local (22)
+[bb/c953d0] process > REF_TO_KALLISTO (Homo_sapiens.GRCh37.87)                                 [100%] 1 of 1 ✔
+[c8/12a6ae] process > BEDTOOLS_GETFASTA (GenesAndRT_10000bases_readthrough_GRCh37.87_20250901) [100%] 1 of 1 ✔
+[ee/6f1c44] process > SAMTOOLS_FAIDX (Homo_sapiens.GRCh37.87.GenesAndRT)                       [100%] 1 of 1 ✔
+[32/90eca5] process > KALLISTO_INDEX (Homo_sapiens.GRCh37.87.GenesAndRT)                       [100%] 1 of 1 ✔
+[9f/befa62] process > KALLISTO_QUANT_PSEUDOBAM (5Y_siDDX5-17_B2)                               [100%] 6 of 6 ✔
+[9e/d2b25c] process > SAMTOOLS_SORT_INDEX (5Y_siDDX5-17_B2)                                    [100%] 6 of 6 ✔
+[5d/98fbbb] process > BAM_TO_BIGWIG (5Y_siDDX5-17_B2)                                          [100%] 6 of 6 ✔
+[-        ] process > DEG_RT                                                                   -
+[-        ] process > DEG_2COND                                                                -
+Workflow finished: all processes executed successfully
+Completed at: 03-Sep-2025 16:27:03
+Duration    : 1h 50m 37s
+CPU hours   : 5.7
+Succeeded   : 22
+```
+/!\ Pb , ne fais pas les 2 dernières étapes (2025-09-03)
  
 ** Notes ** : Pour les nouvelles images créées -->  registre public (Docker Hub, Quay.io, GitHub Container Registry…). 
 - r_processes:1.0 
