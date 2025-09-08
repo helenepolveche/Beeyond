@@ -22,7 +22,7 @@ process DEG_2COND {
   Rscript --vanilla "${rscript}" \\
     -a "${cond1_csv}" \\
     -b "${cond2_csv}" \\
-    -o "." \\
+    -o "./" \\
     -f ${params.lfch} \\
     -c "${coord_file}"
   """

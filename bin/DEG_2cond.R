@@ -167,7 +167,7 @@ DEG_conds <- function(cts.cond1 , cts.cond2 , output = "./", LFCh = 0.4, coordFi
   vsd <- varianceStabilizingTransformation(dds, blind=TRUE, fitType = "local")
   vstMat = assay(vsd)
   
-  pdf(paste0(output, "/DEG_plots.pdf"))
+  pdf(paste0(output, "DEG_plots.pdf"))
   
   condcols=c("firebrick","steelblue")
   names(condcols)=unique(coldata$condition)

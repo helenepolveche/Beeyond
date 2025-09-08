@@ -148,19 +148,15 @@ workflow {
   
   // Liste des dossiers kallisto pour les deux conditions DEG
   ALL_KALLISTO_DIRS
-    //.view { "Tous les dossiers kallisto DIR1 : ${it.name}" }
     .filter { it.name.startsWith(params.deg_cond1_prefix as String) }
-    //.view { "Match cond1 : ${it.name}" }
     .collect()
-    .map { dirs -> tuple(params.deg_cond1_name, dirs, params.deg_lfch as int, params.deg_threads as int, DEG_RSCRIPT) }
+    .map { dirs -> tuple(params.deg_cond1_name, dirs, params.deg_lfch as int, params.cpus as int, DEG_RSCRIPT) }
     .set { DEG_IN1 }
 
   ALL_KALLISTO_DIRS
-    //.view { "Tous les dossiers kallisto DIR2 : ${it.name}" }
     .filter { it.name.startsWith(params.deg_cond2_prefix as String) }
-    //.view { "Match cond2 : ${it.name}" }
     .collect()
-    .map { dirs -> tuple(params.deg_cond2_name, dirs, params.deg_lfch as int, params.deg_threads as int, DEG_RSCRIPT) }
+    .map { dirs -> tuple(params.deg_cond2_name, dirs, params.deg_lfch as int, params.cpus as int, DEG_RSCRIPT) }
     .set { DEG_IN2 }
 
   // Fusion = 1 seul canal
@@ -177,6 +173,12 @@ workflow {
   //DEG_IN
   //  .join(KALLISTO_READY)
   //  .set { DEG_IN_SYNC }
+
+  //DEG_IN.view { "DEG_IN received: $it" }
+  
+  //DEG_IN.ifEmpty {
+  //  error "No DEG_IN data found! Check your deg_cond1_prefix and deg_cond2_prefix"
+  //}
 
   // Lancement différé de DEG_RT
   DEG_RT( DEG_IN )

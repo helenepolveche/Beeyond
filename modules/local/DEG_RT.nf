@@ -12,7 +12,7 @@ process DEG_RT {
   tuple val(cond_name), val(dirs_list), val(lfch), val(nthreads), path(rscript)
 
   output:
-  tuple val(cond_name), path("rawcounts.csv"), emit: rawcounts
+  tuple val(cond_name), path("./${cond_name}_rawcounts.csv"), emit: rawcounts
   path "*.pdf", emit: deg_pdf
   path "*.csv"
   
@@ -33,6 +33,10 @@ process DEG_RT {
     -o "." \\
     -t ${nthreads} \\
     -f ${lfch}
+  
+  mv ./rawcounts.csv ./${cond_name}_rawcounts.csv 
+  
+  printf "%s\\n" ${dirs_list.join(' ')} > "./kallisto_dirs_used.txt"
   
   """
 }
