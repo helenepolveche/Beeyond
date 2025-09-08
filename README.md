@@ -347,9 +347,9 @@ docker run --rm -it kallisto-samtools:0.48.0 samtools --version
 
 # bedtools / bedgraph 
 
-docker build -f ./docker/bedtools_bedGraph.Dockerfile -t mylab/bedtools-ucsc:2.31.1 .
-docker run --rm mylab/bedtools-ucsc:2.31.1 bedtools --version
-docker run --rm mylab/bedtools-ucsc:2.31.1 bedGraphToBigWig 2>&1 | head
+docker build -f ./docker/bedtools_bedGraph.Dockerfile -t bedtools-ucsc:2.31.1 .
+docker run --rm bedtools-ucsc:2.31.1 bedtools --version
+docker run --rm bedtools-ucsc:2.31.1 bedGraphToBigWig 2>&1 | head
 
 # R processes ( ref_to_kallisto & DEG ) 
 docker build -f docker/r_processes.Dockerfile -t r_processes:1.0 .
@@ -529,36 +529,47 @@ Workflow finished: all processes executed successfully                          
 
 ``` 
 
-# Step 6 : Differentiel entre les RT d'une condition (eg : cond1 siDDX) vs Ctrl (eg cond2 siGL2) (+ steps1/2/3/4 )
+# Step 6 : Differentiel entre les RT d'une condition (eg : cond1 siDDX) vs Ctrl (eg cond2 siGL2) (+ steps1/2/3/4/5 )
 
 ```
 nextflow run . -main-script ./readthroughBC.nf -profile docker -params-file params_config.yaml -with-report -resume -with-timeline -with-dag dag.html
 
  N E X T F L O W   ~  version 25.04.6
 
-Launching `./readthroughBC.nf` [insane_swartz] DSL2 - revision: 5f28097c0e
+Launching `./readthroughBC.nf` [sick_lavoisier] DSL2 - revision: 8abbdd5c7d
 
-executor >  local (22)
-[bb/c953d0] process > REF_TO_KALLISTO (Homo_sapiens.GRCh37.87)                                 [100%] 1 of 1 ✔
-[c8/12a6ae] process > BEDTOOLS_GETFASTA (GenesAndRT_10000bases_readthrough_GRCh37.87_20250901) [100%] 1 of 1 ✔
-[ee/6f1c44] process > SAMTOOLS_FAIDX (Homo_sapiens.GRCh37.87.GenesAndRT)                       [100%] 1 of 1 ✔
-[32/90eca5] process > KALLISTO_INDEX (Homo_sapiens.GRCh37.87.GenesAndRT)                       [100%] 1 of 1 ✔
-[9f/befa62] process > KALLISTO_QUANT_PSEUDOBAM (5Y_siDDX5-17_B2)                               [100%] 6 of 6 ✔
-[9e/d2b25c] process > SAMTOOLS_SORT_INDEX (5Y_siDDX5-17_B2)                                    [100%] 6 of 6 ✔
-[5d/98fbbb] process > BAM_TO_BIGWIG (5Y_siDDX5-17_B2)                                          [100%] 6 of 6 ✔
-[-        ] process > DEG_RT                                                                   -
-[-        ] process > DEG_2COND                                                                -
+executor >  local (3)
+[bb/c953d0] process > REF_TO_KALLISTO (Homo_sapiens.GRCh37.87)                                 [100%] 1 of 1, cached: 1 ✔
+[c8/12a6ae] process > BEDTOOLS_GETFASTA (GenesAndRT_10000bases_readthrough_GRCh37.87_20250901) [100%] 1 of 1, cached: 1 ✔
+[ee/6f1c44] process > SAMTOOLS_FAIDX (Homo_sapiens.GRCh37.87.GenesAndRT)                       [100%] 1 of 1, cached: 1 ✔
+[32/90eca5] process > KALLISTO_INDEX (Homo_sapiens.GRCh37.87.GenesAndRT)                       [100%] 1 of 1, cached: 1 ✔
+[28/16dfb9] process > KALLISTO_QUANT_PSEUDOBAM (5Y_siDDX5-17_B3)                               [100%] 6 of 6, cached: 6 ✔
+[ee/ba7c74] process > SAMTOOLS_SORT_INDEX (5Y_siGL2_B1)                                        [100%] 6 of 6, cached: 6 ✔
+[d6/b12ab2] process > BAM_TO_BIGWIG (5Y_siDDX5-17_B1)                                          [100%] 6 of 6, cached: 6 ✔
+[e2/eee8b0] process > DEG_RT (siGL2)                                                           [100%] 2 of 2 ✔
+[33/6771eb] process > DEG_2COND (siDDX-vs-siGL2)                                               [100%] 1 of 1 ✔
 Workflow finished: all processes executed successfully
-Completed at: 03-Sep-2025 16:27:03
-Duration    : 1h 50m 37s
-CPU hours   : 5.7
-Succeeded   : 22
+Completed at: 08-Sep-2025 13:40:40
+Duration    : 1m 5s
+CPU hours   : 5.8 (98,6% cached)
+Succeeded   : 3
+Cached      : 22
+
 ```
-/!\ Pb , ne fais pas les 2 dernières étapes (2025-09-03)
+
+# Step 7 : Graphical coverage 
+
+```
+nextflow run . -main-script ./readthroughBC.nf -profile docker -params-file params_config.yaml -with-report -resume -with-timeline -with-dag dag.html
+
+
+
+```
+
  
 ** Notes ** : Pour les nouvelles images créées -->  registre public (Docker Hub, Quay.io, GitHub Container Registry…). 
 - r_processes:1.0 
-- mylab/bedtools-ucsc:2.31.1 
+- bedtools-ucsc:2.31.1 
 - kallisto-samtools:0.48.0 
  
 
