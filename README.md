@@ -559,6 +559,55 @@ Cached      : 22
 
 # Step 7 : Graphical coverage 
 
+
+```
+Rscript --vanilla ./bin/pseudoCounts.R --help 
+Usage: ./bin/pseudoCounts.R [options]
+
+
+Options:
+        -p CHARACTER, --path_infos=CHARACTER
+                xlsx files output `DEG_2cond.R`
+
+        -a CHARACTER, --cond1=CHARACTER
+                condition 1 repertory
+
+        -b CHARACTER, --cond2=CHARACTER
+                condition 2 repertory 
+
+        -w CHARACTER, --bwpath=CHARACTER
+                pseudobam kallisto results directories.
+
+        -B INTEGER, --binsize=INTEGER
+                bin size Threshold [default= 50]
+
+        -m INTEGER, --thresholdmean=INTEGER
+                minimum average value of counts on the bin (B). If (n) bins are below the value, then there is no more RT. [default= 2]
+
+        -n INTEGER, --nconsecutive=INTEGER
+                Number of bins to check with the minimum mean expression value. [default= 2]
+
+        -o CHARACTER, --out=CHARACTER
+                output repertory [default= ./]
+
+        -t INTEGER, --threads=INTEGER
+                Number of process parallelization [default= 1]
+
+        -h, --help
+                Show this help message and exit
+                
+
+Rscript --vanilla ./bin/pseudoCounts.R -w "./results/kallisto" -x "./results/DEG/siDDX-vs-siGL2/cond1-vs-cond2_DESeq2_results.xlsx" -a "siDDX" -b "siGL2" -B 50 -m 2 -n 2 -o "./results/" -t 2 
+
+Start : 2025-09-15 11:25:19.209092
+Step 1/3 - Loading BigWig files
+Step 2/3 - Generation of coverage images ( per gene )
+Step 3/3 - Combine PDF files
+Done : 2025-09-15 12:03:16.582203
+
+``` 
+
+
 ```
 nextflow run . -main-script ./readthroughBC.nf -profile docker -params-file params_config.yaml -with-report -resume -with-timeline -with-dag dag.html
 
