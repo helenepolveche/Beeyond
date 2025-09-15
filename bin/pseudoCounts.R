@@ -6,20 +6,48 @@
 ########################
 
 ################
+### Params #####
+################
+
+set.seed(123) # Random reproducible
+
+library(optparse)
+
+option_list = list(
+  make_option(c("-x", "--path_infos"), type="character", default=NULL,
+              help="xlsx files output `DEG_2cond.R`", metavar="character"),
+  make_option(c("-a", "--cond1"), type="character", default=NULL,
+              help="condition 1 repertory", metavar="character"),
+  make_option(c("-b", "--cond2"), type="character", default=NULL,
+              help="condition 2 repertory ", metavar="character"),
+  make_option(c("-w", "--bwpath"), type="character", default=NULL,
+              help="pseudobam kallisto results directories.", metavar="character"), #bwdir
+  make_option(c("-B", "--binsize"), type="double", default=50,
+              help="bin size Threshold [default= %default]", metavar="integer"),
+  make_option(c("-m", "--thresholdmean"), type="integer", default=2,
+              help="minimum average value of counts on the bin (B). If (n) bins are below the value, then there is no more RT. [default= %default]", metavar="integer"),
+  make_option(c("-n", "--nconsecutive"), type="integer", default=2,
+              help="Number of bins to check with the minimum mean expression value. [default= %default]", metavar="integer"),
+  make_option(c("-o", "--out"), type="character", default="./",
+              help="output repertory [default= %default]", metavar="character"),
+  make_option(c("-t", "--threads"), type="integer", default=1,
+              help="Number of process parallelization [default= %default]", metavar="integer")
+);
+
+opt_parser = OptionParser(option_list=option_list);
+opt = parse_args(opt_parser);
+
+# cat("Arguments fournis :\n")
+# print(str(opt))
+if (is.null(opt$threads) || is.na(opt$threads)) {
+  stop("Erreur : nombre de threads invalide (option -t).")
+}
+
+################
 ### Packages ###
 ################
 
 # sudo apt install libpoppler-cpp-dev
-
-library(rtracklayer)
-library(GenomicRanges)
-library(readxl)
-library(tidyverse)
-library(gridExtra)
-library(grid)
-suppressPackageStartupMessages(library(doFuture, quietly = T, warn.conflicts = F))
-library(pdftools)
-library(zoo)
 
 suppressPackageStartupMessages(library(rtracklayer, quietly = T, warn.conflicts = F))
 suppressPackageStartupMessages(library(GenomicRanges, quietly = T, warn.conflicts = F))
@@ -36,14 +64,7 @@ suppressPackageStartupMessages(library(zoo, quietly = T, warn.conflicts = F))
 ### Functions ###
 #################
 
-path_infos <- "./results/siDDX-vs-siGL2_20241007/cond1-vs-cond2_DESeq2_results.xlsx"
-dir_cond1 <- "./data/data20240829/kallisto_pseudobam/siDDX"
-dir_cond2 <- "./data/data20240829/kallisto_pseudobam/siGL2"
-n.worked <- 4
-output <- "./results/"
-bin_size <- 50
-threshold_mean <-  2
-n_consecutive <- 2
+n.worked <- opt$threads
 
 registerDoFuture()
 plan(multisession, workers = n.worked)  
@@ -208,8 +229,14 @@ plot_cov <- function(bigwig_data, transcript_name, id_name, infos,
   
 }
 
+find_bw_files <- function(subdirs) {
+  bw_files <- file.path(subdirs, basename(subdirs))
+  bw_files <- paste0(bw_files, ".bw")
+  # Vérification que le fichier existe
+  bw_files[file.exists(bw_files)]
+}
 
-seg_coverage <- function(path_infos, dir_cond1, dir_cond2, output = "./",
+seg_coverage <- function(path_infos, bw_dir, dir_cond1, dir_cond2, output = "./",
                          bin_size = 50, threshold_mean = 2, 
                          n_consecutive = 2){
 
@@ -217,31 +244,22 @@ seg_coverage <- function(path_infos, dir_cond1, dir_cond2, output = "./",
   
   infos <- read_excel(path_infos, sheet = "sig")
     
-  reps_cond1 <- list.dirs(path = dir_cond1, full.names = TRUE, recursive = FALSE)
-  reps_cond2 <- list.dirs(path = dir_cond2, full.names = TRUE, recursive = FALSE)
-  reps_cond1_short <- list.dirs(path = dir_cond1, full.names = FALSE, recursive = FALSE)
-  reps_cond2_short <- list.dirs(path = dir_cond2, full.names = FALSE, recursive = FALSE)
+  subdirs <- list.dirs(path = bw_dir, full.names = TRUE, recursive = FALSE)
+  subdirs_cond1 <- subdirs[grepl(dir_cond1, basename(subdirs))]
+  subdirs_cond2 <- subdirs[grepl(dir_cond2, basename(subdirs))]
+  files_cond1 <- find_bw_files(subdirs_cond1)
+  files_cond2 <- find_bw_files(subdirs_cond2)
+  
+  names_cond1 <- sub("\\.bw$", "", basename(files_cond1))
+  names_cond2 <- sub("\\.bw$", "", basename(files_cond2))
   
   message("Step 1/3 - Loading BigWig files")
   # Charger les BigWig cond1
-  bg_cond1 <- list()
-  for (i in 1:length(reps_cond1)){
-    bw_file <- paste0(reps_cond1[i], "/output.bw")
-    bigwig_data <- import(bw_file) 
-    bg_cond1[[length(bg_cond1) + 1]] <- bigwig_data 
-    
-  }
-  names(bg_cond1) <- reps_cond1_short
+  bg_cond1 <- lapply(files_cond1, import)
+  names(bg_cond1) <- names_cond1
   
-  # Charger les BigWig cond1
-  bg_cond2 <- list()
-  for (i in 1:length(reps_cond2)){
-    bw_file <- paste0(reps_cond2[i], "/output.bw")
-    bigwig_data <- import(bw_file) 
-    bg_cond2[[length(bg_cond2) + 1]] <- bigwig_data 
-    
-  }
-  names(bg_cond2) <- reps_cond2_short
+  bg_cond2 <- lapply(files_cond2, import)
+  names(bg_cond2) <- names_cond2
   
   subDir <- paste0(output, "coverage_img")
   if (!file.exists(subDir)){
@@ -374,9 +392,26 @@ for (i in seq(1, length(pdf_files), by = batch_size)) {
  message(paste0( "Done : ", Sys.time()))
 }
 
-seg_coverage(path_infos, dir_cond1, dir_cond2, output, 
-             bin_size, threshold_mean, 
-             n_consecutive )
+
+# path_infos <- "./results/DEG/siDDX-vs-siGL2/cond1-vs-cond2_DESeq2_results.xlsx"
+# dir_cond1 <- "siDDX"
+# dir_cond2 <- "siGL2"
+# bw_dir <- "./results/kallisto"
+# n.worked <- 4
+# output <- "./results/"
+# bin_size <- 50
+# threshold_mean <-  2
+# n_consecutive <- 2
+
+
+seg_coverage(path_infos = opt$path_infos, 
+             dir_cond1 = opt$cond1, 
+             dir_cond2 = opt$cond2, 
+             output = opt$out, 
+             bin_size = opt$binsize , 
+             bw_dir = opt$bwpath ,
+             threshold_mean = opt$thresholdmean, 
+             n_consecutive = opt$nconsecutive )
 
 plan(sequential)
 

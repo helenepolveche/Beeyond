@@ -65,20 +65,20 @@ custom.xlsx <- function(wb, tabl, n1, n2, n.sh, namesheet, coordFile){
   sig.style <- createStyle(fontSize = 10, fgFill = "#729fcf",
                            halign = "center", valign = "center")
   
-  addStyle(wb, n.sh , co.style, rows = 2:nrow(tabl), 
+  addStyle(wb, n.sh , co.style, rows = 2:(nrow(tabl) +1), 
            cols = 1:ncol(tabl), gridExpand = T)
   addStyle(wb, n.sh , hs, rows = 1, cols = 1:ncol(tabl))
-  addStyle(wb, n.sh , hs, rows = 2:nrow(tabl), cols = 1)
-  addStyle(wb, n.sh , cond1.style, rows = 2:nrow(tabl), 
+  addStyle(wb, n.sh , hs, rows = 2:(nrow(tabl) +1), cols = 1)
+  addStyle(wb, n.sh , cond1.style, rows = 2:(nrow(tabl) +1), 
            cols = 8:(7+length(n1)), gridExpand = T)
-  addStyle(wb, n.sh , cond1.style, rows = 2:nrow(tabl), 
+  addStyle(wb, n.sh , cond1.style, rows = 2:(nrow(tabl)+1), 
           cols = (7+length(n1)+length(n2)) + 1 , gridExpand = T)
-  addStyle(wb, n.sh , cond2.style, rows = 2:nrow(tabl), 
+  addStyle(wb, n.sh , cond2.style, rows = 2:(nrow(tabl)+1), 
            cols = (7+length(n1)+length(n2)) + 2 , gridExpand = T)
   
-  addStyle(wb, n.sh , cond2.style, rows = 2:nrow(tabl), gridExpand = T,
+  addStyle(wb, n.sh , cond2.style, rows = 2:(nrow(tabl)+1), gridExpand = T,
            cols = (8+length(n1)):(7+length(n1)+length(n2)) )
-  addStyle(wb, n.sh, sig.style, rows = 2:nrow(tabl), cols = 6:7, gridExpand = T)
+  addStyle(wb, n.sh, sig.style, rows = 2:(nrow(tabl)+1), cols = 6:7, gridExpand = T)
   
   setColWidths(wb, sheet = n.sh, cols = 1, widths = 30)
   setColWidths(wb, sheet = n.sh, cols = 2:ncol(tabl), widths = 10)
