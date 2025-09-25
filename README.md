@@ -12,10 +12,11 @@ Terrone S, Valat J, Fontrodona N, Giraud G et al. <b>RNA helicase-dependent gene
 
 ## Results 
 
+<center>
 ![Terrone et al, 2022](img/Terrone2022_fig1B.png)
+</center>
 
-
-N.B : The markers validated in <i>Terrone et al, 2022</i> (Figure 1B) are found to be significant : 
+The markers validated in <i>Terrone et al, 2022</i> (Figure 1B) are found to be significant : 
 - NCS1 
 - PPARD 
 - RAB36 
@@ -183,27 +184,37 @@ Cached      : 22
 
 
 ## Manual usage of each step 
-
-Packages : 
-- tidyverse 
-- progress 
-- GenomicRanges 
-- valr 
-- rtracklayer 
-- GenomicFeatures
-- optparse 
-- foFuture 
-- DESeq2 
-- viridis 
-- gplots 
-- openxlsx
-- progressr 
-- furrr 
+  
+  
+| Source        | Package           | Description                                                                 |
+|---------------|-------------------|-----------------------------------------------------------------------------|
+| **Bioconductor** | `txdbmaker`        | Generate transcript annotations from GTF                                    |
+|               | `GenomicFeatures` | Transcript model management                                                 |
+|               | `GenomicRanges`   | Genomic intervals and operations                                            |
+|               | `rtracklayer`     | I/O for GTF, BED, WIG, etc.                                                 |
+|               | `DESeq2`          | Differential expression analysis (bulk RNA-seq)                             |
+| **CRAN**      | `tidyverse`       | Data science suite: ggplot2, dplyr, readr, etc.                             |
+|               | `optparse`        | Parse command-line options in R scripts                                     |
+|               | `valr`            | Genomic interval operations (like BEDtools)                                 |
+|               | `progress`        | Text-based progress bars                                                    |
+|               | `progressr`       | Unified progress reporting                                                  |
+|               | `doFuture`        | Parallel backend for foreach                                                |
+|               | `furrr`           | Parallel purrr-style operations                                             |
+|               | `future`          | Core infrastructure for parallel processing                                 |
+|               | `openxlsx`        | Read/write Excel files without Java                                         |
+|               | `viridis`         | Color scales for visualizations                                             |
+|               | `gplots`          | Enhanced plotting functions                                                 |
+|               | `pdftools`        | Extract and merge PDF content                                               |
+|               | `gridExtra`       | Arrange multiple grid-based plots                                           |
+|               | `zoo`             | Infrastructure for regular and irregular time series                        |
+| **Other**     | `littler`         | Lightweight R scripting (includes `install2.r` for Docker builds)          |
+  
+  
 
 Tools : 
-- R 
-- bedtools
-- kallisto
+- R ( 4.5.1 )  
+- bedtools ( 2.31.1 )
+- kallisto ( 0.48.0 )  
 - bedGraphToBigWig 
 
 ### Step 1 
