@@ -1,10 +1,11 @@
 # ReadthroughBinCounts
 
-Detection and differential analysis of readthrough between two conditions.
+## Detection and differential analysis of readthrough between two conditions.
 
 Examples created using the dataset provided in the publication : 
 Terrone S, Valat J, Fontrodona N, Giraud G et al. <b>RNA helicase-dependent gene looping impacts messenger RNA processing</b>. 
-<i>Nucleic Acids Res</i> 2022 Sep 9;50(16):9226-9246. PMID: [36039747](https://pmc.ncbi.nlm.nih.gov/articles/PMC9458439/) 
+<i>Nucleic Acids Res</i> 2022 Sep 9;50(16):9226-9246. PMID: [36039747](https://pmc.ncbi.nlm.nih.gov/articles/PMC9458439/)  
+
 [GSE183205](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE183205) 
 
 ## Nextflow pipeline 
@@ -12,7 +13,7 @@ Terrone S, Valat J, Fontrodona N, Giraud G et al. <b>RNA helicase-dependent gene
 A REFAIRE 
 
 ```
-nextflow run . -main-script ./readthroughBC.nf -profile docker -params-file params_config.yaml -with-report -resume -with-timeline -with-dag dag.html
+nextflow run . -main-script ./readthroughBC.nf -profile docker -params-file params_config.yaml
 
  N E X T F L O W   ~  version 25.04.6
 
@@ -42,16 +43,15 @@ Cached      : 22
 
 ## Output files  
 
-- _Genes_10000bases_readthrough_[suffix].bed_  
-BED coordinates of selected genes (filtered biotypes: _protein_coding_, _pseudogene_, _lincRNA_, _lncRNA_, _processed_transcript_)  
-after selection, without readthrough extensions.  
-
-- _GenesAndRT_10000bases_readthrough_[suffix].bed_  
-Combined coordinates of genes and their readthrough (RT) regions adjusted after overlap and strand direction corrections. 
-
-- _GenesAndRT_infos_10000bases_readthrough_[suffix].xlsx_  
-Excel spreadsheet containing the combined genes and RTs, plus the size (bp) of each region. 
-
+├── 📄 Genes_10000bases_readthrough_suffix.bed  
+│    BED coordinates of selected genes **without** RT extension  
+│     (filtered biotypes: *protein_coding*, *pseudogene*, *lincRNA*, *lncRNA*, *processed_transcript*)
+├── 📄 GenesAndRT_10000bases_readthrough_suffix.bed  
+│    BED coordinates of genes **with readthrough regions**,  
+│     corrected for strand direction and overlaps with downstream genes
+├── 📄 GenesAndRT_infos_10000bases_readthrough_suffix.xlsx  
+│    Excel file with combined gene + RT regions and  
+│     region lengths (e.g., exon size, RT size, total region)
 
 | chrom	| start | end |	symbol |	score |	strand | size | 
 | :-------: | :-------: | :-------: | :-----------------------------: | :-------: | :-------: | :-------: | 
@@ -62,50 +62,60 @@ Excel spreadsheet containing the combined genes and RTs, plus the size (bp) of e
 | 1 | 54829 | 62947 | OR4G4P_ENSG00000268020_RT | 0 | + | 8118 | 
 
   
-- _genome.chrom.sizes_readthrough_[suffix].csv_  
-Two-column TSV file (name, size) indicating the length of each corrected gene/RT region. Required for graph generation (pseudobam). 
+├── 📄 genome.chrom.sizes_readthrough_suffix.csv    
+│    Two-column TSV file (name, size) indicating the length of each corrected gene/RT region. Required for graph generation (pseudobam).   
 
-| WASH7P_ENSG00000227232_RT	| 10467 |
-| DDX11L1_ENSG00000223972_RT | 10749 |
-| FAM138A_ENSG00000237613_RT | 5368 |
-| MIR1302-10_ENSG00000243485_RT | 10134 |
-| OR4G4P_ENSG00000268020_RT | 8118 |
+| name	| size | 
+| :-------: | :-------: | 
+| WASH7P_ENSG00000227232_RT	| 10467 | 
+| DDX11L1_ENSG00000223972_RT | 10749 | 
+| FAM138A_ENSG00000237613_RT | 5368 | 
+| MIR1302-10_ENSG00000243485_RT | 10134 | 
+| OR4G4P_ENSG00000268020_RT | 8118 | 
 
-
-- _LastExons_10000bases_readthrough_[suffix].bed_   
-BED coordinates of the last exons of each selected gene, according to the filters (number of exons, minimum size). 
-
-- _RT_10000bases_readthrough_[suffix].bed_   
-BED coordinates of raw readthrough regions, defined as the n bases after the last exon of each gene. 
-
-- _RT-Only_correctedStartGenes_10000bases_readthrough_[suffix].bed_   
-BED coordinates of RTs alone, after corrections to avoid overlaps with subsequent genes and adjustment of the start position according to the strand direction. 
-
-- _File.fasta_& _File.fasta.fai_
-Fasta files for the kallisto reference 
-
-- _kallisto_idx/_ 
-kallisto reference index directory 
-
-- _kallisto/_ 
-Directory of kallisto counting results and pseudo-alignments 
-
-- _DEG/_ 
--- _cond[1,2]/_ 
---- _coldata.csv_
-Design file required for DESeq2 operation 
---- _DEG_plots/pdf_
-Graphs resulting from the differential analysis of RTs 
---- _normcounts.csv_ 
-Normalized counts file 
---- _RT-vs-Canonicall_all_genes.csv_ 
-Result of genes and their difference in expression between the last exon and RT. 
---- _RT-vs-Canonical_sig_logFC4_padj005_BM20_ 
-Results of genes and their significant difference in expression between the last exon and RT. (log2FoldChange > 4, p-adj < 0.05, Basemean >= 20) Configurable log2FoldChange threshold. 
---- _cond[1,2]_rawounts.csv_
-Raw counts file 
--- _cond1-vscond2/_ 
---- _cond1-vs-cond2_DESeq2_results.xlsx_ 
+├── 📄 LastExons_10000bases_readthrough_suffix.bed  
+│    BED coordinates of the last exons of each selected gene,  
+│     according to filters (e.g. number of exons, minimum size)  
+├── 📄 RT_10000bases_readthrough_suffix.bed  
+│    BED coordinates of raw readthrough (RT) regions,  
+│     defined as the *n* bases downstream of the last exon  
+├── 📄 RT-Only_correctedStartGenes_10000bases_readthrough_suffix.bed  
+│    BED of readthrough regions only,  
+│     corrected to avoid overlaps with downstream genes and  
+│     adjusted start position based on strand direction  
+├── 📄 File.fasta  
+│    Fasta file used as reference for Kallisto  
+├── 📄 File.fasta.fai  
+│    FASTA index generated with `samtools faidx`  
+├── 📁 kallisto_idx/  
+│    Directory containing the kallisto index for quantification  
+├── 📁 kallisto/  
+│    Output directory with kallisto quantification results  
+│     and pseudo-alignments (e.g., abundance.tsv, bam & bw files)  
+📁 DEG/
+├── 📁 cond1/
+│   ├── 📄 coldata.csv  
+│   │    Design file required for DESeq2 operation  
+│   ├── 📄 DEG_plots.pdf  
+│   │    Graphs resulting from the differential analysis of RTs  
+│   ├── 📄 normcounts.csv  
+│   │    Normalized counts file  
+│   ├── 📄 RT-vs-Canonicall_all_genes.csv  
+│   │    Expression difference (last exon vs RT) for all genes  
+│   ├── 📄 RT-vs-Canonical_sig_logFC4_padj005_BM20.csv  
+│   │    Significant expression differences (log2FC > 4, padj < 0.05, BM ≥ 20)  
+│   ├── 📄 cond1_rawcounts.csv  
+│   │    Raw counts file  
+│
+├── 📁 cond2/
+│
+├── 📁 cond1-vs-cond2/
+│   ├── 📄 rawcounts.csv  
+│   │    Raw counts file  
+│   ├── 📄 normcounts.csv  
+│   │    Normalized counts file 
+│   ├── 📄 cond1-vs-cond2_DESeq2_results.xlsx  
+│   │    Differential expression between condition 1 and condition 2  
 
 | Column name                      | Description                                                                            |
 |----------------------------------|----------------------------------------------------------------------------------------|
