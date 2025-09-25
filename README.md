@@ -30,7 +30,104 @@ The SH3TC1 gene does not have significantly variable RT between siDDX and siGL2.
  IMAGES   
 
 
-## Input files  
+## Input Configuration (`params_config.yaml`)
+
+This configuration file defines all input and analysis parameters required to run the pipeline.
+
+### Global Resources  
+
+| Parameter   | Description                              |
+|-------------|------------------------------------------|
+| `outdir`    | General output directory                 |
+| `cpus`      | Number of CPUs per process               |
+| `memory`    | Max memory per process (e.g. `"28 GB"`)  |
+| `time`      | Max execution time per process (e.g. `"12h"`) | 
+
+--- 
+
+### Main inputs  
+
+| Parameter     | Description                                                                 |
+|---------------|-----------------------------------------------------------------------------|
+| `gtf`         | GTF annotation file (Ensembl / GENCODE format)                              |
+| `fasta_ref`   | Reference genome FASTA file                                                 |
+
+---
+
+### `REF_TO_KALLISTO`
+
+| Parameter            | Description                                                                 |
+|----------------------|-----------------------------------------------------------------------------|
+| `suffix`             | Suffix used in output filenames                                             |
+| `rt_kb`              | Length (bp) of readthrough (RT) regions downstream of last exon             |
+| `chr_list`           | Comma-separated list of chromosomes to include                              |
+| `min_exons`          | Minimum number of exons per gene                                            |
+| `min_last_exon_bp`   | Minimum size (bp) of the last exon                                          |
+| `threads`            | Number of threads used by the R script                                      |
+
+---
+
+### `BEDTOOLS_GETFASTA`
+
+| Parameter             | Description                                                   |
+|-----------------------|---------------------------------------------------------------|
+| `fasta_output_name`   | Output FASTA filename for gene + RT combined regions          |
+
+---
+
+### `KALLISTO_INDEX`
+
+| Parameter             | Description                                                   |
+|-----------------------|---------------------------------------------------------------|
+| `index_name`          | Name of the kallisto index                                    |
+| `kallisto_index_dir`  | Directory for storing the `.idx` index file                   |
+| `kmer`                | k-mer size for kallisto indexing                              |
+
+---
+
+### `KALLISTO_QUANT`
+
+| Parameter         | Description                                                                 |
+|-------------------|-----------------------------------------------------------------------------|
+| `outdir_kallisto` | Output directory for kallisto quantifications                               |
+| `fastq_glob`      | Glob pattern to locate input FASTQ files                                    |
+| `pseudobam`       | (Optional) If enabled, generate pseudo-BAMs                                 |
+
+---
+
+### `DEG_RT` (Readthrough vs Canonical Exon)
+
+| Parameter             | Description                                                   |
+|-----------------------|---------------------------------------------------------------|
+| `deg_cond1_name`      | Name of condition 1 (e.g. `siDDX`)                            |
+| `deg_cond1_prefix`    | Sample prefix for cond1 (used to match kallisto output dirs)  |
+| `deg_cond2_name`      | Name of condition 2 (e.g. `siGL2`)                            |
+| `deg_cond2_prefix`    | Sample prefix for cond2                                       |
+| `deg_lfch`            | log2FoldChange cutoff for significance                        |
+| `deg_outdir_base`     | Output directory for DEG results                              |
+
+---
+
+### `DEG_2COND` (Between-condition RT comparison)
+
+| Parameter  | Description                                                        |
+|------------|--------------------------------------------------------------------|
+| `lfch`     | log2FoldChange threshold for differential expression between cond1 and cond2 |
+
+---
+
+### `COV_IMG` (Coverage Plots)
+
+| Parameter         | Description                                                         |
+|-------------------|---------------------------------------------------------------------|
+| `threads_img`     | Number of threads used for image generation (adjust to BAM size)    |
+| `binSize`         | Bin size in base pairs                                              |
+| `threshold_min`   | Minimum signal threshold for a bin to be considered expressed       |
+| `n_consecutive`   | Minimum number of consecutive bins above threshold to define a peak |
+
+---
+
+
 
 
 ## Nextflow pipeline 
@@ -72,7 +169,7 @@ Cached      : 22
 ├── 📄 Genes_10000bases_readthrough_suffix.bed  
 │    BED coordinates of selected genes **without** RT extension  
 │     (filtered biotypes: *protein_coding*, *pseudogene*, *lincRNA*, *lncRNA*, *processed_transcript*)     
-|     
+│     
 ├── 📄 GenesAndRT_10000bases_readthrough_suffix.bed    
 │    BED coordinates of genes **with readthrough regions**,  
 │     corrected for strand direction and overlaps with downstream genes     
@@ -299,31 +396,40 @@ bedtools getfasta -nameOnly -fi ~/[PATH]/genomes/Homo_sapiens.GRCh37.dna.primary
 
 ```
 
-### Step 3  
+### Step 3     
 
-Index & quant kallisto (PSMN) v0.48.0
+Index & quant kallisto v0.48.0
 
 ```
 
 kallisto index -i ./kallisto_idx/GRCh37_GenesAndRT  ./genome/Homo_sapiens.GRCh37.GenesAndRT.fasta
 
-kallisto quant -i kallisto_idx/GRCh37_GenesAndRT -t 32 -o kallisto/5Y_siDDX5-17_B1 fastq/5Y_siDDX5-17_B1_R1_cutadapt_match.fastq.gz fastq/5Y_siDDX5-17_B1_R2_cutadapt_match.fastq.gz --pseudobam
+kallisto quant -i kallisto_idx/GRCh37_GenesAndRT -t 16 -o kallisto/5Y_siDDX5-17_B1 fastq/5Y_siDDX5-17_B1_R1_cutadapt_match.fastq.gz fastq/5Y_siDDX5-17_B1_R2_cutadapt_match.fastq.gz --pseudobam
 
-kallisto quant -i kallisto_idx/GRCh37_GenesAndRT -t 32 -o kallisto/5Y_siDDX5-17_B2 fastq/5Y_siDDX5-17_B2_R1_cutadapt_match.fastq.gz fastq/5Y_siDDX5-17_B2_R2_cutadapt_match.fastq.gz --pseudobam
+kallisto quant -i kallisto_idx/GRCh37_GenesAndRT -t 16 -o kallisto/5Y_siDDX5-17_B2 fastq/5Y_siDDX5-17_B2_R1_cutadapt_match.fastq.gz fastq/5Y_siDDX5-17_B2_R2_cutadapt_match.fastq.gz --pseudobam
 
-kallisto quant -i kallisto_idx/GRCh37_GenesAndRT -t 32 -o kallisto/5Y_siDDX5-17_B3 fastq/5Y_siDDX5-17_B3_R1_cutadapt_match.fastq.gz fastq/5Y_siDDX5-17_B3_R2_cutadapt_match.fastq.gz --pseudobam
+kallisto quant -i kallisto_idx/GRCh37_GenesAndRT -t 16 -o kallisto/5Y_siDDX5-17_B3 fastq/5Y_siDDX5-17_B3_R1_cutadapt_match.fastq.gz fastq/5Y_siDDX5-17_B3_R2_cutadapt_match.fastq.gz --pseudobam
 
 
-kallisto quant -i kallisto_idx/GRCh37_GenesAndRT -t 32 -o kallisto/5Y_siGL2_B1 fastq/5Y_siGL2_B1_R1_cutadapt_match.fastq.gz fastq/5Y_siGL2_B1_R2_cutadapt_match.fastq.gz --pseudobam
+kallisto quant -i kallisto_idx/GRCh37_GenesAndRT -t 16 -o kallisto/5Y_siGL2_B1 fastq/5Y_siGL2_B1_R1_cutadapt_match.fastq.gz fastq/5Y_siGL2_B1_R2_cutadapt_match.fastq.gz --pseudobam
 
-kallisto quant -i kallisto_idx/GRCh37_GenesAndRT -t 32 -o kallisto/5Y_siGL2_B2 fastq/5Y_siGL2_B2_R1_cutadapt_match.fastq.gz fastq/5Y_siGL2_B2_R2_cutadapt_match.fastq.gz --pseudobam
+kallisto quant -i kallisto_idx/GRCh37_GenesAndRT -t 16 -o kallisto/5Y_siGL2_B2 fastq/5Y_siGL2_B2_R1_cutadapt_match.fastq.gz fastq/5Y_siGL2_B2_R2_cutadapt_match.fastq.gz --pseudobam
 
-kallisto quant -i kallisto_idx/GRCh37_GenesAndRT -t 32 -o kallisto/5Y_siGL2_B3 fastq/5Y_siGL2_B3_R1_cutadapt_match.fastq.gz fastq/5Y_siGL2_B3_R2_cutadapt_match.fastq.gz --pseudobam
+kallisto quant -i kallisto_idx/GRCh37_GenesAndRT -t 16 -o kallisto/5Y_siGL2_B3 fastq/5Y_siGL2_B3_R1_cutadapt_match.fastq.gz fastq/5Y_siGL2_B3_R2_cutadapt_match.fastq.gz --pseudobam
 
 ```
 
+### Step 4   
 
-### Step 4  
+A FINIR   
+
+Bam to Bw   
+```
+bedtools genomecov -bg -ibam "${bam}" | sort -k1,1 -k2,2n > "${sample_id}/${sample_id}.bedGraph"
+bedGraphToBigWig "${sample_id}/${sample_id}.bedGraph" "${chrom_sizes}" "${sample_id}/${sample_id}.bw"
+``` 
+ 
+### Step 5  
 
 Formatting counting tables and detecting readthroughs using DESeq2 R Packages
 
@@ -391,7 +497,7 @@ Number of genes with Readthrough : 7395
  
 ```
 
-## Step 5  
+## Step 6  
 
 Differential expression between RTs of a condition (e.g., siDDX) vs. Ctrl (e.g., siGL2) 
 
@@ -444,7 +550,7 @@ Number of genes with Readthrough : 1139
  
 ``` 
 
-### Step 6 
+### Step 7 
 
 Generation of differential RT visualization for each significant element. 
 
