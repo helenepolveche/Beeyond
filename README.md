@@ -46,12 +46,15 @@ Cached      : 22
 ├── 📄 Genes_10000bases_readthrough_suffix.bed  
 │    BED coordinates of selected genes **without** RT extension  
 │     (filtered biotypes: *protein_coding*, *pseudogene*, *lincRNA*, *lncRNA*, *processed_transcript*)
-├── 📄 GenesAndRT_10000bases_readthrough_suffix.bed  
+|     
+├── 📄 GenesAndRT_10000bases_readthrough_suffix.bed    
 │    BED coordinates of genes **with readthrough regions**,  
-│     corrected for strand direction and overlaps with downstream genes
-├── 📄 GenesAndRT_infos_10000bases_readthrough_suffix.xlsx  
+│     corrected for strand direction and overlaps with downstream genes     
+|    
+├── 📄 GenesAndRT_infos_10000bases_readthrough_suffix.xlsx    
 │    Excel file with combined gene + RT regions and  
 │     region lengths (e.g., exon size, RT size, total region)
+|     
 
 | chrom	| start | end |	symbol |	score |	strand | size | 
 | :-------: | :-------: | :-------: | :-----------------------------: | :-------: | :-------: | :-------: | 
@@ -63,7 +66,9 @@ Cached      : 22
 
   
 ├── 📄 genome.chrom.sizes_readthrough_suffix.csv    
-│    Two-column TSV file (name, size) indicating the length of each corrected gene/RT region. Required for graph generation (pseudobam).   
+│    Two-column TSV file (name, size) indicating the length of each corrected     
+|     gene/RT region. Required for graph generation (pseudobam).   
+|    
 
 | name	| size | 
 | :-------: | :-------: | 
@@ -74,24 +79,30 @@ Cached      : 22
 | OR4G4P_ENSG00000268020_RT | 8118 | 
 
 ├── 📄 LastExons_10000bases_readthrough_suffix.bed  
-│    BED coordinates of the last exons of each selected gene,  
-│     according to filters (e.g. number of exons, minimum size)  
+│    BED coordinates of the last exons of each selected gene, according to filters      
+│     (e.g. number of exons, minimum size)      
+|     
 ├── 📄 RT_10000bases_readthrough_suffix.bed  
-│    BED coordinates of raw readthrough (RT) regions,  
-│     defined as the *n* bases downstream of the last exon  
+│    BED coordinates of raw readthrough (RT) regions, defined as the *n* bases  
+│     downstream of the last exon   
+|    
 ├── 📄 RT-Only_correctedStartGenes_10000bases_readthrough_suffix.bed  
-│    BED of readthrough regions only,  
-│     corrected to avoid overlaps with downstream genes and  
-│     adjusted start position based on strand direction  
+│    BED of readthrough regions only, corrected to avoid overlaps   
+│     with downstream genes and  adjusted start position based on strand direction
+│       
 ├── 📄 File.fasta  
 │    Fasta file used as reference for Kallisto  
+|    
 ├── 📄 File.fasta.fai  
 │    FASTA index generated with `samtools faidx`  
+|    
 ├── 📁 kallisto_idx/  
 │    Directory containing the kallisto index for quantification  
+|    
 ├── 📁 kallisto/  
 │    Output directory with kallisto quantification results  
 │     and pseudo-alignments (e.g., abundance.tsv, bam & bw files)  
+|    
 📁 DEG/
 ├── 📁 cond1/
 │   ├── 📄 coldata.csv  
@@ -116,6 +127,7 @@ Cached      : 22
 │   │    Normalized counts file 
 │   ├── 📄 cond1-vs-cond2_DESeq2_results.xlsx  
 │   │    Differential expression between condition 1 and condition 2  
+|   |    
 
 | Column name                      | Description                                                                            |
 |----------------------------------|----------------------------------------------------------------------------------------|
