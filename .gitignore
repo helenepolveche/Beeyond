@@ -1,6 +1,6 @@
 data/
 results/
-src/
+src/*
 report-*
 timeline-*
 *.RData

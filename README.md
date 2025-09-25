@@ -2,11 +2,36 @@
 
 ## Detection and differential analysis of readthrough between two conditions.
 
-Examples created using the dataset provided in the publication : 
-Terrone S, Valat J, Fontrodona N, Giraud G et al. <b>RNA helicase-dependent gene looping impacts messenger RNA processing</b>. 
+Examples created using the dataset provided in the publication :    
+Terrone S, Valat J, Fontrodona N, Giraud G et al. <b>RNA helicase-dependent gene looping impacts messenger RNA processing</b>.    
 <i>Nucleic Acids Res</i> 2022 Sep 9;50(16):9226-9246. PMID: [36039747](https://pmc.ncbi.nlm.nih.gov/articles/PMC9458439/)  
 
 [GSE183205](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE183205) 
+
+
+
+## Results 
+
+![Terrone et al, 2022](img/Terrone2022_fig1B.png)
+
+
+N.B : The markers validated in <i>Terrone et al, 2022</i> (Figure 1B) are found to be significant : 
+- NCS1 
+- PPARD 
+- RAB36 
+- NCKAP5L
+- FBLN1 
+
+The SH3TC1 gene does not have significantly variable RT between siDDX and siGL2. 
+ - p-adj = 0,2360 et p-val = 0,01734, 
+ - log2FC = 1.61, 
+ - BM = 58.15   
+ 
+ IMAGES   
+
+
+## Input files  
+
 
 ## Nextflow pipeline 
 
@@ -41,8 +66,9 @@ Cached      : 22
 ```
 
  
-## Output files  
-
+## Output files  
+ 
+ 
 ├── 📄 Genes_10000bases_readthrough_suffix.bed  
 │    BED coordinates of selected genes **without** RT extension  
 │     (filtered biotypes: *protein_coding*, *pseudogene*, *lincRNA*, *lncRNA*, *processed_transcript*)
@@ -88,7 +114,7 @@ Cached      : 22
 │    
 ├── 📄 RT-Only_correctedStartGenes_10000bases_readthrough_suffix.bed  
 │    BED of readthrough regions only, corrected to avoid overlaps   
-│     with downstream genes and  adjusted start position based on strand direction
+│     with downstream genes and  adjusted start position based on strand direction      
 │       
 ├── 📄 File.fasta  
 │    Fasta file used as reference for Kallisto  
@@ -449,19 +475,6 @@ Done : 2025-09-25 12:03:16.582203
 ``` 
 
 
-## Results 
-
-N.B : The markers validated in <i>Terrone et al, 2022</i> (Figure 1B) are found to be significant : 
-- NCS1 
-- PPARD 
-- RAB36 
-- NCKAP5L
-- FBLN1 
-
-The SH3TC1 gene does not have significantly variable RT between siDDX and siGL2. 
- - p-adj = 0,2360 et p-val = 0,01734, 
- - log2FC = 1.61, 
- - BM = 58.15 
  
  
 
