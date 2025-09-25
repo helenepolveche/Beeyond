@@ -3,11 +3,11 @@
 # ===============================
 
 # ---- Entrées principales ----
-gtf: "data/references/Homo_sapiens.GRCh37.87.gtf"                        # Fichier GTF d'annotation
-fasta_ref: "data/references/Homo_sapiens.GRCh37.dna.primary_assembly.fa" # Génome FASTA de référence
+gtf: "data/references/Homo_sapiens.GRCh38.99.gtf"                        # Fichier GTF d'annotation
+fasta_ref: "data/references/Homo_sapiens.GRCh38.dna.primary_assembly.fa" # Génome FASTA de référence
 
 # ---- Étape 1 : REF_TO_KALLISTO (script R) ----
-suffix: "readthrough_GRCh37.87_20250901"                  # Suffixe ajouté aux noms de fichiers
+suffix: "readthrough_GRCh38.99_20250922"                  # Suffixe ajouté aux noms de fichiers
 rt_kb: 10000                                              # Taille région readthrough en bases
 chr_list: "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,X,Y,MT"
 min_exons: 1                                    # Nombre minimum d'exons
@@ -15,17 +15,17 @@ min_last_exon_bp: 1                             # Taille minimale du dernier exo
 threads: 4                                      # Threads utilisés dans l'étape R
 
 # ---- Étape 2 : BEDTOOLS_GETFASTA ----
-fasta_output_name: "Homo_sapiens.GRCh37.87.GenesAndRT.fasta"  # Nom du fichier FASTA généré
+fasta_output_name: "Homo_sapiens.GRCh38.99.GenesAndRT.fasta"  # Nom du fichier FASTA généré
 
 # ---- Étape 3 : KALLISTO_INDEX ----
-index_name: "GRCh37_GenesAndRT_20250903"          # Nom de l'index .idx à générer
+index_name: "GRCh38_GenesAndRT_20250922"          # Nom de l'index .idx à générer
 kallisto_index_dir: "results/kallisto_idx"         # Dossier où sera publié l'index
 kmer: 21 
 
 # ---- Étape 4 : KALLISTO_QUANT ----
 outdir_kallisto: "results/kallisto"                 # Dossier de sortie des quantifications
 fastq_glob: "data/fastq/*_{R1,R2}_cutadapt_match.fastq.gz" # Pattern pour trouver les FASTQ
-pseudobam: true       # on veut le pseudobam
+#pseudobam: true       # on veut le pseudobam
 
 # ----  Etape 5 : DEG RT ----
 deg_cond1_name: "siDDX"
@@ -38,13 +38,18 @@ deg_lfch: 4
 deg_outdir_base: "results/DEG"
 
 # --- Etape 6 : DEG des RT btw conditions
-
 lfch: 0.4 
 
+# --- Etape 7 : Généeration des images de covertures 
+threads_img: 2 # /!\ depend de la taille des bam, ne pas mettre beaucoup de threads!
+binSize: 50
+threshold_min: 2
+n_consecutive: 2
 
 # ===============================
 #   CONFIG RESSOURCES
 # ===============================
+
 outdir: "results"                               # Dossier général de sortie
 cpus: 6
 memory: "28 GB"

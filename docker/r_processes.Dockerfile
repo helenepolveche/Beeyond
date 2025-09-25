@@ -23,6 +23,14 @@ RUN Rscript -e "if (!'littler' %in% rownames(installed.packages())) install.pack
 test -e /usr/local/bin/install2.r || \
 ln -s /usr/local/lib/R/site-library/littler/examples/install2.r /usr/local/bin/install2.r
 
+# Installer pdftools et gridExtra avec leurs dépendances système
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libpoppler-cpp-dev && \
+    Rscript -e "install.packages(c('pdftools', 'gridExtra'), repos = 'https://cloud.r-project.org')" && \
+    rm -rf /var/lib/apt/lists/*
+    
+RUN Rscript -e "install.packages('zoo', repos = 'https://cloud.r-project.org')"
+
 # Répertoire de travail
 WORKDIR /work
 ENV R_DEFAULT_INTERNET_TIMEOUT=300

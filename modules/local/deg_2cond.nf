@@ -16,6 +16,7 @@ process DEG_2COND {
 
   output:
   path "*", emit: deg2cond_results
+  path "*_DESeq2_results.xlsx", emit: deg2cond_xlsx
 
   script:
   """

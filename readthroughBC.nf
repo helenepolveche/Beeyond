@@ -26,6 +26,7 @@ include { SAMTOOLS_FAIDX      } from './modules/local/samtools_faidx.nf'
 include { BAM_TO_BIGWIG    } from './modules/local/bam_to_bigwig.nf'
 include { DEG_RT } from './modules/local/DEG_RT.nf'
 include { DEG_2COND } from './modules/local/deg_2cond.nf'
+include { COV_IMG } from './modules/local/cov_image.nf'
 
 // === Params (écrasés par -params-file) ===
 // ref_to_kallisto 
@@ -47,6 +48,19 @@ params.kallisto_index_dir = params.kallisto_index_dir ?: 'data/kallisto_idx'
 params.outdir_kallisto    = params.outdir_kallisto ?: 'data/kallisto'
 params.fastq_glob         = params.fastq_glob ?: 'data/fastq/*_{R1,R2}_cutadapt_match.fastq.gz'
 
+// DEG last exons vs RT 
+params.deg_lfch           = params.deg_lfch ?: 4
+params.deg_outdir_base    = params.deg_outdir_base ?: "results/DEG"
+
+// DEG RT in condition
+params.lfch               = params.lfch ?: 0.4 
+
+// cov img 
+params.binSize            = params.binSize ?: 50
+params.threshold_min      = params.threshold_min ?: 2
+params.n_consecutive      = params.n_consecutive ?: 2
+params.threads_img        = params.threads_img ?: 2
+
 // ressources & containers (publishDir se basent sur params.outdir / outdir_kallisto / kallisto_index_dir)
 params.outdir             = params.outdir ?: 'results'
 params.cpus               = params.cpus ?: 4
@@ -62,12 +76,16 @@ if( !RSCRIPT_FILE.exists() )
   error "R script not found at ${RSCRIPT_FILE}"
   
 def DEG_RSCRIPT = file("${projectDir}/bin/DEG_RT.R")
-if( !RSCRIPT_FILE.exists() )
-  error "R script not found at ${RSCRIPT_FILE}"
+if( !DEG_RSCRIPT.exists() )
+  error "R script not found at ${DEG_RSCRIPT}"
   
 def DEGBTW_RSCRIPT = file("${projectDir}/bin/DEG_2cond.R")
 if( !DEGBTW_RSCRIPT.exists() )
   error "R script not found at ${DEGBTW_RSCRIPT}"
+  
+def COV_RSCRIPT = file("${projectDir}/bin/pseudoCounts.R")
+if( !COV_RSCRIPT.exists() )
+  error "R script not found at ${COV_RSCRIPT}"
   
 if( params.fasta_ref == null || !file(params.fasta_ref).exists() )
   error "Reference FASTA not found: ${params.fasta_ref}"
@@ -89,10 +107,6 @@ Channel
   }
   //.view { "READS_PAIRS => ${it}" }             // debug: montre bien les .fastq.gz
   .set { READS_PAIRS }
-
-  // Tous les dossiers d’échantillons générés par Kallisto
-  ALL_KALLISTO_DIRS = Channel
-  .fromPath("${params.outdir_kallisto}/*", type: 'dir')
 
 // ==================== Workflow ====================
 workflow {
@@ -146,29 +160,54 @@ workflow {
   
   BAM_TO_BIGWIG( BAM_WITH_SIZES )
   
-  // Liste des dossiers kallisto pour les deux conditions DEG
+  // Tous les dossiers d’échantillons générés par Kallisto
+  //ALL_KALLISTO_DIRS = Channel
+  //.fromPath("${params.outdir_kallisto}/*", type: 'dir')
+  
+  //println ">>> outdir_kallisto = ${params.outdir_kallisto}"
+  
+  //Channel
+  //.fromPath("${params.outdir_kallisto}/*", type: 'dir')
+  //.view { "ALL_KALLISTO_DIR => $it \t isDir: ${it.isDirectory()}" }
+  //.set { ALL_KALLISTO_DIRS }
+  
+  KALLISTO_QUANT_PSEUDOBAM.out.quant_dir
+  .map { dir ->
+    println ">> Quant dir found: ${dir}"
+    dir
+  }
+  .map { it -> file(it.toString()) } // Convertit en File pour accéder à .name et .baseName
+  .view { "ALL_KALLISTO_DIR => ${it.baseName}" }
+  .set { ALL_KALLISTO_DIRS }
+  
+  // Condition 1
   ALL_KALLISTO_DIRS
-    .filter { it.name.startsWith(params.deg_cond1_prefix as String) }
+    .filter { it.baseName.startsWith(params.deg_cond1_prefix as String) }
+    .view { "COND1 DIR => ${it.baseName}" }
     .collect()
-    .map { dirs -> tuple(params.deg_cond1_name, dirs, params.deg_lfch as int, params.cpus as int, DEG_RSCRIPT) }
+    .view { "COND1 COLLECTED => ${it*.baseName}" }
+    .map { dirs -> 
+      println "Mapping condition 1: ${dirs*.baseName}"
+      tuple(params.deg_cond1_name, dirs, params.deg_lfch as int, params.cpus as int, DEG_RSCRIPT)
+    }
     .set { DEG_IN1 }
-
+  
+  // Condition 2
   ALL_KALLISTO_DIRS
-    .filter { it.name.startsWith(params.deg_cond2_prefix as String) }
+    .filter { it.baseName.startsWith(params.deg_cond2_prefix as String) }
+    .view { "COND2 DIR => ${it.baseName}" }
     .collect()
-    .map { dirs -> tuple(params.deg_cond2_name, dirs, params.deg_lfch as int, params.cpus as int, DEG_RSCRIPT) }
+    .view { "COND2 COLLECTED => ${it*.baseName}" }
+    .map { dirs -> 
+      println "Mapping condition 2: ${dirs*.baseName}"
+      tuple(params.deg_cond2_name, dirs, params.deg_lfch as int, params.cpus as int, DEG_RSCRIPT)
+    }
     .set { DEG_IN2 }
 
   // Fusion = 1 seul canal
   DEG_IN1
     .mix(DEG_IN2)
     .set { DEG_IN }
-
-  // attend que KALLISTO_QUANT_PSEUDOBAM ait fini
-  KALLISTO_QUANT_PSEUDOBAM.out.quant_dir
-    .collect()
-    .map { _ -> true }
-    .set { KALLISTO_READY }
 
   //DEG_IN
   //  .join(KALLISTO_READY)
@@ -199,6 +238,18 @@ workflow {
     DEGBTW_RSCRIPT
   )
 
+  COV_IMG(
+    params.deg_cond1_name,
+    params.deg_cond2_name,
+    DEG_2COND.out.deg2cond_xlsx, // xlsx
+    file(params.outdir_kallisto), 
+    params.binSize as int,
+    params.threshold_min as int,
+    params.n_consecutive as int,
+    params.threads_img as int,
+    COV_RSCRIPT
+  )
+  
   workflow.onComplete {
     log.info "Workflow finished: all processes executed successfully"
   }
