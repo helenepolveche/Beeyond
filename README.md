@@ -12,10 +12,9 @@ Terrone S, Valat J, Fontrodona N, Giraud G et al. <b>RNA helicase-dependent gene
 
 ## Results 
 
-<center>
 ![Terrone et al, 2022](img/Terrone2022_fig1B.png)
-</center>
 
+  
 The markers validated in <i>Terrone et al, 2022</i> (Figure 1B) are found to be significant : 
 - NCS1 
 - PPARD 
@@ -72,7 +71,7 @@ Cached      : 22
  
 ├── 📄 Genes_10000bases_readthrough_suffix.bed  
 │    BED coordinates of selected genes **without** RT extension  
-│     (filtered biotypes: *protein_coding*, *pseudogene*, *lincRNA*, *lncRNA*, *processed_transcript*)
+│     (filtered biotypes: *protein_coding*, *pseudogene*, *lincRNA*, *lncRNA*, *processed_transcript*)     
 |     
 ├── 📄 GenesAndRT_10000bases_readthrough_suffix.bed    
 │    BED coordinates of genes **with readthrough regions**,  
@@ -80,7 +79,7 @@ Cached      : 22
 │    
 ├── 📄 GenesAndRT_infos_10000bases_readthrough_suffix.xlsx    
 │    Excel file with combined gene + RT regions and  
-│     region lengths (e.g., exon size, RT size, total region)
+│     region lengths (e.g., exon size, RT size, total region)      
 │     
 
 | chrom	| start | end |	symbol |	score |	strand | size | 
@@ -153,7 +152,7 @@ Cached      : 22
 │   ├── 📄 normcounts.csv  
 │   │    Normalized counts file   
 │   ├── 📄 cond1-vs-cond2_DESeq2_results.xlsx    
-│   │    Differential expression between condition 1 and condition 2    
+│   │    Differential expression between condition 1 and condition 2 (2 sheets)     
 │   │    
 
 | Column name                      | Description                                                                            |
@@ -180,11 +179,10 @@ Cached      : 22
 
 
 
-## Docker Files
-
 
 ## Manual usage of each step 
   
+- R Packages :    
   
 | Source        | Package           | Description                                                                 |
 |---------------|-------------------|-----------------------------------------------------------------------------|
@@ -210,13 +208,29 @@ Cached      : 22
 | **Other**     | `littler`         | Lightweight R scripting (includes `install2.r` for Docker builds)          |
   
   
-
 Tools : 
 - R ( 4.5.1 )  
 - bedtools ( 2.31.1 )
 - kallisto ( 0.48.0 )  
 - bedGraphToBigWig 
 
+### Docker Files
+
+- r_processes steps  
+```
+docker pull polvechehelene/r_processes:latest 
+```  
+  
+- bed & bw steps  
+``` 
+docker pull polvechehelene/r_processes:latest  
+```  
+  
+- kallisto steps  
+```  
+docker pull polvechehelene/r_processes:latest  
+```  
+   
 ### Step 1 
 
 Obtaining a bed file to get the coordinates of each last exon and exon + 10kb 

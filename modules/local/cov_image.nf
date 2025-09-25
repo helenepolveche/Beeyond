@@ -1,11 +1,11 @@
 process COV_IMG {
   tag "Images generation"
-  //publishDir "${params.outdir}/DEG/${cond1_base}-vs-${cond2_base}", mode: 'copy'
+  publishDir "${params.outdir}", mode: 'copy'
   
   memory params.memory
   time   params.time
   cpus params.threads_img
-  container params.container_deg
+  container params.container_ref
 
   input: // il faut le fichier xlsx, cond1 et cond2 et dossier kallisto
   val deg_cond1_name

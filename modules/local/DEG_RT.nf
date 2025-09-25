@@ -6,7 +6,7 @@ process DEG_RT {
   cpus params.cpus
   memory params.memory
   time params.time
-  container params.container_deg   // défini dans nextflow.config
+  container params.container_ref   
 
   input:
   tuple val(cond_name), val(dirs_list), val(lfch), val(nthreads), path(rscript)

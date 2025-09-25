@@ -26,7 +26,7 @@ option_list = list(
    make_option(c("-m", "--size_mini_lastexon"), type="integer", default=1,
                help="Minimum size of last exon for each gene [default= %default] bp ", metavar="number"),
    make_option(c("-c", "--chr"), type="character", default="1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,X,Y,MT",
-               help="List of chromosomes you want to keep (default: humain chr) [default= %default]"),
+               help="List of chromosomes you want to keep (default: human chr) [default= %default]"),
     make_option(c("-t", "--threads"), type="integer", default=1,
                 help="Number of process parallelization [default= %default]")
 );

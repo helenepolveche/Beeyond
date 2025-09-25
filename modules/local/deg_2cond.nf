@@ -5,7 +5,7 @@ process DEG_2COND {
   cpus   2
   memory params.memory
   time   params.time
-  container params.container_deg
+  container params.container_ref
 
   input:
   tuple val(cond1_base), path(cond1_csv)

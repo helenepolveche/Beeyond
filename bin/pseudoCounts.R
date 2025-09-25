@@ -414,5 +414,3 @@ seg_coverage(path_infos = opt$path_infos,
              n_consecutive = opt$nconsecutive )
 
 plan(sequential)
-
-## next step : verifier comptage rawmean_exon (18/10/24)

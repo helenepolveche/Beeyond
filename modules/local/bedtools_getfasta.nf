@@ -6,7 +6,7 @@ process BEDTOOLS_GETFASTA {
   cpus params.cpus
   memory params.memory
   time params.time
-  container params.container_bedtools
+  container params.container_bwtools
 
   input:
   path fasta_ref

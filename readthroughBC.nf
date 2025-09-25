@@ -173,19 +173,19 @@ workflow {
   
   KALLISTO_QUANT_PSEUDOBAM.out.quant_dir
   .map { dir ->
-    println ">> Quant dir found: ${dir}"
+    //println ">> Quant dir found: ${dir}"
     dir
   }
   .map { it -> file(it.toString()) } // Convertit en File pour accéder à .name et .baseName
-  .view { "ALL_KALLISTO_DIR => ${it.baseName}" }
+  //.view { "ALL_KALLISTO_DIR => ${it.baseName}" }
   .set { ALL_KALLISTO_DIRS }
   
   // Condition 1
   ALL_KALLISTO_DIRS
     .filter { it.baseName.startsWith(params.deg_cond1_prefix as String) }
-    .view { "COND1 DIR => ${it.baseName}" }
+    //.view { "COND1 DIR => ${it.baseName}" }
     .collect()
-    .view { "COND1 COLLECTED => ${it*.baseName}" }
+    //.view { "COND1 COLLECTED => ${it*.baseName}" }
     .map { dirs -> 
       println "Mapping condition 1: ${dirs*.baseName}"
       tuple(params.deg_cond1_name, dirs, params.deg_lfch as int, params.cpus as int, DEG_RSCRIPT)
@@ -195,11 +195,11 @@ workflow {
   // Condition 2
   ALL_KALLISTO_DIRS
     .filter { it.baseName.startsWith(params.deg_cond2_prefix as String) }
-    .view { "COND2 DIR => ${it.baseName}" }
+    //.view { "COND2 DIR => ${it.baseName}" }
     .collect()
-    .view { "COND2 COLLECTED => ${it*.baseName}" }
+    //.view { "COND2 COLLECTED => ${it*.baseName}" }
     .map { dirs -> 
-      println "Mapping condition 2: ${dirs*.baseName}"
+      //println "Mapping condition 2: ${dirs*.baseName}"
       tuple(params.deg_cond2_name, dirs, params.deg_lfch as int, params.cpus as int, DEG_RSCRIPT)
     }
     .set { DEG_IN2 }
