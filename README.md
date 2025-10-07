@@ -30,6 +30,37 @@ The SH3TC1 gene does not have significantly variable RT between siDDX and siGL2.
  IMAGES   
 
 
+## Nextflow pipeline 
+
+```
+nextflow run . -main-script ./readthroughBC.nf -profile docker -params-file params_config.yaml -with-report -resume -with-timeline -with-dag dag.html
+
+ N E X T F L O W   ~  version 25.04.6
+
+Launching `./readthroughBC.nf` [magical_boltzmann] DSL2 - revision: bbea702c5f
+
+executor >  local (26)
+[de/0fe2ea] REF_TO_KALLISTO (Homo_sapiens.GRCh38.99)                                 [100%] 1 of 1 ✔
+[ab/1e1633] BEDTOOLS_GETFASTA (GenesAndRT_10000bases_readthrough_GRCh38.99_20250930) [100%] 1 of 1 ✔
+[64/c5645c] SAMTOOLS_FAIDX (Homo_sapiens.GRCh38.99.GenesAndRT)                       [100%] 1 of 1 ✔
+[9c/9c5a98] KALLISTO_INDEX (Homo_sapiens.GRCh38.99.GenesAndRT)                       [100%] 1 of 1 ✔
+[e9/a811a7] KALLISTO_QUANT_PSEUDOBAM (5Y_siDDX5-17_B1)                               [100%] 6 of 6 ✔
+[29/96a6af] SAMTOOLS_SORT_INDEX (5Y_siDDX5-17_B1)                                    [100%] 6 of 6 ✔
+[10/ee2656] BAM_TO_BIGWIG (5Y_siDDX5-17_B1)                                          [100%] 6 of 6 ✔
+[97/71ae05] DEG_RT (siDDX)                                                           [100%] 2 of 2 ✔
+[94/15159a] DEG_2COND (siDDX-vs-siGL2)                                               [100%] 1 of 1 ✔
+[0c/42b1b0] COV_IMG (Images generation)                                              [100%] 1 of 1 ✔
+Workflow finished: all processes executed successfully
+Completed at: 30-Sep-2025 18:49:15
+Duration    : 2h 23m 31s
+CPU hours   : 6.6
+Succeeded   : 26
+
+
+
+```
+ 
+ 
 ## Input Configuration (`params_config.yaml`)
 
 This configuration file defines all input and analysis parameters required to run the pipeline.
@@ -54,7 +85,7 @@ This configuration file defines all input and analysis parameters required to ru
 
 ---
 
-### `REF_TO_KALLISTO`
+### `REF_TO_KALLISTO`  
 
 | Parameter            | Description                                                                 |
 |----------------------|-----------------------------------------------------------------------------|
@@ -85,13 +116,12 @@ This configuration file defines all input and analysis parameters required to ru
 
 ---
 
-### `KALLISTO_QUANT`
+### `KALLISTO_QUANT`, `SAMTOOLS_SORT_INDEX` & `BAM_TO_BIGWIG`  
 
 | Parameter         | Description                                                                 |
 |-------------------|-----------------------------------------------------------------------------|
 | `outdir_kallisto` | Output directory for kallisto quantifications                               |
 | `fastq_glob`      | Glob pattern to locate input FASTQ files                                    |
-| `pseudobam`       | (Optional) If enabled, generate pseudo-BAMs                                 |
 
 ---
 
@@ -120,47 +150,12 @@ This configuration file defines all input and analysis parameters required to ru
 
 | Parameter         | Description                                                         |
 |-------------------|---------------------------------------------------------------------|
-| `threads_img`     | Number of threads used for image generation (adjust to BAM size)    |
+| `threads_img`     | Number of threads used for image generation (adjust to BAM size, Highly resource-intensive (RAM))    |
 | `binSize`         | Bin size in base pairs                                              |
 | `threshold_min`   | Minimum signal threshold for a bin to be considered expressed       |
 | `n_consecutive`   | Minimum number of consecutive bins above threshold to define a peak |
 
 ---
-
-
-
-
-## Nextflow pipeline 
-
-A REFAIRE 
-
-```
-nextflow run . -main-script ./readthroughBC.nf -profile docker -params-file params_config.yaml
-
- N E X T F L O W   ~  version 25.04.6
-
-Launching `./readthroughBC.nf` [desperate_brazil] DSL2 - revision: e6d1e8a276
-
-executor >  local (4)
-[f5/8a618a] REF_TO_KALLISTO (Homo_sapiens.GRCh37.75)                                 [100%] 1 of 1, cached: 1 ✔
-[31/3a5f52] BEDTOOLS_GETFASTA (GenesAndRT_10000bases_readthrough_GRCh37.75_20250922) [100%] 1 of 1, cached: 1 ✔
-[c4/f8852f] SAMTOOLS_FAIDX (Homo_sapiens.GRCh37.75.GenesAndRT)                       [100%] 1 of 1, cached: 1 ✔
-[f6/5ebe85] KALLISTO_INDEX (Homo_sapiens.GRCh37.75.GenesAndRT)                       [100%] 1 of 1, cached: 1 ✔
-[15/de15e9] KALLISTO_QUANT_PSEUDOBAM (5Y_siDDX5-17_B1)                               [100%] 6 of 6, cached: 6 ✔
-[d5/977166] SAMTOOLS_SORT_INDEX (5Y_siDDX5-17_B2)                                    [100%] 6 of 6, cached: 6 ✔
-[19/e1dcc5] BAM_TO_BIGWIG (5Y_siDDX5-17_B3)                                          [100%] 6 of 6, cached: 6 ✔
-[45/a4fbb3] DEG_RT (siGL2)                                                           [100%] 2 of 2 ✔
-[c1/ec8fb6] DEG_2COND (siDDX-vs-siGL2)                                               [100%] 1 of 1 ✔
-[65/e24dcc] COV_IMG (Images generation)                                              [100%] 1 of 1 ✔
-Workflow finished: all processes executed successfully
-Completed at: 25-Sep-2025 11:42:56
-Duration    : 44m 34s
-CPU hours   : 6.7 (78% cached)
-Succeeded   : 4
-Cached      : 22
-
-
-```
 
  
 ## Output files  
