@@ -1,38 +1,37 @@
 # ===============================
-#   PARAMÈTRES GLOBAUX
+#   GLOBAL PARAMETERS
 # ===============================
 
 # ---- Entrées principales ----
-gtf: "data/references/Homo_sapiens.GRCh38.99.gtf"                        # Fichier GTF d'annotation
-fasta_ref: "data/references/Homo_sapiens.GRCh38.dna.primary_assembly.fa" # Génome FASTA de référence
+gtf: "data/references/Homo_sapiens.GRCh38.99.gtf"                        
+fasta_ref: "data/references/Homo_sapiens.GRCh38.dna.primary_assembly.fa" 
 
 # ---- REF_TO_KALLISTO (script R) ----
-suffix: "readthrough_GRCh38.99_20250925"                  # Suffixe ajouté aux noms de fichiers
-rt_kb: 10000                                              # Taille région readthrough en bases
+suffix: "DDX17_2rep_GRCh38.99_20251007"                  
+rt_kb: 10000                                              
 chr_list: "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,X,Y,MT"
-min_exons: 1                                    # Nombre minimum d'exons
-min_last_exon_bp: 1                             # Taille minimale du dernier exon
-threads: 4                                      # Threads utilisés dans l'étape R
+min_exons: 1                                    
+min_last_exon_bp: 1                             
+threads: 4                                      
 
 # ---- BEDTOOLS_GETFASTA ----
-fasta_output_name: "Homo_sapiens.GRCh38.99.GenesAndRT.fasta"  # Nom du fichier FASTA généré
+fasta_output_name: "Homo_sapiens.GRCh38.99.GenesAndRT.fasta"  
 
 # ---- KALLISTO_INDEX ----
-index_name: "GRCh38_GenesAndRT_20250925"          # Nom de l'index .idx à générer
-kallisto_index_dir: "results/kallisto_idx"         # Dossier où sera publié l'index
+index_name: "GRCh38_GenesAndRT_20251007"         
+kallisto_index_dir: "results/kallisto_idx"         
 kmer: 21 
 
 # ----  KALLISTO_QUANT_PSEUDOBAM ----
-outdir_kallisto: "results/kallisto"                 # Dossier de sortie des quantifications
-fastq_glob: "data/fastq/*_{R1,R2}_cutadapt_match.fastq.gz" # Pattern pour trouver les FASTQ
-#pseudobam: true       # on veut le pseudobam
+outdir_kallisto: "results/kallisto"                 
+fastq_glob: "data/fastq_VC/*_{R1,R2}.fastq.gz" 
 
 # ---- DEG_RT ----
-deg_cond1_name: "siDDX"
-deg_cond1_prefix: "5Y_siDDX"
+deg_cond1_name: "siDDX17"
+deg_cond1_prefix: "siDDX17_CT"
 
 deg_cond2_name: "siGL2"
-deg_cond2_prefix: "5Y_siGL2"
+deg_cond2_prefix: "siGL2_CT"
 
 deg_lfch: 4
 deg_outdir_base: "results/DEG"
@@ -41,7 +40,7 @@ deg_outdir_base: "results/DEG"
 lfch: 0.4 
 
 # --- COV_IMG ----
-threads_img: 2 # /!\ depend de la taille des bam, ne pas mettre beaucoup de threads!
+threads_img: 2 # /!\ Highly resource-intensive (RAM)
 binSize: 50
 threshold_min: 2
 n_consecutive: 2
@@ -50,7 +49,7 @@ n_consecutive: 2
 #   CONFIG RESSOURCES
 # ===============================
 
-outdir: "results"                               # Dossier général de sortie
+outdir: "results"                               
 cpus: 6
 memory: "28 GB"
 time: "12h"

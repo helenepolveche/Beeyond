@@ -108,9 +108,9 @@ bin_cons <- function(dt_RT_min_size_ex, bin_size = 50, threshold_mean = 2, n_con
   # Creer des bins fonction des positions
   
   if ( nrow(dt_RT_min_size_ex) > bin_size){
-  dt_RT_min_size_ex <- dt_RT_min_size_ex %>%
-    mutate(bin = cut(position, breaks = seq(0, max(position), by = bin_size), 
-                     include.lowest = TRUE, labels = FALSE))
+    dt_RT_min_size_ex <- dt_RT_min_size_ex %>%
+      mutate(bin = cut(position, breaks = seq(0, max(position), by = bin_size), 
+                       include.lowest = TRUE, labels = FALSE))
   } else {
     dt_RT_min_size_ex <- dt_RT_min_size_ex %>% 
       mutate(bin = 1)
@@ -151,13 +151,13 @@ plot_cov <- function(bigwig_data, transcript_name, id_name, infos,
     nbr_start_RT <- dt_RT[ 1, "position"]
     if ( dt_RT[1, "position"] <= infos_transcrit$size_exon ){
       dt_RT_min_size_ex <- dt_RT[(infos_transcrit$size_exon - (nbr_start_RT-1)):nrow(dt_RT),] %>% 
-      mutate(position = position - infos_transcrit$size_exon)
+        mutate(position = position - infos_transcrit$size_exon)
     } else {
-        dt_RT_min_size_ex <-  as.data.frame(matrix(nc=2, nr=0))
-        colnames(dt_RT_min_size_ex) <- c("position", "counts")
-        dt_RT_min_size_ex[1, ] <- c(NA, NA)    
+      dt_RT_min_size_ex <-  as.data.frame(matrix(nc=2, nr=0))
+      colnames(dt_RT_min_size_ex) <- c("position", "counts")
+      dt_RT_min_size_ex[1, ] <- c(NA, NA)    
     }
-
+    
     if ( !is.na(dt_RT_min_size_ex[1, "position"] ) && dt_RT_min_size_ex[1, "position"] == 0 ){ 
       end_RT <- bin_cons(dt_RT_min_size_ex, bin_size = bin_size,
                          threshold_mean = threshold_mean, n_consecutive = n_consecutive) 
@@ -181,33 +181,33 @@ plot_cov <- function(bigwig_data, transcript_name, id_name, infos,
   
   
   if (nrow(dt_RT) > 0) {
-
-      dt_RT$positions_centered <- dt_RT$position - infos_transcrit$size_exon
-      dt_exon$positions_centered <- dt_exon$position - infos_transcrit$size_exon
-      
-      p <- ggplot(dt_RT, aes(x = positions_centered, y = counts)) +
-        geom_col(fill = "steelblue", alpha = 0.85, color = NA) +
-        theme_minimal() +
-        theme(
-          axis.title = element_blank(),      
-          plot.title = element_text(hjust = 0.2), 
-          panel.border = element_blank() ,    
-        ) 
-      if (!is_null(end_RT)){
-        p <- p +
-          geom_vline(xintercept = end_RT, color = "gold2", linewidth = 1.5, alpha = 0.8) 
-      } else {
-        p <- p + 
-          geom_vline(xintercept = 0, color = "gold2", linewidth = 1.5, alpha = 0.8) 
-      }
+    
+    dt_RT$positions_centered <- dt_RT$position - infos_transcrit$size_exon
+    dt_exon$positions_centered <- dt_exon$position - infos_transcrit$size_exon
+    
+    p <- ggplot(dt_RT, aes(x = positions_centered, y = counts)) +
+      geom_col(fill = "steelblue", alpha = 0.85, color = NA) +
+      theme_minimal() +
+      theme(
+        axis.title = element_blank(),      
+        plot.title = element_text(hjust = 0.2), 
+        panel.border = element_blank() ,    
+      ) 
+    if (!is_null(end_RT)){
       p <- p +
-        geom_vline(xintercept = 0, color = "red", linewidth = 1, alpha = 0.8) 
-      
-      if (nrow(dt_exon) > 0) {
-        p <- p + 
-          geom_col(data = dt_exon, aes(x = positions_centered, y = counts), 
-                   fill = "black", alpha = 0.9, color = NA) 
-      } 
+        geom_vline(xintercept = end_RT, color = "gold2", linewidth = 1.5, alpha = 0.8) 
+    } else {
+      p <- p + 
+        geom_vline(xintercept = 0, color = "gold2", linewidth = 1.5, alpha = 0.8) 
+    }
+    p <- p +
+      geom_vline(xintercept = 0, color = "red", linewidth = 1, alpha = 0.8) 
+    
+    if (nrow(dt_exon) > 0) {
+      p <- p + 
+        geom_col(data = dt_exon, aes(x = positions_centered, y = counts), 
+                 fill = "black", alpha = 0.9, color = NA) 
+    } 
   } else {
     dt_RT <- data.frame(positions_centered = NA, counts = NA )
     dt_RT[1,] <- c(-infos_transcrit$size_exon - 500, 0)
@@ -221,7 +221,7 @@ plot_cov <- function(bigwig_data, transcript_name, id_name, infos,
         axis.title = element_blank(),      
         plot.title = element_text(hjust = 0.2), 
         panel.border = element_blank() ,    
-       ) 
+      ) 
     
   }  
   return(list("img"= p, "max"= max(dt_RT$counts), "end_RT"= end_RT )) 
@@ -239,11 +239,11 @@ find_bw_files <- function(subdirs) {
 seg_coverage <- function(path_infos, bw_dir, dir_cond1, dir_cond2, output = "./",
                          bin_size = 50, threshold_mean = 2, 
                          n_consecutive = 2){
-
+  
   message(paste0( "Start : ", Sys.time()))
   
   infos <- read_excel(path_infos, sheet = "sig")
-    
+  
   subdirs <- list.dirs(path = bw_dir, full.names = TRUE, recursive = FALSE)
   subdirs_cond1 <- subdirs[grepl(dir_cond1, basename(subdirs))]
   subdirs_cond2 <- subdirs[grepl(dir_cond2, basename(subdirs))]
@@ -287,7 +287,7 @@ seg_coverage <- function(path_infos, bw_dir, dir_cond1, dir_cond2, output = "./"
                         id_name = id_name, infos = infos,
                         bin_size = bin_size, threshold_mean = threshold_mean, 
                         n_consecutive = n_consecutive)
-     
+      
       gp1[[j]] <- cond1$img 
       gm1[[j]] <- cond1$max 
       gend1[[j]] <- cond1$end_RT 
@@ -323,16 +323,16 @@ seg_coverage <- function(path_infos, bw_dir, dir_cond1, dir_cond2, output = "./"
         xlim( as.numeric( -1 *  (ceiling(  infos[i, "size_exon"] / 10) * 10) ) , as.numeric(infos[i, "size_RT"] + 10)) +
         annotate("text", x = as.numeric(- infos[i, "size_exon"]) ,
                  y = y_max - round(x = (y_max * 10 / 100), digits = 0 ),
-                               label = as.numeric( - (infos[i, "size_exon"]-1)), color = "black",
-                               vjust = 1 , fontface = "bold")
+                 label = as.numeric( - (infos[i, "size_exon"]-1)), color = "black",
+                 vjust = 1 , fontface = "bold")
       if ( ! is_null(gend1[[k]])){
-      gp1[[k]] <- gp1[[k]] + 
+        gp1[[k]] <- gp1[[k]] + 
           annotate("text", x = gend1[[k]] ,
-                 y = y_max - round(x = (y_max * 10 / 100), digits = 0 ),
-                 label = gend1[[k]], color = "orange",
-                 vjust = 1,  , hjust = -1 , fontface = "bold") 
+                   y = y_max - round(x = (y_max * 10 / 100), digits = 0 ),
+                   label = gend1[[k]], color = "orange",
+                   vjust = 1,  , hjust = -1 , fontface = "bold") 
       }
-        
+      
     }
     for (k in 1:length(bg_cond2)){
       gp2[[k]] <- gp2[[k]] + ylim(0, y_max) +
@@ -352,18 +352,18 @@ seg_coverage <- function(path_infos, bw_dir, dir_cond1, dir_cond2, output = "./"
     
     # gridExtra
     invisible(pdf(paste0(subDir,"/",id_name, ".pdf"), width = 12, height = 4))
-          grid.draw(arrangeGrob(arrangeGrob(grobs = gp1, 
-                                  nrow = length(gp1), 
-                                  top = basename(dir_cond1)),
-                      arrangeGrob(grobs = gp2, 
-                                  nrow = length(gp2), 
-                                  top = basename(dir_cond2)
-                      ),   
-                      ncol = 2, top = id_name))
-          #grid.draw(fl_plots)
-      invisible(dev.off())
-      invisible(gc())
-      
+    grid.draw(arrangeGrob(arrangeGrob(grobs = gp1, 
+                                      nrow = length(gp1), 
+                                      top = basename(dir_cond1)),
+                          arrangeGrob(grobs = gp2, 
+                                      nrow = length(gp2), 
+                                      top = basename(dir_cond2)
+                          ),   
+                          ncol = 2, top = id_name))
+    #grid.draw(fl_plots)
+    invisible(dev.off())
+    invisible(gc())
+    
     NULL # Permet à la boucle foreach de ne pas collecter d'informations
     
   }
@@ -372,24 +372,24 @@ seg_coverage <- function(path_infos, bw_dir, dir_cond1, dir_cond2, output = "./"
   message("Step 3/3 - Combine PDF files")
   
   #Combine all pdf files
- pdf_files <- list.files(path = subDir, pattern = ".*\\.pdf", 
+  pdf_files <- list.files(path = subDir, pattern = ".*\\.pdf", 
                           full.names = TRUE, recursive = FALSE)
- ## Contourner l'erreur too many files avec la fonction pdf_combine()
- batch_size <- 100
- combined_files <- list()
-for (i in seq(1, length(pdf_files), by = batch_size)) {
+  ## Contourner l'erreur too many files avec la fonction pdf_combine()
+  batch_size <- 100
+  combined_files <- list()
+  for (i in seq(1, length(pdf_files), by = batch_size)) {
+    
+    batch_files <- pdf_files[i:min(i + batch_size - 1, length(pdf_files))]
+    combined_file <- paste0(subDir, "/combined_batch_", ceiling(i / batch_size), ".pdf")
+    invisible(pdf_combine(batch_files, output = combined_file))
+    combined_files <- c(combined_files, combined_file)
+  }
+  invisible(pdf_combine(combined_files, output = paste0(subDir, "/coverage_plots.pdf")))
+  invisible(file.remove(pdf_files))
+  combined_pdf <- list.files(path = subDir, pattern = "^combined_batch.*\\.pdf$", full.names = TRUE)
+  invisible(file.remove(combined_pdf))
   
-  batch_files <- pdf_files[i:min(i + batch_size - 1, length(pdf_files))]
-  combined_file <- paste0(subDir, "/combined_batch_", ceiling(i / batch_size), ".pdf")
-  invisible(pdf_combine(batch_files, output = combined_file))
-  combined_files <- c(combined_files, combined_file)
-}
- invisible(pdf_combine(combined_files, output = paste0(subDir, "/coverage_plots.pdf")))
- invisible(file.remove(pdf_files))
- combined_pdf <- list.files(path = subDir, pattern = "^combined_batch.*\\.pdf$", full.names = TRUE)
- invisible(file.remove(combined_pdf))
-
- message(paste0( "Done : ", Sys.time()))
+  message(paste0( "Done : ", Sys.time()))
 }
 
 

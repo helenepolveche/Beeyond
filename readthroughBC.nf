@@ -98,8 +98,8 @@ Channel.fromPath(params.fasta_ref).set { FASTA_REF_CH }
 Channel
   .fromFilePairs(params.fastq_glob, size: 2)   // <-- size:2 garantit 2 fichiers par clé
   .map { sid, reads ->                         // reads est une ArrayList [R1, R2]
-    def r1 = reads.find { it.name =~ /_R1_/ }
-    def r2 = reads.find { it.name =~ /_R2_/ }
+    def r1 = reads.find { it.name =~ /_R1/ }
+    def r2 = reads.find { it.name =~ /_R2/ }
     assert r1 && r2 : "R1/R2 introuvables pour ${sid} (pattern: ${params.fastq_glob})"
     def toks = (sid as String).split('_')
     def cond = (toks.size() >= 2) ? toks[1] : 'NA'
@@ -140,9 +140,11 @@ workflow {
 
   // 4) Quantif pour toutes les paires
   READS_PAIRS
+    //.view()
     .combine( KALLISTO_INDEX.out.idx )
     .map { sid, cond, r1, r2, idx -> tuple(sid, cond, r1, r2, idx) }
     .set { READS_WITH_IDX }
+    
 
   KALLISTO_QUANT_PSEUDOBAM( READS_WITH_IDX )
 
@@ -187,7 +189,7 @@ workflow {
     .collect()
     //.view { "COND1 COLLECTED => ${it*.baseName}" }
     .map { dirs -> 
-      println "Mapping condition 1: ${dirs*.baseName}"
+      //println "Mapping condition 1: ${dirs*.baseName}"
       tuple(params.deg_cond1_name, dirs, params.deg_lfch as int, params.cpus as int, DEG_RSCRIPT)
     }
     .set { DEG_IN1 }
