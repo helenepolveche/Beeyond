@@ -283,10 +283,12 @@ DEG_conds <- function(cts.cond1 , cts.cond2 , output = "./", LFCh = 0.4, coordFi
 
 
 # cts.cond1 <- "./results/siDDX/rawcounts.csv"
+cts.cond1 <- "./results/DEG/siDDX17/rawcounts.csv"
+cts.cond2 <- "./results/DEG/siGL2/rawcounts.csv"
 # cts.cond2 <- "./results/siGL2/rawcounts.csv"
-# output <- "./results/"
-# LFCh <- 0.4
-# coordFile <- "./results/GenesAndRT_infos_10000bases_20241007.xlsx"
+output <- "./results/DEG/test_siDDX-vs-Ctrl"
+LFCh <- 0.4
+coordFile <- "./results/GenesAndRT_infos_10000bases_DDX17_2rep_GRCh38.99_20251007.xlsx"
 
 DEG_conds(cts.cond1 = opt$cond1, cts.cond2 = opt$cond2, 
           output = opt$out, LFCh = opt$lfch, coordFile = opt$coordFile )
