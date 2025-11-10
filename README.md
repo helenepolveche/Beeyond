@@ -1,8 +1,7 @@
-# Beeyond
+# Beeyond : Detection and differential analysis of readthrough between two conditions. 
 
 <img src="img/beeyond_logo_white.png" alt="beeyond logo" width="150" height="150">
 
-## Detection and differential analysis of readthrough between two conditions.
 
 Examples created using the dataset provided in the publication :    
 Terrone S, Valat J, Fontrodona N, Giraud G et al. <b>RNA helicase-dependent gene looping impacts messenger RNA processing</b>.    
