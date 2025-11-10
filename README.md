@@ -1,5 +1,7 @@
 # Beeyond
 
+![beeyond logo](img/beeyond_logo.png)
+
 ## Detection and differential analysis of readthrough between two conditions.
 
 Examples created using the dataset provided in the publication :    
