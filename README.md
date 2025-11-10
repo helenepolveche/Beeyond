@@ -1,4 +1,4 @@
-# ReadthroughBinCounts
+# Beeyond
 
 ## Detection and differential analysis of readthrough between two conditions.
 
@@ -315,12 +315,12 @@ docker pull polvechehelene/r_processes:latest
   
 - bed & bw steps  
 ``` 
-docker pull polvechehelene/r_processes:latest  
+docker pull polvechehelene/bedtools_bwtools  
 ```  
   
 - kallisto steps  
 ```  
-docker pull polvechehelene/r_processes:latest  
+docker pull polvechehelene/kallisto_quant 
 ```  
    
 ### Step 1 
