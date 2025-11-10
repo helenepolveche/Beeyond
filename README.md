@@ -1,6 +1,6 @@
 # Beeyond
 
-![beeyond logo](img/beeyond_logo.png)
+![beeyond logo](img/beeyond_logo.png){ width: 200px; }
 
 ## Detection and differential analysis of readthrough between two conditions.
 
