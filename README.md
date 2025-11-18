@@ -1,4 +1,4 @@
-# <b>Beeyond<b> : A Nextflow-based pipeline for detection and differential analysis of transcriptional readthrough</b>
+# Beeyond : A Nextflow-based pipeline for detection and differential analysis of transcriptional readthrough.
 
 <p align="center">
   <img src="https://img.shields.io/badge/Nextflow-DSL2-23aa62">
@@ -7,11 +7,16 @@
   <img src="https://img.shields.io/badge/RNAseq-Readthrough-orange">
 </p>
 
+<img src="img/beeyond_logo_white.png" alt="beeyond logo" width="150" height="150"> 
 
-<table border="0"><tr>
-<td> <img src="img/beeyond_logo_white.png" alt="beeyond logo" width="150" height="150">  </td>
-<td><p align="left"><b>Beeyong</b> is a modular, containerized Nextflow pipeline designed to identify, quantify, and visualize transcriptional reading events from RNA-seq data (short reads, paired-end). It automates the construction of gene + read (RT) regions from a reference (GTF), quantifies expression using kallisto, performs differential expression analysis between canonical exons and RT regions, and generates coverage-based visualizations. The workflow ensures full reproducibility through Docker integration and YAML-based configuration. </p>  </td>
-</tr></table>
+<p align="left">
+<b>Beeyong</b> is a modular, containerized Nextflow pipeline designed to identify, quantify, and visualize transcriptional reading events from RNA-seq data (short reads, paired-end). It automates the construction of gene + read (RT) regions from a reference (GTF), quantifies expression using kallisto, performs differential expression analysis between canonical exons and RT regions, and generates coverage-based visualizations. The workflow ensures full reproducibility through Docker integration and YAML-based configuration. 
+</p> 
+<p>
+Before running Beeyong, install Nextflow, Docker, and download the required reference genome and annotation files. 
+The following steps assume a Unix-like environment (Linux or macOS).  A minimum of 32 GB of RAM is required. 
+Typical runtime is 2–3 hours depending on input size and available resources. 
+</p>
 
 Examples created using the dataset provided in the publication :    
 Terrone S, Valat J, Fontrodona N, Giraud G et al. <b>RNA helicase-dependent gene looping impacts messenger RNA processing</b>.    
