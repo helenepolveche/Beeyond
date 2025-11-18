@@ -1,4 +1,4 @@
-# Beeyond : A Nextflow-based pipeline for detection and differential analysis of transcriptional readthrough.
+# Beeyond : A Nextflow-based pipeline for detection and differential analysis of transcriptional readthrough.
 
 <p align="center">
   <img src="https://img.shields.io/badge/Nextflow-DSL2-23aa62">
@@ -12,41 +12,183 @@
 <p align="left">
 <b>Beeyong</b> is a modular, containerized Nextflow pipeline designed to identify, quantify, and visualize transcriptional reading events from RNA-seq data (short reads, paired-end). It automates the construction of gene + read (RT) regions from a reference (GTF), quantifies expression using kallisto, performs differential expression analysis between canonical exons and RT regions, and generates coverage-based visualizations. The workflow ensures full reproducibility through Docker integration and YAML-based configuration. 
 </p> 
+
+<img src="img/NCKAP5L_DDX-vs-siGL2_GRCh38.png" alt="NCKAP5L_example"> 
+
 <p>
 Before running Beeyong, install Nextflow, Docker, and download the required reference genome and annotation files. 
 The following steps assume a Unix-like environment (Linux or macOS).  A minimum of 32 GB of RAM is required. 
 Typical runtime is 2–3 hours depending on input size and available resources. 
 </p>
 
-Examples created using the dataset provided in the publication :    
-Terrone S, Valat J, Fontrodona N, Giraud G et al. <b>RNA helicase-dependent gene looping impacts messenger RNA processing</b>.    
-<i>Nucleic Acids Res</i> 2022 Sep 9;50(16):9226-9246. PMID: [36039747](https://pmc.ncbi.nlm.nih.gov/articles/PMC9458439/)  
+1° Install Nextflow : Installation instructions and system requirements are available on the official Nextflow website: https://www.nextflow.io/docs/latest/getstarted.html
+After installation, verify that Nextflow is available in your environment by running:
+nextflow -version
 
-[GSE183205](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE183205) 
+2° Install Docker following the official documentation for your operating system: https://docs.docker.com/get-docker/ 
 
+Verify Docker installation with :
 
+docker run hello-world 
 
-## Results 
+Once Docker is installed, download the three required images used by the pipeline modules ( https://hub.docker.com/u/polvechehelene ) :
 
-![Terrone et al, 2022](img/Terrone2022_fig1B.png)
+```
+docker pull polvechehelene/r_processes:latest
+docker pull polvechehelene/bedtools_bwtools:latest
+docker pull polvechehelene/kallisto_quant:latest
+```
 
-  
-The markers validated in <i>Terrone et al, 2022</i> (Figure 1B) are found to be significant : 
-- NCS1 
-- PPARD 
-- RAB36 
-- NCKAP5L
-- FBLN1 
+These containers respectively include:
+    • r_processes:latest : all R-based modules (annotation, DEG, and image generation)
+    • bedtools_bwtools:latest : BEDTools and bedGraphToBigWig utilities
+    • kallisto_quant:latest : tools for pseudoalignment and quantification
 
-The SH3TC1 gene does not have significantly variable RT between siDDX and siGL2. 
- - p-adj = 0,2360 et p-val = 0,01734, 
- - log2FC = 1.61, 
- - BM = 58.15   
- 
- IMAGES   
+Confirm successful installation with:
+docker images
 
+3° Clone the repository Github, Beeyond  
+The Beeyond pipeline is hosted on GitHub at: https://github.com/helenepolveche/Beeyond
 
-## Nextflow pipeline 
+git clone https://github.com/helenepolveche/Beeyond.git 
+
+This will create a local directory named Beeyond/ containing all pipeline files, including: 
+
+Beeyond/
+├── Beeyond.nf
+├── modules/
+├── docker/
+├── img/
+├── bin/
+├── params_config.yaml
+├── nextflow.config
+├── LICENSE
+├── README.md
+
+Create a ‘data’ folder to copy your references and fastq files. 
+
+4° Download genome annotation and reference FASTA
+Obtain both the GTF annotation and the FASTA reference genome required by Beeyong for readthrough region generation and quantification.
+Example using Homo sapiens GRCh38 (Ensembl release 99):
+wget ftp://ftp.ensembl.org/pub/release-99/gtf/homo_sapiens/Homo_sapiens.GRCh38.99.gtf.gz
+wget ftp://ftp.ensembl.org/pub/release-99/fasta/homo_sapiens/dna/Homo_sapiens.GRCh38.dna.primary_assembly.fa.gz
+gunzip Homo_sapiens.GRCh38.99.gtf.gz
+gunzip Homo_sapiens.GRCh38.dna.primary_assembly.fa.gz
+
+5° Copy your fastq files to the `data` folder. Files from the same condition must have a common prefix (e.g.: siDDX). Paired-end files must have the suffixes R1, R2 (followed by the compressed format extension ‘.fastq.gz’). 
+
+6° Configuration file setup (`params_config.yaml`)
+Beeyond uses a YAML configuration file named params_config.yaml to define all input paths, computational resources, and analysis parameters.
+This file allows the workflow to run reproducibly and independently of hard-coded paths.
+
+#### Global Resources  
+
+| Parameter   | Description                              |
+|-------------|------------------------------------------|
+| `outdir`    | General output directory                 |
+| `cpus`      | Number of CPUs per process               |
+| `memory`    | Max memory per process (e.g. `"28 GB"`)  |
+| `time`      | Max execution time per process (e.g. `"12h"`) | 
+
+--- 
+
+#### Main inputs  
+
+| Parameter     | Description                                                                 |
+|---------------|-----------------------------------------------------------------------------|
+| `gtf`         | GTF annotation file (Ensembl / GENCODE format)                              |
+| `fasta_ref`   | Reference genome FASTA file                                                 |
+
+---
+
+#### REF_TO_KALLISTO`  
+
+| Parameter            | Description                                                                 |
+|----------------------|-----------------------------------------------------------------------------|
+| `suffix`             | Suffix used in output filenames                                             |
+| `rt_kb`              | Length (bp) of readthrough (RT) regions downstream of last exon             |
+| `chr_list`           | Comma-separated list of chromosomes to include                              |
+| `min_exons`          | Minimum number of exons per gene                                            |
+| `min_last_exon_bp`   | Minimum size (bp) of the last exon                                          |
+| `threads`            | Number of threads used by the R script                                      |
+
+---
+
+#### BEDTOOLS_GETFASTA`
+
+| Parameter             | Description                                                   |
+|-----------------------|---------------------------------------------------------------|
+| `fasta_output_name`   | Output FASTA filename for gene + RT combined regions          |
+
+---
+
+#### KALLISTO_INDEX`
+
+| Parameter             | Description                                                   |
+|-----------------------|---------------------------------------------------------------|
+| `index_name`          | Name of the kallisto index                                    |
+| `kallisto_index_dir`  | Directory for storing the `.idx` index file                   |
+| `kmer`                | k-mer size for kallisto indexing                              |
+
+---
+
+#### KALLISTO_QUANT`, `SAMTOOLS_SORT_INDEX` & `BAM_TO_BIGWIG`  
+
+| Parameter         | Description                                                                 |
+|-------------------|-----------------------------------------------------------------------------|
+| `outdir_kallisto` | Output directory for kallisto quantifications                               |
+| `fastq_glob`      | Glob pattern to locate input FASTQ files                                    |
+
+---
+
+#### DEG_RT` (Readthrough vs Canonical Exon)
+
+| Parameter             | Description                                                   |
+|-----------------------|---------------------------------------------------------------|
+| `deg_cond1_name`      | Name of condition 1 (e.g. `siDDX`)                            |
+| `deg_cond1_prefix`    | Sample prefix for cond1 (used to match kallisto output dirs)  |
+| `deg_cond2_name`      | Name of condition 2 (e.g. `siGL2`)                            |
+| `deg_cond2_prefix`    | Sample prefix for cond2                                       |
+| `deg_lfch`            | log2FoldChange cutoff for significance                        |
+| `deg_outdir_base`     | Output directory for DEG results                              |
+
+---
+
+#### DEG_2COND` (Between-condition RT comparison)
+
+| Parameter  | Description                                                        |
+|------------|--------------------------------------------------------------------|
+| `lfch`     | log2FoldChange threshold for differential expression between cond1 and cond2 |
+
+---
+
+#### COV_IMG` (Coverage Plots)
+
+| Parameter         | Description                                                         |
+|-------------------|---------------------------------------------------------------------|
+| `threads_img`     | Number of threads used for image generation (adjust to BAM size, Highly resource-intensive (RAM))    |
+| `binSize`         | Bin size in base pairs                                              |
+| `threshold_min`   | Minimum signal threshold for a bin to be considered expressed       |
+| `n_consecutive`   | Minimum number of consecutive bins above threshold to define a peak |
+
+---
+
+7° Run the Beeyond workflow 
+Execute the following command in a terminal from the pipeline directory:
+
+```
+nextflow run . -main-script ./Beeyond.nf \
+  -profile docker \
+  -params-file params_config.yaml \
+  -resume
+```
+
+Check the terminal output for the message:
+```
+Workflow finished: all processes executed successfully. 
+```
+
+Example : 
 
 ```
 nextflow run . -main-script ./readthroughBC.nf -profile docker -params-file params_config.yaml -with-report -resume -with-timeline -with-dag dag.html
@@ -72,107 +214,7 @@ Duration    : 2h 23m 31s
 CPU hours   : 6.6
 Succeeded   : 26
 
-
-
 ```
- 
- 
-## Input Configuration (`params_config.yaml`)
-
-This configuration file defines all input and analysis parameters required to run the pipeline.
-
-### Global Resources  
-
-| Parameter   | Description                              |
-|-------------|------------------------------------------|
-| `outdir`    | General output directory                 |
-| `cpus`      | Number of CPUs per process               |
-| `memory`    | Max memory per process (e.g. `"28 GB"`)  |
-| `time`      | Max execution time per process (e.g. `"12h"`) | 
-
---- 
-
-### Main inputs  
-
-| Parameter     | Description                                                                 |
-|---------------|-----------------------------------------------------------------------------|
-| `gtf`         | GTF annotation file (Ensembl / GENCODE format)                              |
-| `fasta_ref`   | Reference genome FASTA file                                                 |
-
----
-
-### `REF_TO_KALLISTO`  
-
-| Parameter            | Description                                                                 |
-|----------------------|-----------------------------------------------------------------------------|
-| `suffix`             | Suffix used in output filenames                                             |
-| `rt_kb`              | Length (bp) of readthrough (RT) regions downstream of last exon             |
-| `chr_list`           | Comma-separated list of chromosomes to include                              |
-| `min_exons`          | Minimum number of exons per gene                                            |
-| `min_last_exon_bp`   | Minimum size (bp) of the last exon                                          |
-| `threads`            | Number of threads used by the R script                                      |
-
----
-
-### `BEDTOOLS_GETFASTA`
-
-| Parameter             | Description                                                   |
-|-----------------------|---------------------------------------------------------------|
-| `fasta_output_name`   | Output FASTA filename for gene + RT combined regions          |
-
----
-
-### `KALLISTO_INDEX`
-
-| Parameter             | Description                                                   |
-|-----------------------|---------------------------------------------------------------|
-| `index_name`          | Name of the kallisto index                                    |
-| `kallisto_index_dir`  | Directory for storing the `.idx` index file                   |
-| `kmer`                | k-mer size for kallisto indexing                              |
-
----
-
-### `KALLISTO_QUANT`, `SAMTOOLS_SORT_INDEX` & `BAM_TO_BIGWIG`  
-
-| Parameter         | Description                                                                 |
-|-------------------|-----------------------------------------------------------------------------|
-| `outdir_kallisto` | Output directory for kallisto quantifications                               |
-| `fastq_glob`      | Glob pattern to locate input FASTQ files                                    |
-
----
-
-### `DEG_RT` (Readthrough vs Canonical Exon)
-
-| Parameter             | Description                                                   |
-|-----------------------|---------------------------------------------------------------|
-| `deg_cond1_name`      | Name of condition 1 (e.g. `siDDX`)                            |
-| `deg_cond1_prefix`    | Sample prefix for cond1 (used to match kallisto output dirs)  |
-| `deg_cond2_name`      | Name of condition 2 (e.g. `siGL2`)                            |
-| `deg_cond2_prefix`    | Sample prefix for cond2                                       |
-| `deg_lfch`            | log2FoldChange cutoff for significance                        |
-| `deg_outdir_base`     | Output directory for DEG results                              |
-
----
-
-### `DEG_2COND` (Between-condition RT comparison)
-
-| Parameter  | Description                                                        |
-|------------|--------------------------------------------------------------------|
-| `lfch`     | log2FoldChange threshold for differential expression between cond1 and cond2 |
-
----
-
-### `COV_IMG` (Coverage Plots)
-
-| Parameter         | Description                                                         |
-|-------------------|---------------------------------------------------------------------|
-| `threads_img`     | Number of threads used for image generation (adjust to BAM size, Highly resource-intensive (RAM))    |
-| `binSize`         | Bin size in base pairs                                              |
-| `threshold_min`   | Minimum signal threshold for a bin to be considered expressed       |
-| `n_consecutive`   | Minimum number of consecutive bins above threshold to define a peak |
-
----
-
  
 ## Output files  
  
@@ -252,7 +294,11 @@ This configuration file defines all input and analysis parameters required to ru
 │   ├── 📄 cond1_rawcounts.csv  
 │   │    Raw counts file  
 │
-├── 📁 cond2/     
+├── 📁 cond2/  
+│    
+📁 coverage_img/ 
+├── 📄 coverage_plots.pdf  
+│    PDF file containing all readthrough events detected as significant by the tool  
 │    
 ├── 📁 cond1-vs-cond2/    
 │   ├── 📄 rawcounts.csv   
@@ -295,6 +341,35 @@ This configuration file defines all input and analysis parameters required to ru
 
 
 
+
+Examples created using the dataset provided in the publication :    
+Terrone S, Valat J, Fontrodona N, Giraud G et al. <b>RNA helicase-dependent gene looping impacts messenger RNA processing</b>.    
+<i>Nucleic Acids Res</i> 2022 Sep 9;50(16):9226-9246. PMID: [36039747](https://pmc.ncbi.nlm.nih.gov/articles/PMC9458439/)  
+
+[GSE183205](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE183205) 
+
+
+
+## Results 
+
+![Terrone et al, 2022](img/Terrone2022_fig1B.png)
+
+  
+The markers validated in <i>Terrone et al, 2022</i> (Figure 1B) are found to be significant : 
+- NCS1 
+- PPARD 
+- RAB36 
+- NCKAP5L
+- FBLN1 
+
+The SH3TC1 gene does not have significantly variable RT between siDDX and siGL2. 
+ - p-adj = 0,2360 et p-val = 0,01734, 
+ - log2FC = 1.61, 
+ - BM = 58.15   
+ 
+    
+
+
 ## Manual usage of each step 
   
 - R Packages :    
@@ -331,20 +406,11 @@ Tools :
 
 ### Docker Files
 
-- r_processes steps  
 ```
-docker pull polvechehelene/r_processes:latest 
-```  
-  
-- bed & bw steps  
-``` 
-docker pull polvechehelene/bedtools_bwtools  
-```  
-  
-- kallisto steps  
-```  
-docker pull polvechehelene/kallisto_quant 
-```  
+docker pull polvechehelene/r_processes:latest
+docker pull polvechehelene/bedtools_bwtools:latest
+docker pull polvechehelene/kallisto_quant:latest
+```
    
 ### Step 1 
 
