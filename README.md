@@ -22,8 +22,8 @@ The following steps assume a Unix-like environment (Linux or macOS).  A minimum 
 Typical runtime is 2–3 hours depending on input size and available resources. 
 </p>
 
-## 1° Install Nextflow :  
-Installation instructions and system requirements are available on the official Nextflow website: https://www.nextflow.io/docs/latest/getstarted.html
+## 1° Install Nextflow :  
+Installation instructions and system requirements are available on the official Nextflow website: https://www.nextflow.io/docs/latest/getstarted.html  
 After installation, verify that Nextflow is available in your environment by running:
 ``` 
 nextflow -version 
@@ -37,7 +37,7 @@ Verify Docker installation with :
 docker run hello-world 
 ```
 
-Once Docker is installed, download the three required images used by the pipeline modules ( https://hub.docker.com/u/polvechehelene ) :
+Once Docker is installed, download the three required images used by the pipeline modules ( https://hub.docker.com/u/polvechehelene ) :  
 ```
 docker pull polvechehelene/r_processes:latest
 docker pull polvechehelene/bedtools_bwtools:latest
@@ -46,9 +46,9 @@ docker pull polvechehelene/kallisto_quant:latest
 
 These containers respectively include: 
 <ul>
-    <li> • r_processes:latest : all R-based modules (annotation, DEG, and image generation) </li>
-    <li> • bedtools_bwtools:latest : BEDTools and bedGraphToBigWig utilities </li>
-    <li> • kallisto_quant:latest : tools for pseudoalignment and quantification </li>
+    <li> r_processes:latest : all R-based modules (annotation, DEG, and image generation) </li>
+    <li> bedtools_bwtools:latest : BEDTools and bedGraphToBigWig utilities </li>
+    <li> kallisto_quant:latest : tools for pseudoalignment and quantification </li>
 </ul>
 
 Confirm successful installation with:  
@@ -64,15 +64,15 @@ git clone https://github.com/helenepolveche/Beeyond.git
 This will create a local directory named Beeyond/ containing all pipeline files, including: 
 
 Beeyond/  
-├── Beeyond.nf  
-├── modules/  
-├── docker/  
-├── img/  
-├── bin/  
-├── params_config.yaml  
-├── nextflow.config  
-├── LICENSE  
-├── README.md  
+├─ Beeyond.nf  
+├─ modules/  
+├─ docker/  
+├─ img/  
+├─ bin/  
+├─ params_config.yaml  
+├─ nextflow.config  
+├─ LICENSE  
+├─ README.md  
 
 Create a `data` folder to copy your references and `fastq` files.  
 
@@ -205,7 +205,7 @@ Workflow finished: all processes executed successfully.
 Example :  
 
 ```
-nextflow run . -main-script ./readthroughBC.nf -profile docker -params-file params_config.yaml -with-report -resume -with-timeline -with-dag dag.html
+nextflow run . -main-script ./Beeyond.nf -profile docker -params-file params_config.yaml -with-report -resume -with-timeline -with-dag dag.html
 
  N E X T F L O W   ~  version 25.04.6
 
@@ -230,7 +230,7 @@ Succeeded   : 26
 
 ```
  
-## Output files  
+## 8° Output files  
  
  
 ├── 📄 Genes_10000bases_readthrough_suffix.bed  
