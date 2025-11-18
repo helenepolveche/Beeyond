@@ -1,20 +1,4 @@
-<table border="0" align="left">
-<tr>
-<td align="right" style="padding-right:15px;">
-  <img src="img/beeyond_logo_white.png" width="140" alt="Beeyond logo">
-</td>
-<td align="left" valign="middle">
-  <svg width="260" height="60">
-  <text x="0" y="40" font-size="40" fill="#ff8000">Bee</text>
-  <text x="90" y="40" font-size="40" fill="#ffffff">yond</text>
-</svg>
-</td>
-</tr>
-</table>
-
-<p align="left">
-<b>A Nextflow-based pipeline for detection and differential analysis of transcriptional readthrough</b>
-</p>
+# <b>Beeyond<b> : A Nextflow-based pipeline for detection and differential analysis of transcriptional readthrough</b>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Nextflow-DSL2-23aa62">
@@ -24,15 +8,10 @@
 </p>
 
 
-<table border = "0"" ><tr>
-<td> <img src="img/beeyond_logo_white.png" alt="beeyond logo" width="150" height="150"> </td> 
-<td> <h1><font color="#ff8000">Bee</font>yond </h1></td>
+<table border="0"><tr>
+<td> <img src="img/beeyond_logo_white.png" alt="beeyond logo" width="150" height="150">  </td>
+<td><p align="left"><b>Beeyong</b> is a modular, containerized Nextflow pipeline designed to identify, quantify, and visualize transcriptional reading events from RNA-seq data (short reads, paired-end). It automates the construction of gene + read (RT) regions from a reference (GTF), quantifies expression using kallisto, performs differential expression analysis between canonical exons and RT regions, and generates coverage-based visualizations. The workflow ensures full reproducibility through Docker integration and YAML-based configuration. </p>  </td>
 </tr></table>
-
-## A Nextflow-based pipeline for detection and differential analysis of readthrough between two conditions. 
-
-<p align="left"><b>Beeyong</b> is a modular, containerized Nextflow pipeline designed to identify, quantify, and visualize transcriptional reading events from RNA-seq data (short reads, paired-end). It automates the construction of gene + read (RT) regions from a reference (GTF), quantifies expression using kallisto, performs differential expression analysis between canonical exons and RT regions, and generates coverage-based visualizations. The workflow ensures full reproducibility through Docker integration and YAML-based configuration. </p>  
-
 
 Examples created using the dataset provided in the publication :    
 Terrone S, Valat J, Fontrodona N, Giraud G et al. <b>RNA helicase-dependent gene looping impacts messenger RNA processing</b>.    
