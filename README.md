@@ -251,16 +251,23 @@ This configuration file defines all input and analysis parameters required to ru
 | Column name                      | Description                                                                            |
 |----------------------------------|----------------------------------------------------------------------------------------|
 | `ID`                             | Gene identifier (e.g., symbol + Ensembl gene ID)                                      |
-| `baseMean`                       | Mean of normalized counts across all samples                                          |
-| `log2FoldChange`                | Log2 ratio of expression between condition 1 and condition 2                          |
+| `baseMean`                       | Mean normalized count across all samples (computed by DESeq2). Reflects global expression level of the gene.               |
+| `log2FoldChange`                | Interaction from DESeq2 for (cond1_RT − cond1_exon) − (cond2_RT − cond2_exon). Indicates differential readthrough between conditions.                          |
 | `lfcSE`                          | Standard error of the log2FoldChange                                                  |
-| `stat`                           | Test statistic from DESeq2 (Wald test z-value)                                  |
+| `stat`                           | Wald test statistic corresponding to the log2 fold-change.                                 |
 | `pvalue`                         | Raw p-value from differential expression test                                         |
 | `padj`                           | Adjusted p-value (FDR correction, Benjamini-Hochberg)                           |
-| `X5Y_siDDX5.17_B1_RT` (etc.)     | Readthrough region expression in each replicate of condition 1                        |
-| `X5Y_siGL2_B1_RT` (etc.)         | Readthrough region expression in each replicate of condition 2                        |
-| `rawmean_exon_cond1`             | Average expression in the last exon (condition 1)                                     |
-| `rawmean_exon_cond2`             | Average expression in the last exon (condition 2)                                     |
+| `[sample_cond1]_B[x]` (etc.)     | Raw count for gene ID in sample cond1 – RT signal – (one column by replicate).                        |
+| `[sample_cond2]_B[x]` (etc.)         | Raw count for gene ID in sample cond1 – RT signal – (one column by replicate).                        |
+| `[sample_cond1]_B[x]_RT` (etc.)     | Raw count for gene ID in sample cond1 – exon – (one column by replicate).                        |
+| `[sample_cond2]_B[x]_RT` (etc.)         | Raw count for gene ID in sample cond1 – exon – (one column by replicate).                        |
+| `mean_cond1_exon`	| Mean exon expression across all cond1 replicates.  |  
+| `mean_cond1_RT`	| Mean readthrough (RT) counts across cond1 replicates.  |  
+| `mean_cond2_exon` |	Mean exon expression across cond2 replicates.  |  
+| `mean_cond2_RT` |	Mean RT counts across cond2 replicates.  |  
+| `ratio_cond1` |	Readthrough ratio in cond1: 100 × (mean_cond1_RT / mean_cond1_exon). Expressed as relative RT activity.  |  
+| `ratio_cond2` |	Readthrough ratio in cond2: 100 × (mean_cond2_RT / mean_cond2_exon).  |  
+| `diff_ratio` |	Difference in RT ratios between conditions: (ratio_cond1 − ratio_cond2). Positive = higher RT in cond1; negative = lower RT in cond1.
 | `strand`                         | Gene strand orientation (`+` or `-`)                                                  |
 | `chrom`                          | Chromosome                                                                            |
 | `start_exon`                     | Start position of the last exon                                                       |
