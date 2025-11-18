@@ -1,12 +1,18 @@
-<p align="center">
+<table border="0" align="left">
+<tr>
+<td align="right" style="padding-right:15px;">
   <img src="img/beeyond_logo_white.png" width="140" alt="Beeyond logo">
-</p>
+</td>
+<td align="left" valign="middle">
+  <svg width="260" height="60">
+  <text x="0" y="40" font-size="40" fill="#ff8000">Bee</text>
+  <text x="90" y="40" font-size="40" fill="#ffffff">yond</text>
+</svg>
+</td>
+</tr>
+</table>
 
-<h1 align="center">
-  <font color="#ff8000">Bee</font>yond
-</h1>
-
-<p align="center">
+<p align="left">
 <b>A Nextflow-based pipeline for detection and differential analysis of transcriptional readthrough</b>
 </p>
 
