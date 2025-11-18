@@ -1,13 +1,12 @@
-<table><tr>
+<table border = "0"" ><tr>
 <td> <img src="img/beeyond_logo_white.png" alt="beeyond logo" width="150" height="150"> </td> 
-<td> <span style='color: ff8000;'>Bee</span>yond </td>
+<td> <h1><font color="#ff8000">Bee</font>yond </h1></td>
 </tr></table>
 
-# A Nextflow-based pipeline for detection and differential analysis of readthrough between two conditions. 
+## A Nextflow-based pipeline for detection and differential analysis of readthrough between two conditions. 
 
-<img src="img/beeyond_logo_white.png" alt="beeyond logo" width="150" height="150">
+<p align="left"><b>Beeyong</b> is a modular, containerized Nextflow pipeline designed to identify, quantify, and visualize transcriptional reading events from RNA-seq data (short reads, paired-end). It automates the construction of gene + read (RT) regions from a reference (GTF), quantifies expression using kallisto, performs differential expression analysis between canonical exons and RT regions, and generates coverage-based visualizations. The workflow ensures full reproducibility through Docker integration and YAML-based configuration. </p>  
 
-<div style="text-align: justify;"><b>Beeyong</b> is a modular, containerized Nextflow pipeline designed to identify, quantify, and visualize transcriptional reading events from RNA-seq data (short reads, paired-end). It automates the construction of gene + read (RT) regions from a reference (GTF), quantifies expression using kallisto, performs differential expression analysis between canonical exons and RT regions, and generates coverage-based visualizations. The workflow ensures full reproducibility through Docker integration and YAML-based configuration. </div>  
 
 Examples created using the dataset provided in the publication :    
 Terrone S, Valat J, Fontrodona N, Giraud G et al. <b>RNA helicase-dependent gene looping impacts messenger RNA processing</b>.    
