@@ -33,6 +33,7 @@
 - kallisto ( 0.48.0 )  
 - bedGraphToBigWig 
 
+
 ### Docker Files
 
 ```
@@ -83,7 +84,7 @@ Size of Readthrough search zone after last gene exon (#bases) [default= 10000]
   
   Example : 
     
-    ``` 
+  ``` 
   Rscript --vanilla -e "source('./src/refToKallisto.R')" -f "./data/Homo_sapiens.GRCh37.75.gtf" -o "./results/" -s "20250925" -t 6
   
   Loading & convert GTF file - Genes with >= 1 exons ( 1 / 6 )
@@ -243,7 +244,7 @@ Size of Readthrough search zone after last gene exon (#bases) [default= 10000]
   Example : 
     
     
-    ```
+  ```
   Rscript --vanilla ./src/DEG_2cond.R -a "./results/siDDX/rawcounts.csv" -b "./results/siGL2/rawcounts.csv" -o "./results/siDDX-vs-siGL2/" -f 0.4 -c "./results/GenesAndRT_infos_10000bases_20250925.xlsx"
   - Formatting input files
   - DEG analysis
