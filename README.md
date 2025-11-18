@@ -10,17 +10,15 @@
 <img src="img/beeyond_logo_white.png" alt="beeyond logo" width="150" height="150"> 
 
 <p align="left">
-<b>Beeyong</b> is a modular, containerized Nextflow pipeline designed to identify, quantify, and visualize transcriptional reading events from RNA-seq data (short reads, paired-end). It automates the construction of gene + read (RT) regions from a reference (GTF), quantifies expression using kallisto, performs differential expression analysis between canonical exons and RT regions, and generates coverage-based visualizations. The workflow ensures full reproducibility through Docker integration and YAML-based configuration. 
+<b>Beeyong</b> is a modular, containerized Nextflow pipeline designed to identify, quantify, and visualize transcriptional reading events from RNA-seq data (short reads, paired-end). It automates the construction of gene + read (RT) regions from a reference (GTF), quantifies expression using kallisto, performs differential expression analysis between canonical exons and RT regions (DESeq2), and generates coverage-based visualizations. The workflow ensures full reproducibility through Docker integration and YAML-based configuration. 
 </p>  
 
 <img src="img/NCKAP5L_DDX-vs-siGL2_GRCh38.png" alt="NCKAP5L_example"> 
 
   
-<p>
-Before running Beeyong, install Nextflow, Docker, and download the required reference genome and annotation files. 
-The following steps assume a Unix-like environment (Linux or macOS).  A minimum of 32 GB of RAM is required. 
-Typical runtime is 2–3 hours depending on input size and available resources. 
-</p>
+Before running Beeyong, install Nextflow, Docker, and download the required reference genome and annotation files.   
+The following steps assume a Unix-like environment (Linux or macOS).  A minimum of 32 GB of RAM is required.   
+Typical runtime is 2–3 hours depending on input size and available resources.   
 
 ## 1° Install Nextflow :  
 Installation instructions and system requirements are available on the official Nextflow website: https://www.nextflow.io/docs/latest/getstarted.html  
