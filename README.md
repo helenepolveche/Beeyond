@@ -1,6 +1,6 @@
 # Beeyond : A Nextflow-based pipeline for detection and differential analysis of transcriptional readthrough.
 
-<p align="center">
+<p align="left">
   <img src="https://img.shields.io/badge/Nextflow-DSL2-23aa62">
   <img src="https://img.shields.io/badge/Docker-Ready-0db7ed">
   <img src="https://img.shields.io/badge/R-4.4.0-blue">
@@ -11,75 +11,89 @@
 
 <p align="left">
 <b>Beeyong</b> is a modular, containerized Nextflow pipeline designed to identify, quantify, and visualize transcriptional reading events from RNA-seq data (short reads, paired-end). It automates the construction of gene + read (RT) regions from a reference (GTF), quantifies expression using kallisto, performs differential expression analysis between canonical exons and RT regions, and generates coverage-based visualizations. The workflow ensures full reproducibility through Docker integration and YAML-based configuration. 
-</p> 
+</p>  
 
 <img src="img/NCKAP5L_DDX-vs-siGL2_GRCh38.png" alt="NCKAP5L_example"> 
 
+  
 <p>
 Before running Beeyong, install Nextflow, Docker, and download the required reference genome and annotation files. 
 The following steps assume a Unix-like environment (Linux or macOS).  A minimum of 32 GB of RAM is required. 
 Typical runtime is 2–3 hours depending on input size and available resources. 
 </p>
 
-1° Install Nextflow : Installation instructions and system requirements are available on the official Nextflow website: https://www.nextflow.io/docs/latest/getstarted.html
+## 1° Install Nextflow :  
+Installation instructions and system requirements are available on the official Nextflow website: https://www.nextflow.io/docs/latest/getstarted.html
 After installation, verify that Nextflow is available in your environment by running:
-nextflow -version
+``` 
+nextflow -version 
+``` 
 
-2° Install Docker following the official documentation for your operating system: https://docs.docker.com/get-docker/ 
+## 2° Install Docker :  
+Following the official documentation for your operating system: https://docs.docker.com/get-docker/ 
 
 Verify Docker installation with :
-
+```
 docker run hello-world 
+```
 
 Once Docker is installed, download the three required images used by the pipeline modules ( https://hub.docker.com/u/polvechehelene ) :
-
 ```
 docker pull polvechehelene/r_processes:latest
 docker pull polvechehelene/bedtools_bwtools:latest
 docker pull polvechehelene/kallisto_quant:latest
 ```
 
-These containers respectively include:
-    • r_processes:latest : all R-based modules (annotation, DEG, and image generation)
-    • bedtools_bwtools:latest : BEDTools and bedGraphToBigWig utilities
-    • kallisto_quant:latest : tools for pseudoalignment and quantification
+These containers respectively include: 
+<ul>
+    <li> • r_processes:latest : all R-based modules (annotation, DEG, and image generation) </li>
+    <li> • bedtools_bwtools:latest : BEDTools and bedGraphToBigWig utilities </li>
+    <li> • kallisto_quant:latest : tools for pseudoalignment and quantification </li>
+</ul>
 
-Confirm successful installation with:
+Confirm successful installation with:  
+```
 docker images
+```
 
-3° Clone the repository Github, Beeyond  
-The Beeyond pipeline is hosted on GitHub at: https://github.com/helenepolveche/Beeyond
-
+## 3° Clone the repository Github,   
+```
 git clone https://github.com/helenepolveche/Beeyond.git 
+``` 
 
 This will create a local directory named Beeyond/ containing all pipeline files, including: 
 
-Beeyond/
-├── Beeyond.nf
-├── modules/
-├── docker/
-├── img/
-├── bin/
-├── params_config.yaml
-├── nextflow.config
-├── LICENSE
-├── README.md
+Beeyond/  
+├── Beeyond.nf  
+├── modules/  
+├── docker/  
+├── img/  
+├── bin/  
+├── params_config.yaml  
+├── nextflow.config  
+├── LICENSE  
+├── README.md  
 
-Create a ‘data’ folder to copy your references and fastq files. 
+Create a `data` folder to copy your references and `fastq` files.  
 
-4° Download genome annotation and reference FASTA
-Obtain both the GTF annotation and the FASTA reference genome required by Beeyong for readthrough region generation and quantification.
-Example using Homo sapiens GRCh38 (Ensembl release 99):
-wget ftp://ftp.ensembl.org/pub/release-99/gtf/homo_sapiens/Homo_sapiens.GRCh38.99.gtf.gz
-wget ftp://ftp.ensembl.org/pub/release-99/fasta/homo_sapiens/dna/Homo_sapiens.GRCh38.dna.primary_assembly.fa.gz
-gunzip Homo_sapiens.GRCh38.99.gtf.gz
-gunzip Homo_sapiens.GRCh38.dna.primary_assembly.fa.gz
+## 4° Download genome annotation and reference FASTA  
 
-5° Copy your fastq files to the `data` folder. Files from the same condition must have a common prefix (e.g.: siDDX). Paired-end files must have the suffixes R1, R2 (followed by the compressed format extension ‘.fastq.gz’). 
+Obtain both the GTF annotation and the FASTA reference genome required by Beeyong for readthrough region generation and quantification.  
+Example using Homo sapiens GRCh38 (Ensembl release 99):  
+```
+wget ftp://ftp.ensembl.org/pub/release-99/gtf/homo_sapiens/Homo_sapiens.GRCh38.99.gtf.gz 
+wget ftp://ftp.ensembl.org/pub/release-99/fasta/homo_sapiens/dna/Homo_sapiens.GRCh38.dna.primary_assembly.fa.gz 
+gunzip Homo_sapiens.GRCh38.99.gtf.gz 
+gunzip Homo_sapiens.GRCh38.dna.primary_assembly.fa.gz 
+``` 
 
-6° Configuration file setup (`params_config.yaml`)
-Beeyond uses a YAML configuration file named params_config.yaml to define all input paths, computational resources, and analysis parameters.
-This file allows the workflow to run reproducibly and independently of hard-coded paths.
+## 5° Copy your fastq files to the `data` folder.  
+Files from the same condition must have a common prefix (e.g.: siDDX). Paired-end files must have the suffixes R1, R2 (followed by the compressed format extension `.fastq.gz`). 
+
+## 6° Configuration file setup (`params_config.yaml`)  
+
+Beeyond uses a YAML configuration file named params_config.yaml to define all input paths, computational resources, and analysis parameters.  
+This file allows the workflow to run reproducibly and independently of hard-coded paths.  
 
 #### Global Resources  
 
@@ -173,8 +187,8 @@ This file allows the workflow to run reproducibly and independently of hard-code
 
 ---
 
-7° Run the Beeyond workflow 
-Execute the following command in a terminal from the pipeline directory:
+## 7° Run the Beeyond workflow   
+Execute the following command in a terminal from the pipeline directory:  
 
 ```
 nextflow run . -main-script ./Beeyond.nf \
@@ -183,12 +197,12 @@ nextflow run . -main-script ./Beeyond.nf \
   -resume
 ```
 
-Check the terminal output for the message:
+Check the terminal output for the message:  
 ```
 Workflow finished: all processes executed successfully. 
 ```
 
-Example : 
+Example :  
 
 ```
 nextflow run . -main-script ./readthroughBC.nf -profile docker -params-file params_config.yaml -with-report -resume -with-timeline -with-dag dag.html
@@ -342,7 +356,7 @@ Succeeded   : 26
 
 
 
-## Case study 
+## Case study  
 
 
 Examples created using the dataset provided in the publication :    
