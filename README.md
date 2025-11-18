@@ -1,3 +1,23 @@
+<p align="center">
+  <img src="img/beeyond_logo_white.png" width="140" alt="Beeyond logo">
+</p>
+
+<h1 align="center">
+  <font color="#ff8000">Bee</font>yond
+</h1>
+
+<p align="center">
+<b>A Nextflow-based pipeline for detection and differential analysis of transcriptional readthrough</b>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Nextflow-DSL2-23aa62">
+  <img src="https://img.shields.io/badge/Docker-Ready-0db7ed">
+  <img src="https://img.shields.io/badge/R-4.4.0-blue">
+  <img src="https://img.shields.io/badge/RNAseq-Readthrough-orange">
+</p>
+
+
 <table border = "0"" ><tr>
 <td> <img src="img/beeyond_logo_white.png" alt="beeyond logo" width="150" height="150"> </td> 
 <td> <h1><font color="#ff8000">Bee</font>yond </h1></td>
