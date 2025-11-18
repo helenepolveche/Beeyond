@@ -1,6 +1,6 @@
 <table><tr>
 <td> <img src="img/beeyond_logo_white.png" alt="beeyond logo" width="150" height="150"> </td> 
-<td># <span style='color: ff8000;'>Bee</span>yond : A Nextflow-based pipeline for detection and differential analysis of readthrough between two conditions. </td>
+<td><h1><span style="color:#ff8000;">Bee</span>yond : A Nextflow-based pipeline for detection and differential analysis of readthrough between two conditions.</h1></td>
 </tr></table>
 
 <img src="img/beeyond_logo_white.png" alt="beeyond logo" width="150" height="150">
