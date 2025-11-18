@@ -18,7 +18,7 @@
   
 Before running Beeyong, install Nextflow, Docker, and download the required reference genome and annotation files.   
 The following steps assume a Unix-like environment (Linux or macOS).  A minimum of 32 GB of RAM is required.   
-Typical runtime is 2–3 hours depending on input size and available resources.   
+Typical runtime is 2–3 hours depending on input size and available resources (here, 3 replicates by condition).   
 
 ## 1° Install Nextflow :  
 Installation instructions and system requirements are available on the official Nextflow website: https://www.nextflow.io/docs/latest/getstarted.html  
@@ -367,11 +367,17 @@ Terrone S, Valat J, Fontrodona N, Giraud G et al. <b>RNA helicase-dependent gene
 
   
 The markers validated in <i>Terrone et al, 2022</i> (Figure 1B) are found to be significant : 
-- NCS1 
-- PPARD 
-- RAB36 
-- NCKAP5L
-- FBLN1 
+<ul>
+<li> NCS1 </li>
+<li> PPARD </li>
+<li> RAB36 </li>
+<li> NCKAP5L </li>
+<li> FBLN1 </li>
+</ul>
+
+## Manual usage of each step  
+
+To perform each step independently, please refer to the `README_manual_usage.md` file.  
 
 
 
