@@ -429,24 +429,24 @@ seg_coverage <- function(path_infos, bw_dir, dir_cond1, dir_cond2, output = "./"
 }
 
 
-path_infos <- "./data/data_to_FM/testGlm_siDDX-vs-siGL2cond1-vs-cond2_DESeq2_results.xlsx"
-dir_cond1 <- "siDDX"
-dir_cond2 <- "siGL2"
-bw_dir <- "./results_GRCh38_20251001/kallisto"
-n.worked <- 4
-output <- "./data/data_to_FM/"
-bin_size <- 50
-threshold_mean <-  2
-n_consecutive <- 2
-
-seg_coverage(path_infos = path_infos, 
-             dir_cond1 = dir_cond1, 
-             dir_cond2 = dir_cond2, 
-             output = output, 
-             bin_size = bin_size , 
-             bw_dir = bw_dir ,
-             threshold_mean = threshold_mean, 
-             n_consecutive = n_consecutive )
+# path_infos <- "./data/data_to_FM/testGlm_siDDX-vs-siGL2cond1-vs-cond2_DESeq2_results.xlsx"
+# dir_cond1 <- "siDDX"
+# dir_cond2 <- "siGL2"
+# bw_dir <- "./results_GRCh38_20251001/kallisto"
+# n.worked <- 4
+# output <- "./data/data_to_FM/"
+# bin_size <- 50
+# threshold_mean <-  2
+# n_consecutive <- 2
+# 
+# seg_coverage(path_infos = path_infos, 
+#              dir_cond1 = dir_cond1, 
+#              dir_cond2 = dir_cond2, 
+#              output = output, 
+#              bin_size = bin_size , 
+#              bw_dir = bw_dir ,
+#              threshold_mean = threshold_mean, 
+#              n_consecutive = n_consecutive )
 
 seg_coverage(path_infos = opt$path_infos, 
              dir_cond1 = opt$cond1, 
