@@ -269,6 +269,12 @@ seg_coverage <- function(path_infos, bw_dir, dir_cond1, dir_cond2, output = "./"
   
   message("Step 2/3 - Generation of coverage images ( per gene )")
   
+  df_endRT <- as.data.frame(matrix(nc= 1 + (length(bg_cond1) + length(bg_cond2) ), 
+                                   nr = nrow(infos) ))
+  colnames(df_endRT) <- c("RT_name", names(bg_cond1), names(bg_cond2) )
+  df_endRT[, 1] <- infos[, "ID"]
+  
+  
   silent_output <- foreach(i = 1:nrow(infos)) %dopar% {   #nrow(infos)) %dopar% {
     
     #for (i in 950:1100){
@@ -294,6 +300,7 @@ seg_coverage <- function(path_infos, bw_dir, dir_cond1, dir_cond2, output = "./"
       
       
     }
+    names(gend1) <- names(bg_cond1)
     names(gp1) <- names(bg_cond1)
     #max_1 <- max(unlist(gm1))
     
@@ -312,6 +319,7 @@ seg_coverage <- function(path_infos, bw_dir, dir_cond1, dir_cond2, output = "./"
       gm2[[j]] <- cond2$max 
       gend2[[j]] <- cond2$end_RT 
     }
+    names(gend2) <- names(bg_cond2)
     names(gp2) <- names(bg_cond2)
     #max_2 <- max(unlist(gm2))
     
@@ -330,7 +338,10 @@ seg_coverage <- function(path_infos, bw_dir, dir_cond1, dir_cond2, output = "./"
           annotate("text", x = gend1[[k]] ,
                    y = y_max - round(x = (y_max * 10 / 100), digits = 0 ),
                    label = gend1[[k]], color = "orange",
-                   vjust = 1,  , hjust = -1 , fontface = "bold") 
+                   vjust = 1, hjust = -1 , fontface = "bold") 
+        #df_endRT[which(df_endRT$RT_name == id_name), which( colnames(df_endRT) == names(bg_cond1)[k] ) ] <- gend1[[k]]
+        #print(id_name)
+        #print(df_endRT[which(df_endRT$RT_name == id_name), ])
       }
       
     }
@@ -347,9 +358,12 @@ seg_coverage <- function(path_infos, bw_dir, dir_cond1, dir_cond2, output = "./"
                    y = y_max - round(x = (y_max * 10 / 100), digits = 0 ),
                    label = gend2[[k]], color = "orange",
                    vjust = 1 , hjust = -1, fontface = "bold") 
+        #df_endRT[which(df_endRT$RT_name == id_name), which( colnames(df_endRT) == names(bg_cond2)[k] ) ] <- gend2[[k]]
+        #print(id_name)
+        #print(df_endRT[which(df_endRT$RT_name == id_name), ])
       }
     }
-    
+
     # gridExtra
     invisible(pdf(paste0(subDir,"/",id_name, ".pdf"), width = 12, height = 4))
     grid.draw(arrangeGrob(arrangeGrob(grobs = gp1, 
@@ -364,10 +378,32 @@ seg_coverage <- function(path_infos, bw_dir, dir_cond1, dir_cond2, output = "./"
     invisible(dev.off())
     invisible(gc())
     
-    NULL # Permet à la boucle foreach de ne pas collecter d'informations
+    list(
+      RT_name = id_name,
+      end_RT = c(gend1, gend2)
+    ) # on conserve cette info depuis le foreach
+    
+    #NULL # Permet à la boucle foreach de ne pas collecter d'informations
     
   }
   invisible(gc())
+  
+  # silent_output contient une liste (1 élément par id gene)
+  for (res in silent_output) {
+    if (is.null(res)) next
+    i_row <- which(df_endRT$RT_name == res$RT_name)
+    if (length(i_row) == 0) next
+    
+    for (nm in names(res$end_RT)) {
+      if (!is.null(res$end_RT[[nm]])) {
+        df_endRT[i_row, nm] <- res$end_RT[[nm]]
+      }
+    }
+  }
+  
+  print(head(df_endRT))
+  print(tail(df_endRT))
+  write.csv2(df_endRT, paste0( subDir, "coordinates_endRT_bySamples.csv"), row.names = FALSE)
   
   message("Step 3/3 - Combine PDF files")
   
@@ -393,16 +429,24 @@ seg_coverage <- function(path_infos, bw_dir, dir_cond1, dir_cond2, output = "./"
 }
 
 
-# path_infos <- "./results/DEG/siDDX-vs-siGL2/cond1-vs-cond2_DESeq2_results.xlsx"
-# dir_cond1 <- "siDDX"
-# dir_cond2 <- "siGL2"
-# bw_dir <- "./results/kallisto"
-# n.worked <- 4
-# output <- "./results/"
-# bin_size <- 50
-# threshold_mean <-  2
-# n_consecutive <- 2
+path_infos <- "./data/data_to_FM/testGlm_siDDX-vs-siGL2cond1-vs-cond2_DESeq2_results.xlsx"
+dir_cond1 <- "siDDX"
+dir_cond2 <- "siGL2"
+bw_dir <- "./results_GRCh38_20251001/kallisto"
+n.worked <- 4
+output <- "./data/data_to_FM/"
+bin_size <- 50
+threshold_mean <-  2
+n_consecutive <- 2
 
+seg_coverage(path_infos = path_infos, 
+             dir_cond1 = dir_cond1, 
+             dir_cond2 = dir_cond2, 
+             output = output, 
+             bin_size = bin_size , 
+             bw_dir = bw_dir ,
+             threshold_mean = threshold_mean, 
+             n_consecutive = n_consecutive )
 
 seg_coverage(path_infos = opt$path_infos, 
              dir_cond1 = opt$cond1, 
