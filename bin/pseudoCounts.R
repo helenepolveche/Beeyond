@@ -111,6 +111,7 @@ bin_cons <- function(dt_RT_min_size_ex, bin_size = 50, threshold_mean = 2, n_con
     dt_RT_min_size_ex <- dt_RT_min_size_ex %>%
       mutate(bin = cut(position, breaks = seq(0, max(position), by = bin_size), 
                        include.lowest = TRUE, labels = FALSE))
+    #dt_RT_min_size_ex <- orient_df(dt_RT_min_size_ex, strand = strand_i, L = Lregion)
   } else {
     dt_RT_min_size_ex <- dt_RT_min_size_ex %>% 
       mutate(bin = 1)
@@ -137,6 +138,15 @@ bin_cons <- function(dt_RT_min_size_ex, bin_size = 50, threshold_mean = 2, n_con
   return(result)
 }
 
+#coord flip + trier
+orient_df <- function(df, L, strand){
+  if (nrow(df) == 0) return(df)
+  if (!is.na(strand) && strand == "-") {
+    df$position <- (L - df$position + 1)
+    df <- df[order(df$position), , drop = FALSE]
+  }
+  df
+}
 
 plot_cov <- function(bigwig_data, transcript_name, id_name, infos, 
                      bin_size, threshold_mean, n_consecutive ){
@@ -145,18 +155,30 @@ plot_cov <- function(bigwig_data, transcript_name, id_name, infos,
   exon_coverage <- bigwig_data[seqnames(bigwig_data) == id_name]
   infos_transcrit <- infos[which(infos$ID == id_name),]
   
+  gene_strand <- as.character(infos_transcrit$strand[1]) 
+  L_region <- as.numeric(infos_transcrit$size_RT) # largeur totale
+  
   if (length(transcript_coverage) != 0 ){
+    
     dt_RT <- gr_to_df(transcript_coverage)
+    dt_RT <- orient_df(dt_RT, L_region, gene_strand)
+    
     # Si le RT ne commence pas à la position 0 de l'exon
     nbr_start_RT <- dt_RT[ 1, "position"]
-    if ( dt_RT[1, "position"] <= infos_transcrit$size_exon ){
-      dt_RT_min_size_ex <- dt_RT[(infos_transcrit$size_exon - (nbr_start_RT-1)):nrow(dt_RT),] %>% 
+
+    if ( (gene_strand == "+") & (nbr_start_RT <= infos_transcrit$size_exon) ){
+      dt_RT_min_size_ex <- dt_RT[(infos_transcrit$size_exon - (nbr_start_RT-1) ):nrow(dt_RT),] %>% 
         mutate(position = position - infos_transcrit$size_exon)
+    }  else if ( (gene_strand == "-") & ( nrow(dt_RT) >= infos_transcrit$size_exon) ) {
+      dt_RT_min_size_ex <- dt_RT[ (infos_transcrit$size_exon):nrow(dt_RT) ,] 
+      dt_RT_min_size_ex[, "position"] <- c(0:(nrow(dt_RT_min_size_ex)-1) )
+        
     } else {
       dt_RT_min_size_ex <-  as.data.frame(matrix(nc=2, nr=0))
       colnames(dt_RT_min_size_ex) <- c("position", "counts")
       dt_RT_min_size_ex[1, ] <- c(NA, NA)    
     }
+    
     
     if ( !is.na(dt_RT_min_size_ex[1, "position"] ) && dt_RT_min_size_ex[1, "position"] == 0 ){ 
       end_RT <- bin_cons(dt_RT_min_size_ex, bin_size = bin_size,
@@ -164,6 +186,8 @@ plot_cov <- function(bigwig_data, transcript_name, id_name, infos,
     } else {
       end_RT <- 0
     }
+    
+    
     
   } else {
     dt_RT <- as.data.frame(matrix(nc=2, nr=0))
@@ -174,6 +198,7 @@ plot_cov <- function(bigwig_data, transcript_name, id_name, infos,
   
   if (length(exon_coverage) != 0){
     dt_exon <- gr_to_df(exon_coverage)
+    dt_exon <- orient_df(dt_exon, L_region, gene_strand) # flip si strand -
   } else {
     dt_exon <- as.data.frame(matrix(nc=2, nr=0))
     colnames(dt_exon) <- c("position", "counts")
@@ -183,7 +208,11 @@ plot_cov <- function(bigwig_data, transcript_name, id_name, infos,
   if (nrow(dt_RT) > 0) {
     
     dt_RT$positions_centered <- dt_RT$position - infos_transcrit$size_exon
-    dt_exon$positions_centered <- dt_exon$position - infos_transcrit$size_exon
+    if(gene_strand == "+"){
+      dt_exon$positions_centered <- dt_exon$position - infos_transcrit$size_exon
+    } else {
+      dt_exon$positions_centered <- dt_exon$position - (infos_transcrit$size_RT ) #- infos_transcrit$size_exon)
+    }
     
     p <- ggplot(dt_RT, aes(x = positions_centered, y = counts)) +
       geom_col(fill = "steelblue", alpha = 0.85, color = NA) +
@@ -206,7 +235,7 @@ plot_cov <- function(bigwig_data, transcript_name, id_name, infos,
     if (nrow(dt_exon) > 0) {
       p <- p + 
         geom_col(data = dt_exon, aes(x = positions_centered, y = counts), 
-                 fill = "black", alpha = 0.9, color = NA) 
+                 fill = "black", alpha = 0.6, color = NA) 
     } 
   } else {
     dt_RT <- data.frame(positions_centered = NA, counts = NA )
@@ -433,19 +462,19 @@ seg_coverage <- function(path_infos, bw_dir, dir_cond1, dir_cond2, output = "./"
 # dir_cond1 <- "siDDX"
 # dir_cond2 <- "siGL2"
 # bw_dir <- "./results_GRCh38_20251001/kallisto"
-# n.worked <- 4
+# n.worked <- 2
 # output <- "./data/data_to_FM/"
 # bin_size <- 50
 # threshold_mean <-  2
 # n_consecutive <- 2
 # 
-# seg_coverage(path_infos = path_infos, 
-#              dir_cond1 = dir_cond1, 
-#              dir_cond2 = dir_cond2, 
-#              output = output, 
-#              bin_size = bin_size , 
+# seg_coverage(path_infos = path_infos,
+#              dir_cond1 = dir_cond1,
+#              dir_cond2 = dir_cond2,
+#              output = output,
+#              bin_size = bin_size ,
 #              bw_dir = bw_dir ,
-#              threshold_mean = threshold_mean, 
+#              threshold_mean = threshold_mean,
 #              n_consecutive = n_consecutive )
 
 seg_coverage(path_infos = opt$path_infos, 
