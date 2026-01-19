@@ -229,19 +229,6 @@ workflow {
     DEGBTW_RSCRIPT
   )
 
-/*  COV_IMG(
-    params.deg_cond1_name,
-    params.deg_cond2_name,
-    DEG_2COND.out.deg2cond_xlsx, // xlsx
-    file(params.outdir_kallisto), 
-    params.binSize as int,
-    params.threshold_min as int,
-    params.n_consecutive as int,
-    params.threads_img as int,
-    COV_RSCRIPT
-  )
-  */
-  
   workflow.onComplete {
     log.info "Workflow finished: all processes executed successfully"
   }

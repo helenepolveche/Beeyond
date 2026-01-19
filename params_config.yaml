@@ -39,11 +39,6 @@ deg_outdir_base: "results/DEG"
 # ---  DEG_2COND ----
 lfch: 0.4 
 
-# --- COV_IMG ----
-# threads_img: 2 # /!\ Highly resource-intensive (RAM)
-# binSize: 50
-# threshold_min: 2
-# n_consecutive: 2
 
 # ===============================
 #   CONFIG RESSOURCES
