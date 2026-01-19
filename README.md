@@ -113,7 +113,7 @@ This file allows the workflow to run reproducibly and independently of hard-code
 
 ---
 
-#### REF_TO_KALLISTO`  
+#### REF_TO_KALLISTO  
 
 | Parameter            | Description                                                                 |
 |----------------------|-----------------------------------------------------------------------------|
@@ -126,7 +126,7 @@ This file allows the workflow to run reproducibly and independently of hard-code
 
 ---
 
-#### BEDTOOLS_GETFASTA`
+#### BEDTOOLS_GETFASTA
 
 | Parameter             | Description                                                   |
 |-----------------------|---------------------------------------------------------------|
@@ -134,7 +134,7 @@ This file allows the workflow to run reproducibly and independently of hard-code
 
 ---
 
-#### KALLISTO_INDEX`
+#### KALLISTO_INDEX
 
 | Parameter             | Description                                                   |
 |-----------------------|---------------------------------------------------------------|
@@ -144,7 +144,7 @@ This file allows the workflow to run reproducibly and independently of hard-code
 
 ---
 
-#### KALLISTO_QUANT`, `SAMTOOLS_SORT_INDEX` & `BAM_TO_BIGWIG`  
+#### KALLISTO_QUANT, SAMTOOLS_SORT_INDEX & BAM_TO_BIGWIG  
 
 | Parameter         | Description                                                                 |
 |-------------------|-----------------------------------------------------------------------------|
@@ -153,7 +153,7 @@ This file allows the workflow to run reproducibly and independently of hard-code
 
 ---
 
-#### DEG_RT` (Readthrough vs Canonical Exon)
+#### DEG_RT (Readthrough vs Canonical Exon)
 
 | Parameter             | Description                                                   |
 |-----------------------|---------------------------------------------------------------|
@@ -166,7 +166,7 @@ This file allows the workflow to run reproducibly and independently of hard-code
 
 ---
 
-#### DEG_2COND` (Between-condition RT comparison)
+#### DEG_2COND (Between-condition RT comparison)
 
 | Parameter  | Description                                                        |
 |------------|--------------------------------------------------------------------|
@@ -344,28 +344,16 @@ Succeeded   : 25
 
 ## Case study  
 
-
 Examples created using the dataset provided in the publication :    
 Terrone S, Valat J, Fontrodona N, Giraud G et al. <b>RNA helicase-dependent gene looping impacts messenger RNA processing</b>.    
 <i>Nucleic Acids Res</i> 2022 Sep 9;50(16):9226-9246. PMID: [36039747](https://pmc.ncbi.nlm.nih.gov/articles/PMC9458439/)  
 
 [GSE183205](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE183205) 
 
-![Terrone et al, 2022](img/Terrone2022_fig1B.png)
-
-  
-The markers validated in <i>Terrone et al, 2022</i> (Figure 1B) are found to be significant : 
-<ul>
-<li> NCS1 </li>
-<li> PPARD </li>
-<li> RAB36 </li>
-<li> NCKAP5L </li>
-<li> FBLN1 </li>
-</ul>
 
 ## Manual usage of each step  
 
-To perform each step independently, please refer to the `README_manual_usage.md` file.  
+To perform each step independently, please refer to the [`README_manual_usage.md`](https://github.com/helenepolveche/Beeyond/blob/main/README_manual_usage.md) file.  
 
 
 
