@@ -172,16 +172,6 @@ This file allows the workflow to run reproducibly and independently of hard-code
 |------------|--------------------------------------------------------------------|
 | `lfch`     | log2FoldChange threshold for differential expression between cond1 and cond2 |
 
----
-
-#### COV_IMG` (Coverage Plots)
-
-| Parameter         | Description                                                         |
-|-------------------|---------------------------------------------------------------------|
-| `threads_img`     | Number of threads used for image generation (adjust to BAM size, Highly resource-intensive (RAM))    |
-| `binSize`         | Bin size in base pairs                                              |
-| `threshold_min`   | Minimum signal threshold for a bin to be considered expressed       |
-| `n_consecutive`   | Minimum number of consecutive bins above threshold to define a peak |
 
 ---
 
@@ -203,28 +193,28 @@ Workflow finished: all processes executed successfully.
 Example :  
 
 ```
-nextflow run . -main-script ./Beeyond.nf -profile docker -params-file params_config.yaml -with-report -resume -with-timeline -with-dag dag.html
+nextflow run . -main-script ./Beeyond.nf -profile docker -params-file params_config.yaml -resume -with-timeline 
 
  N E X T F L O W   ~  version 25.04.6
 
-Launching `./readthroughBC.nf` [magical_boltzmann] DSL2 - revision: bbea702c5f
+Launching `./Beeyond.nf` [disturbed_engelbart] DSL2 - revision: 2001e28487
 
-executor >  local (26)
-[de/0fe2ea] REF_TO_KALLISTO (Homo_sapiens.GRCh38.99)                                 [100%] 1 of 1 ✔
-[ab/1e1633] BEDTOOLS_GETFASTA (GenesAndRT_10000bases_readthrough_GRCh38.99_20250930) [100%] 1 of 1 ✔
-[64/c5645c] SAMTOOLS_FAIDX (Homo_sapiens.GRCh38.99.GenesAndRT)                       [100%] 1 of 1 ✔
-[9c/9c5a98] KALLISTO_INDEX (Homo_sapiens.GRCh38.99.GenesAndRT)                       [100%] 1 of 1 ✔
-[e9/a811a7] KALLISTO_QUANT_PSEUDOBAM (5Y_siDDX5-17_B1)                               [100%] 6 of 6 ✔
-[29/96a6af] SAMTOOLS_SORT_INDEX (5Y_siDDX5-17_B1)                                    [100%] 6 of 6 ✔
-[10/ee2656] BAM_TO_BIGWIG (5Y_siDDX5-17_B1)                                          [100%] 6 of 6 ✔
-[97/71ae05] DEG_RT (siDDX)                                                           [100%] 2 of 2 ✔
-[94/15159a] DEG_2COND (siDDX-vs-siGL2)                                               [100%] 1 of 1 ✔
-[0c/42b1b0] COV_IMG (Images generation)                                              [100%] 1 of 1 ✔
+executor >  local (25)
+[02/4cb7e2] process > REF_TO_KALLISTO (Homo_sapiens.GRCh38.99)                     [100%] 1 of 1 ✔
+[ed/7b5ca1] process > BEDTOOLS_GETFASTA (GenesAndRT_10000bases_GRCh38.99_20260113) [100%] 1 of 1 ✔
+[90/64e019] process > SAMTOOLS_FAIDX (Homo_sapiens.GRCh38.99.GenesAndRT)           [100%] 1 of 1 ✔
+[be/8f9e22] process > KALLISTO_INDEX (Homo_sapiens.GRCh38.99.GenesAndRT)           [100%] 1 of 1 ✔
+[5e/b353dc] process > KALLISTO_QUANT_PSEUDOBAM (5Y_siGL2_B1)                       [100%] 6 of 6 ✔
+[e3/487382] process > SAMTOOLS_SORT_INDEX (5Y_siGL2_B1)                            [100%] 6 of 6 ✔
+[ef/c5d880] process > BAM_TO_BIGWIG (5Y_siGL2_B1)                                  [100%] 6 of 6 ✔
+[a5/9da5e5] process > DEG_RT (siGL2)                                               [100%] 2 of 2 ✔
+[f3/65b80c] process > DEG_2COND (siDDX-vs-siGL2)                                   [100%] 1 of 1 ✔
 Workflow finished: all processes executed successfully
-Completed at: 30-Sep-2025 18:49:15
-Duration    : 2h 23m 31s
-CPU hours   : 6.6
-Succeeded   : 26
+Completed at: 13-Jan-2026 16:37:42
+Duration    : 1h 49m 5s
+CPU hours   : 5.5
+Succeeded   : 25
+
 
 ```
  
@@ -255,9 +245,8 @@ Succeeded   : 26
   
 ├── 📄 genome.chrom.sizes_readthrough_suffix.csv    
 │    Two-column TSV file (name, size) indicating the length of each corrected     
-│     gene/RT region. Required for graph generation (pseudobam).   
+│     gene/RT region.  
 │    
-
 | name	| size | 
 | :-------: | :-------: | 
 | WASH7P_ENSG00000227232_RT	| 10467 | 
@@ -265,7 +254,7 @@ Succeeded   : 26
 | FAM138A_ENSG00000237613_RT | 5368 | 
 | MIR1302-10_ENSG00000243485_RT | 10134 | 
 | OR4G4P_ENSG00000268020_RT | 8118 | 
-
+│
 ├── 📄 LastExons_10000bases_readthrough_suffix.bed  
 │    BED coordinates of the last exons of each selected gene, according to filters      
 │     (e.g. number of exons, minimum size)      
@@ -308,9 +297,6 @@ Succeeded   : 26
 │
 ├── 📁 cond2/  
 │    
-📁 coverage_img/ 
-├── 📄 coverage_plots.pdf  
-│    PDF file containing all readthrough events detected as significant by the tool  
 │    
 ├── 📁 cond1-vs-cond2/    
 │   ├── 📄 rawcounts.csv   

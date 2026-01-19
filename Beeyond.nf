@@ -26,12 +26,12 @@ include { SAMTOOLS_FAIDX      } from './modules/local/samtools_faidx.nf'
 include { BAM_TO_BIGWIG    } from './modules/local/bam_to_bigwig.nf'
 include { DEG_RT } from './modules/local/DEG_RT.nf'
 include { DEG_2COND } from './modules/local/deg_2cond.nf'
-include { COV_IMG } from './modules/local/cov_image.nf'
+//include { COV_IMG } from './modules/local/cov_image.nf'
 
 // === Params (écrasés par -params-file) ===
 // ref_to_kallisto 
 params.gtf                = params.gtf ?: null
-params.suffix             = params.suffix ?: 'readthrough_20250811'
+params.suffix             = params.suffix ?: 'readthrough'
 params.rt_kb              = params.rt_kb ?: 10000
 params.chr_list           = params.chr_list ?: '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,X,Y,MT'
 params.min_exons          = params.min_exons ?: 1
@@ -46,7 +46,7 @@ params.fasta_output_name  = params.fasta_output_name ?: 'genome.fasta'
 params.index_name         = params.index_name ?: 'GenesAndRT'
 params.kallisto_index_dir = params.kallisto_index_dir ?: 'data/kallisto_idx'
 params.outdir_kallisto    = params.outdir_kallisto ?: 'data/kallisto'
-params.fastq_glob         = params.fastq_glob ?: 'data/fastq/*_{R1,R2}_cutadapt_match.fastq.gz'
+params.fastq_glob         = params.fastq_glob ?: 'data/fastq/*_{R1,R2}.fastq.gz'
 
 // DEG last exons vs RT 
 params.deg_lfch           = params.deg_lfch ?: 4
@@ -56,10 +56,10 @@ params.deg_outdir_base    = params.deg_outdir_base ?: "results/DEG"
 params.lfch               = params.lfch ?: 0.4 
 
 // cov img 
-params.binSize            = params.binSize ?: 50
-params.threshold_min      = params.threshold_min ?: 2
-params.n_consecutive      = params.n_consecutive ?: 2
-params.threads_img        = params.threads_img ?: 2
+//params.binSize            = params.binSize ?: 50
+//params.threshold_min      = params.threshold_min ?: 2
+//params.n_consecutive      = params.n_consecutive ?: 2
+//params.threads_img        = params.threads_img ?: 2
 
 // ressources & containers (publishDir se basent sur params.outdir / outdir_kallisto / kallisto_index_dir)
 params.outdir             = params.outdir ?: 'results'
@@ -83,9 +83,9 @@ def DEGBTW_RSCRIPT = file("${projectDir}/bin/DEG_2cond.R")
 if( !DEGBTW_RSCRIPT.exists() )
   error "R script not found at ${DEGBTW_RSCRIPT}"
   
-def COV_RSCRIPT = file("${projectDir}/bin/pseudoCounts.R")
-if( !COV_RSCRIPT.exists() )
-  error "R script not found at ${COV_RSCRIPT}"
+//def COV_RSCRIPT = file("${projectDir}/bin/pseudoCounts.R")
+//if( !COV_RSCRIPT.exists() )
+//  error "R script not found at ${COV_RSCRIPT}"
   
 if( params.fasta_ref == null || !file(params.fasta_ref).exists() )
   error "Reference FASTA not found: ${params.fasta_ref}"
@@ -161,18 +161,7 @@ workflow {
     .set { BAM_WITH_SIZES }
   
   BAM_TO_BIGWIG( BAM_WITH_SIZES )
-  
-  // Tous les dossiers d’échantillons générés par Kallisto
-  //ALL_KALLISTO_DIRS = Channel
-  //.fromPath("${params.outdir_kallisto}/*", type: 'dir')
-  
-  //println ">>> outdir_kallisto = ${params.outdir_kallisto}"
-  
-  //Channel
-  //.fromPath("${params.outdir_kallisto}/*", type: 'dir')
-  //.view { "ALL_KALLISTO_DIR => $it \t isDir: ${it.isDirectory()}" }
-  //.set { ALL_KALLISTO_DIRS }
-  
+
   KALLISTO_QUANT_PSEUDOBAM.out.quant_dir
   .map { dir ->
     //println ">> Quant dir found: ${dir}"
@@ -240,7 +229,7 @@ workflow {
     DEGBTW_RSCRIPT
   )
 
-  COV_IMG(
+/*  COV_IMG(
     params.deg_cond1_name,
     params.deg_cond2_name,
     DEG_2COND.out.deg2cond_xlsx, // xlsx
@@ -251,6 +240,7 @@ workflow {
     params.threads_img as int,
     COV_RSCRIPT
   )
+  */
   
   workflow.onComplete {
     log.info "Workflow finished: all processes executed successfully"
