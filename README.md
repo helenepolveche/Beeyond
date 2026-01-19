@@ -10,10 +10,10 @@
 <img src="img/beeyond_logo_white.png" alt="beeyond logo" width="150" height="150"> 
 
 <p align="left">
-<b>Beeyong</b> is a modular, containerized Nextflow pipeline designed to identify, quantify, and visualize transcriptional reading events from RNA-seq data (short reads, paired-end). It automates the construction of gene + read (RT) regions from a reference (GTF), quantifies expression using kallisto, performs differential expression analysis between canonical exons and RT regions (DESeq2), and generates coverage-based visualizations. The workflow ensures full reproducibility through Docker integration and YAML-based configuration. 
+<b>Beeyong</b> is a modular, containerized Nextflow pipeline designed to identify, quantify, and visualize readthrough transcription (RT) events from RNA-seq data (short reads, paired-end). The method integrates a genome annotation-driven definition of the RT region, a pseudo-alignment-based quantification, differential expression analysis and a coverage-based interpretation of the signal to provide both statistical and visual representation of RT. 
 </p>  
 
-<img src="img/NCKAP5L_DDX-vs-siGL2_GRCh38.png" alt="NCKAP5L_example"> 
+<img src="img/Beeyond pipeline.png" alt="Beeyond pipline"> 
 
   
 Before running Beeyong, install Nextflow, Docker, and download the required reference genome and annotation files.   
@@ -246,7 +246,8 @@ Succeeded   : 25
 ├── 📄 genome.chrom.sizes_readthrough_suffix.csv    
 │    Two-column TSV file (name, size) indicating the length of each corrected     
 │     gene/RT region.  
-│    
+│  
+  
 | name	| size | 
 | :-------: | :-------: | 
 | WASH7P_ENSG00000227232_RT	| 10467 | 
@@ -254,7 +255,8 @@ Succeeded   : 25
 | FAM138A_ENSG00000237613_RT | 5368 | 
 | MIR1302-10_ENSG00000243485_RT | 10134 | 
 | OR4G4P_ENSG00000268020_RT | 8118 | 
-│
+
+  
 ├── 📄 LastExons_10000bases_readthrough_suffix.bed  
 │    BED coordinates of the last exons of each selected gene, according to filters      
 │     (e.g. number of exons, minimum size)      
