@@ -134,9 +134,8 @@ Size of Readthrough search zone after last gene exon (#bases) [default= 10000]
   
   ### Step 4   
   
-  A FINIR   
+  Bam to Bw  
   
-  Bam to Bw   
   ```
   bedtools genomecov -bg -ibam "${bam}" | sort -k1,1 -k2,2n > "${sample_id}/${sample_id}.bedGraph"
   bedGraphToBigWig "${sample_id}/${sample_id}.bedGraph" "${chrom_sizes}" "${sample_id}/${sample_id}.bw"
