@@ -15,7 +15,15 @@
 
 <img src="img/Beeyond pipeline.png" alt="Beeyond pipline"> 
 
-  
+## Repository
+
+This project is maintained on both GitLab and GitHub.
+
+- **Institutional repository:** https://gitbio.ens-lyon.fr/LBMC/regards/beeyond
+- **GitHub repository:** https://github.com/helenepolveche/Beeyond
+
+Both repositories contain the same source code and releases. The GitHub repository is used for ongoing development, while the GitLab repository provides an institutional copy of the project.
+ 
 Before running Beeyong, install Nextflow, Docker, and download the required reference genome and annotation files.   
 The following steps assume a Unix-like environment (Linux or macOS).  A minimum of 32 GB of RAM is required.   
 Typical runtime is 2–3 hours depending on input size and available resources (here, 3 replicates by condition).   
