@@ -1,5 +1,5 @@
 process SAMTOOLS_SAM2BAM_SORT_INDEX {
-  tag "${sam.baseName}"
+  tag { "${sam.baseName}" }
   publishDir "${params.outdir_kallisto}", mode: 'copy'
   
   params.cpus

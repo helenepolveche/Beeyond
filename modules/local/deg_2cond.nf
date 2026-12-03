@@ -1,6 +1,6 @@
 process DEG_2COND {
   tag "${cond1_base}-vs-${cond2_base}"
-  publishDir "${params.outdir}/DEG/${cond1_base}-vs-${cond2_base}", mode: 'copy'
+  publishDir { "${params.outdir}/DEG/${cond1_base}-vs-${cond2_base}" }, mode: 'copy'
   
   cpus   2
   memory params.memory

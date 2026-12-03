@@ -1,6 +1,6 @@
 process BEDTOOLS_GETFASTA {
 
-  tag "${bed.baseName}"
+  tag { "${bed.baseName}" }
   publishDir "${params.outdir}", mode: 'copy'
 
   cpus params.cpus

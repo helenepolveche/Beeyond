@@ -1,6 +1,6 @@
 process KALLISTO_INDEX {
 
-  tag "${fasta.baseName}"
+  tag { "${fasta.baseName}" }
   publishDir "${params.kallisto_index_dir}", mode: 'copy'
 
   cpus params.cpus

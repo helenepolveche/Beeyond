@@ -1,5 +1,5 @@
 process SAMTOOLS_FAIDX {
-  tag "${fasta.baseName}"
+  tag { "${fasta.baseName}" }
   publishDir "${params.outdir}", mode: 'copy'
   
   cpus 1

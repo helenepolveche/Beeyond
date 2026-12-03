@@ -183,7 +183,7 @@ This file allows the workflow to run reproducibly and independently of hard-code
 
 ---
 
-## 7° Run the Beeyond workflow   
+## 7° Run the Beeyond workflow (version 26.04.6)  
 Execute the following command in a terminal from the pipeline directory:  
 
 ```
@@ -198,31 +198,30 @@ Check the terminal output for the message:
 Workflow finished: all processes executed successfully. 
 ```
 
-Example :  
+Example (2 conditions,  12 fastq.gz paired-end files (6 samples, ~ 20Go per file)) :  
 
 ```
 nextflow run . -main-script ./Beeyond.nf -profile docker -params-file params_config.yaml -resume -with-timeline 
 
- N E X T F L O W   ~  version 25.04.6
+ N E X T F L O W   ~  version 26.04.6
 
-Launching `./Beeyond.nf` [disturbed_engelbart] DSL2 - revision: 2001e28487
+Launching `./Beeyond.nf` [insane_swirles] revision: de0ae5841a
 
 executor >  local (25)
-[02/4cb7e2] process > REF_TO_KALLISTO (Homo_sapiens.GRCh38.99)                     [100%] 1 of 1 ✔
-[ed/7b5ca1] process > BEDTOOLS_GETFASTA (GenesAndRT_10000bases_GRCh38.99_20260113) [100%] 1 of 1 ✔
-[90/64e019] process > SAMTOOLS_FAIDX (Homo_sapiens.GRCh38.99.GenesAndRT)           [100%] 1 of 1 ✔
-[be/8f9e22] process > KALLISTO_INDEX (Homo_sapiens.GRCh38.99.GenesAndRT)           [100%] 1 of 1 ✔
-[5e/b353dc] process > KALLISTO_QUANT_PSEUDOBAM (5Y_siGL2_B1)                       [100%] 6 of 6 ✔
-[e3/487382] process > SAMTOOLS_SORT_INDEX (5Y_siGL2_B1)                            [100%] 6 of 6 ✔
-[ef/c5d880] process > BAM_TO_BIGWIG (5Y_siGL2_B1)                                  [100%] 6 of 6 ✔
-[a5/9da5e5] process > DEG_RT (siGL2)                                               [100%] 2 of 2 ✔
-[f3/65b80c] process > DEG_2COND (siDDX-vs-siGL2)                                   [100%] 1 of 1 ✔
+[9b/ed220d] REF_TO_KALLISTO (Homo_sapiens.GRCh38.99)                     [100%] 1 of 1 ✔
+[c3/a97e7b] BEDTOOLS_GETFASTA (GenesAndRT_10000bases_GRCh38.99_20261201) [100%] 1 of 1 ✔
+[28/3079e8] SAMTOOLS_FAIDX (Homo_sapiens.GRCh38.99.GenesAndRT)           [100%] 1 of 1 ✔
+[23/8878c1] KALLISTO_INDEX (Homo_sapiens.GRCh38.99.GenesAndRT)           [100%] 1 of 1 ✔
+[b8/292300] KALLISTO_QUANT_PSEUDOBAM (siDDX17_n3)                        [100%] 6 of 6 ✔
+[15/1648f3] SAMTOOLS_SORT_INDEX (siDDX17_n3)                             [100%] 6 of 6 ✔
+[54/c39f8e] BAM_TO_BIGWIG (siDDX17_n3)                                   [100%] 6 of 6 ✔
+[2b/08cd50] DEG_RT (siGL2)                                               [100%] 2 of 2 ✔
+[29/2a6ca8] DEG_2COND (siDDX17-vs-siGL2)                                 [100%] 1 of 1 ✔
 Workflow finished: all processes executed successfully
-Completed at: 13-Jan-2026 16:37:42
-Duration    : 1h 49m 5s
-CPU hours   : 5.5
+Completed at: 02-Dec-2026 13:46:48
+Duration    : 1d 3h 5m 40s
+CPU hours   : 83.1
 Succeeded   : 25
-
 
 ```
  

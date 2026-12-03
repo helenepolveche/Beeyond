@@ -67,50 +67,64 @@ params.cpus               = params.cpus ?: 4
 params.memory             = params.memory ?: '12 GB'
 params.time               = params.time ?: '12h'
 
-// === Validations essentielles ===
-if( params.gtf == null || !file(params.gtf).exists() )
-  error "GTF not found: ${params.gtf}"
-  
-def RSCRIPT_FILE = file("${projectDir}/bin/refToKallisto.R")
-if( !RSCRIPT_FILE.exists() )
-  error "R script not found at ${RSCRIPT_FILE}"
-  
-def DEG_RSCRIPT = file("${projectDir}/bin/DEG_RT.R")
-if( !DEG_RSCRIPT.exists() )
-  error "R script not found at ${DEG_RSCRIPT}"
-  
-def DEGBTW_RSCRIPT = file("${projectDir}/bin/DEG_2cond.R")
-if( !DEGBTW_RSCRIPT.exists() )
-  error "R script not found at ${DEGBTW_RSCRIPT}"
-  
-//def COV_RSCRIPT = file("${projectDir}/bin/pseudoCounts.R")
-//if( !COV_RSCRIPT.exists() )
-//  error "R script not found at ${COV_RSCRIPT}"
-  
-if( params.fasta_ref == null || !file(params.fasta_ref).exists() )
-  error "Reference FASTA not found: ${params.fasta_ref}"
-
-// === Channels ===
-Channel.fromPath(params.gtf).set { GTF_CH }
-Channel.fromPath(params.fasta_ref).set { FASTA_REF_CH }
-
-// Construire (sid, condition, R1, R2) proprement
-Channel
-  .fromFilePairs(params.fastq_glob, size: 2)   // <-- size:2 garantit 2 fichiers par clé
-  .map { sid, reads ->                         // reads est une ArrayList [R1, R2]
-    def r1 = reads.find { it.name =~ /_R1/ }
-    def r2 = reads.find { it.name =~ /_R2/ }
-    assert r1 && r2 : "R1/R2 introuvables pour ${sid} (pattern: ${params.fastq_glob})"
-    def toks = (sid as String).split('_')
-    def cond = (toks.size() >= 2) ? toks[1] : 'NA'
-    tuple(sid as String, cond, r1, r2)         // <-- UN tuple, pas d’appel de process 
-  }
-  //.view { "READS_PAIRS => ${it}" }             // debug: montre bien les .fastq.gz
-  .set { READS_PAIRS }
 
 // ==================== Workflow ====================
+
 workflow {
 
+	// === Validations essentielles ===
+	if( !params.gtf ) {
+	  error "Missing required parameter: gtf"
+	}
+	  
+	def RSCRIPT_FILE = file("${projectDir}/bin/refToKallisto.R")
+	if( !RSCRIPT_FILE.exists() ) {
+	  error "R script not found at ${RSCRIPT_FILE}"
+	}
+	  
+	def DEG_RSCRIPT = file("${projectDir}/bin/DEG_RT.R")
+	if( !DEG_RSCRIPT.exists() ) {
+	  error "R script not found at ${DEG_RSCRIPT}"
+	}
+	  
+	def DEGBTW_RSCRIPT = file("${projectDir}/bin/DEG_2cond.R")
+	if( !DEGBTW_RSCRIPT.exists() ){
+	  error "R script not found at ${DEGBTW_RSCRIPT}"
+	}
+	  
+	//def COV_RSCRIPT = file("${projectDir}/bin/pseudoCounts.R")
+	//if( !COV_RSCRIPT.exists() ) {
+	//  error "R script not found at ${COV_RSCRIPT}"
+	// }
+	  
+	if( !params.fasta_ref ) {
+	  error "Missing required parameter: fasta_ref"
+	}
+
+	// === Channels ===
+	GTF_CH = Channel.fromPath(params.gtf, checkIfExists: true)
+	FASTA_REF_CH = Channel.fromPath(params.fasta_ref, checkIfExists: true)
+
+	// === Build paired-end FASTQ channel (sample ID, condition, R1, R2) ===
+	READS_PAIRS = Channel
+	    .fromFilePairs(params.fastq_glob, size: 2, checkIfExists: true)
+	    .map { sid, reads ->
+		def r1 = reads.find { it.name.contains('_R1') }
+		def r2 = reads.find { it.name.contains('_R2') }
+
+		if (!r1 || !r2) {
+		    error "R1/R2 files not found for sample ${sid} (pattern: ${params.fastq_glob})"
+		}
+
+		def toks = sid.toString().split('_')
+
+		if (toks.size() < 2) {
+		    error "Unable to identify experimental condition for sample ${sid}"
+		}
+
+		tuple(sid.toString(), toks[1], r1, r2)
+	   }
+	  
   // 1) GTF -> BEDs (emit: genes_and_rt)
   REF_TO_KALLISTO(
     GTF_CH,

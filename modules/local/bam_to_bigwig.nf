@@ -1,8 +1,8 @@
 process BAM_TO_BIGWIG {
-  tag "${bam.baseName}"
+  tag { "${bam.baseName}" }
   publishDir "${params.outdir_kallisto}", mode: 'copy'
   
-  params.cpus
+  cpus params.cpus
   memory params.memory
   time params.time
   container params.container_bwtools   // image avec bedtools + bedGraphToBigWig
@@ -25,3 +25,5 @@ process BAM_TO_BIGWIG {
   
   """
 }
+
+

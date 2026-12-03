@@ -1,7 +1,7 @@
 process DEG_RT {
 
-  tag "${cond_name}"
-  publishDir "${params.outdir}/DEG/${cond_name}", mode: 'copy'
+  tag { "${cond_name}" }
+  publishDir { "${params.outdir}/DEG/${cond_name}" }, mode: 'copy'
 
   cpus params.cpus
   memory params.memory

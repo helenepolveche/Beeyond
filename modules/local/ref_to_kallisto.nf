@@ -1,6 +1,6 @@
 process REF_TO_KALLISTO {
 
-    tag "${gtf.baseName}"
+    tag { "${gtf.baseName}" }
     publishDir "${params.outdir}", mode: 'copy'
 
     cpus   params.cpus

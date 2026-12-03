@@ -1,6 +1,6 @@
 process SAMTOOLS_SORT_INDEX {
 
-  tag "${sample_id}"
+  tag { "${sample_id}" }
   publishDir "${params.outdir_kallisto}", mode: 'copy'
 
   cpus 2

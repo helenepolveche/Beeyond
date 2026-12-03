@@ -1,6 +1,6 @@
 process KALLISTO_QUANT_PSEUDOBAM {
 
-  tag "${sample_id}"
+  tag { "${sample_id}" }
   publishDir "${params.outdir_kallisto}", mode: 'copy'
 
   cpus params.threads
